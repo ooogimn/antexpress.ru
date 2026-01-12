@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-folder-plus"></i> {{ title }}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Раздел -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.section.id_for_label }}" class="form-label">
+                                    <i class="bi bi-diagram-3 text-primary"></i> {{ form.section.label }}
+                                    <span class="text-muted small">(выберите раздел для подраздела)</span>
+                                </label>
+                                {{ form.section }}
+                                {% if form.section.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.section.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    <small class="text-info">
+                                        <i class="bi bi-info-circle"></i> Вы можете создать несколько подразделов в одном разделе
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.order.id_for_label }}" class="form-label">
+                                    <i class="bi bi-arrow-up-down text-info"></i> {{ form.order.label }}
+                                </label>
+                                {{ form.order }}
+                                {% if form.order.errors %}
+                                    <div class="text-danger small">
+                                        {% for error in form.order.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Название -->
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="bi bi-tag text-success"></i> {{ form.name.label }}
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.name.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Описание -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="bi bi-journal-text text-secondary"></i> {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.description.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Сохранить
+                                </button>
+                                {% if subsection %}
+                                    <a href="{% url 'production:smr_detail' subsection.section.project.pk %}" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i> Отмена
+                                    </a>
+                                {% else %}
+                                    <a href="javascript:history.back()" class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i> Отмена
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Справочная информация -->
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="bi bi-question-circle text-info"></i> Справка по подразделам
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">
+                                <i class="bi bi-folder-plus"></i> Создание подразделов
+                            </h6>
+                            <ul class="small">
+                                <li>В одном разделе можно создать <strong>несколько подразделов</strong></li>
+                                <li>Каждый подраздел может содержать свои виды работ</li>
+                                <li>Используйте подразделы для детализации структуры</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-success">
+                                <i class="bi bi-gear"></i> Виды работ
+                            </h6>
+                            <ul class="small">
+                                <li>Виды работ можно создавать в разделах или подразделах</li>
+                                <li>Каждый вид работ может иметь несколько подвидов</li>
+                                <li>Для каждого вида работ можно создавать наряды</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

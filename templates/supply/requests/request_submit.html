@@ -1,0 +1,225 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-send text-primary"></i>
+            {{ title }}
+        </h1>
+        <a href="{% url 'supply:requests:request_detail' supply_request.pk %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к заявке
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-send"></i>
+                        Подача заявки на рассмотрение
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Информация о заявке -->
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle"></i> Информация о заявке:</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Номер заявки:</strong> {{ supply_request.number }}<br>
+                                <strong>Название:</strong> {{ supply_request.title }}<br>
+                                <strong>Заявитель:</strong> 
+                                {% if supply_request.requester %}
+                                    {{ supply_request.requester.full_name|default:supply_request.requester.last_name }}
+                                {% else %}
+                                    <span class="text-muted">Не указан</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Дата заявки:</strong> {{ supply_request.requested_date|date:"d.m.Y" }}<br>
+                                <strong>Требуемая дата:</strong> {{ supply_request.required_date|date:"d.m.Y" }}<br>
+                                <strong>Общая сумма:</strong> <span class="text-success">{{ supply_request.total_amount|default:"0.00" }} ₽</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Проверка готовности заявки -->
+                    <div class="mb-4">
+                        <h6><i class="bi bi-check-square"></i> Проверка готовности заявки:</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    {% if supply_request.title %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        <span class="text-success">Название заполнено</span>
+                                    {% else %}
+                                        <i class="bi bi-x-circle-fill text-danger"></i>
+                                        <span class="text-danger">Название не заполнено</span>
+                                    {% endif %}
+                                </div>
+                                <div class="form-check">
+                                    {% if supply_request.requester %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        <span class="text-success">Заявитель указан</span>
+                                    {% else %}
+                                        <i class="bi bi-x-circle-fill text-danger"></i>
+                                        <span class="text-danger">Заявитель не указан</span>
+                                    {% endif %}
+                                </div>
+                                <div class="form-check">
+                                    {% if supply_request.required_date %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        <span class="text-success">Требуемая дата указана</span>
+                                    {% else %}
+                                        <i class="bi bi-x-circle-fill text-danger"></i>
+                                        <span class="text-danger">Требуемая дата не указана</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    {% if supply_request.items.exists %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        <span class="text-success">Позиции добавлены ({{ supply_request.items.count }})</span>
+                                    {% else %}
+                                        <i class="bi bi-x-circle-fill text-danger"></i>
+                                        <span class="text-danger">Позиции не добавлены</span>
+                                    {% endif %}
+                                </div>
+                                <div class="form-check">
+                                    {% if supply_request.total_amount > 0 %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        <span class="text-success">Общая сумма рассчитана</span>
+                                    {% else %}
+                                        <i class="bi bi-x-circle-fill text-warning"></i>
+                                        <span class="text-warning">Общая сумма равна нулю</span>
+                                    {% endif %}
+                                </div>
+                                <div class="form-check">
+                                    {% if supply_request.contractor %}
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        <span class="text-success">Поставщик указан</span>
+                                    {% else %}
+                                        <i class="bi bi-exclamation-circle-fill text-warning"></i>
+                                        <span class="text-warning">Поставщик не указан (необязательно)</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Позиции заявки (краткий обзор) -->
+                    {% if supply_request.items.exists %}
+                    <div class="mb-4">
+                        <h6><i class="bi bi-list-ul"></i> Позиции заявки ({{ supply_request.items.count }}):</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-striped">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ТМЦ</th>
+                                        <th>Количество</th>
+                                        <th>Сумма</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in supply_request.items.all|slice:":5" %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.tmc.code }}</strong><br>
+                                            <small class="text-muted">{{ item.tmc.name|truncatechars:40 }}</small>
+                                        </td>
+                                        <td>{{ item.quantity }} {{ item.tmc.unit }}</td>
+                                        <td><strong>{{ item.total_amount }} ₽</strong></td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% if supply_request.items.count > 5 %}
+                                    <tr class="table-secondary">
+                                        <td colspan="3" class="text-center">
+                                            <small class="text-muted">... и еще {{ supply_request.items.count|add:"-5" }} позиций</small>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="2"><strong>Итого:</strong></td>
+                                        <td><strong class="text-success">{{ supply_request.total_amount|default:"0.00" }} ₽</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Предупреждение -->
+                    <div class="alert alert-warning">
+                        <h6><i class="bi bi-exclamation-triangle"></i> Важно!</h6>
+                        <p class="mb-0">
+                            После подачи заявка перейдет в статус <strong>"Подана"</strong> и будет направлена на рассмотрение.
+                            В этом статусе заявку нельзя будет редактировать. Убедитесь, что все данные корректны.
+                        </p>
+                    </div>
+
+                    <!-- Форма подтверждения -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="mb-0">
+                                    <strong>Подать заявку {{ supply_request.number }} на рассмотрение?</strong>
+                                </p>
+                            </div>
+                            <div>
+                                <a href="{% url 'supply:requests:request_detail' supply_request.pk %}" class="btn btn-outline-secondary me-2">
+                                    <i class="bi bi-arrow-left"></i> Отмена
+                                </a>
+                                {% if supply_request.title and supply_request.requester and supply_request.items.exists %}
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-send"></i> Подать на рассмотрение
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn btn-primary" disabled title="Заполните все обязательные поля">
+                                        <i class="bi bi-send"></i> Подать на рассмотрение
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Дополнительная информация -->
+            {% if supply_request.description %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-file-text"></i> Описание заявки
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {{ supply_request.description|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if supply_request.notes %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-sticky"></i> Примечания
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {{ supply_request.notes|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

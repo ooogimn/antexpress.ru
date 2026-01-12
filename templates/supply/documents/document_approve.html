@@ -1,0 +1,52 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}Утверждение документа{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3 bg-success text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="bi bi-check-circle"></i> Утверждение документа
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-file-earmark-text text-success" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h4 class="text-success mb-3">Утвердить документ?</h4>
+                    
+                    <div class="alert alert-info">
+                        <strong>{{ document.number }}</strong><br>
+                        <small class="text-muted">
+                            Тип: {{ document.document_type.name }} | 
+                            Дата: {{ document.date|date:"d.m.Y" }} | 
+                            Контрагент: {{ document.contractor.name|default:"Не указан" }}
+                        </small>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Внимание!</strong> После утверждения документ нельзя будет редактировать.
+                        Убедитесь, что все данные корректны.
+                    </div>
+                    
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success btn-lg me-2">
+                            <i class="bi bi-check-circle"></i> Да, утвердить
+                        </button>
+                        <a href="{% url 'supply:documents:document_detail' document.pk %}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Отмена
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

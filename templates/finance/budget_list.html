@@ -1,0 +1,164 @@
+{% extends 'finance/base.html' %}
+
+{% block finance_content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-calendar"></i> Бюджеты проектов</h2>
+        <p class="text-muted">Управление бюджетами и финансовым планированием</p>
+    </div>
+</div>
+
+    <!-- Фильтры и поиск -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-filter me-2"></i>Фильтры и поиск
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Поиск</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ request.GET.search }}" placeholder="Название бюджета, проект...">
+                </div>
+                <div class="col-md-4">
+                    <label for="project" class="form-label">СМР</label>
+                    <select class="form-select" id="project" name="project">
+                        <option value="">Все СМР</option>
+                        <!-- Здесь будут СМР -->
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-finance me-2">
+                        <i class="fas fa-search me-1"></i>Найти
+                    </button>
+                    <a href="{% url 'finance:budget_list' %}" class="btn btn-finance btn-secondary me-2">
+                        <i class="fas fa-times me-1"></i>Сбросить
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список бюджетов -->
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-list me-2"></i>Список бюджетов
+            </h6>
+        </div>
+        <div class="card-body">
+            {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Название бюджета</th>
+                                <th>СМР</th>
+                                <th>Общий бюджет</th>
+                                <th>Потрачено</th>
+                                <th>Остаток</th>
+                                <th>Использование</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for budget in page_obj %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ budget.name }}</div>
+                                    {% if budget.description %}
+                                        <small class="text-muted">{{ budget.description|truncatechars:50 }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ budget.project.name }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-primary">{{ budget.total_amount|floatformat:0 }} ₽</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-success">{{ budget.spent_amount|floatformat:0 }} ₽</div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-info">{{ budget.remaining_amount|floatformat:0 }} ₽</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress me-2" style="width: 100px; height: 8px;">
+                                            <div class="progress-bar {% if budget.spent_percentage > 80 %}bg-danger{% elif budget.spent_percentage > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                                                 role="progressbar" style="width: {{ budget.spent_percentage }}%"></div>
+                                        </div>
+                                        <small class="text-muted">{{ budget.spent_percentage|floatformat:1 }}%</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{% url 'finance:budget_detail' budget.pk %}" class="btn btn-finance btn-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Навигация по страницам">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">
+                                    <i class="fas fa-angle-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">
+                                    <i class="fas fa-angle-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">
+                                    <i class="fas fa-angle-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Бюджеты не найдены</h5>
+                    <p class="text-muted">Попробуйте изменить параметры поиска или создать новый бюджет</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

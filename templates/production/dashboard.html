@@ -1,0 +1,254 @@
+{% extends 'production/base.html' %}
+
+{% block production_content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Обзор производственного отдела</h2>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-primary">{{ total_smr|default:"0" }}</div>
+            <div class="stats-label">Всего СМР</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-success">{{ active_smr|default:"0" }}</div>
+            <div class="stats-label">Активных СМР</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-warning">{{ total_work_orders|default:"0" }}</div>
+            <div class="stats-label">Всего нарядов</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-info">{{ in_progress_orders|default:"0" }}</div>
+            <div class="stats-label">Нарядов в работе</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-secondary">{{ completed_orders|default:"0" }}</div>
+            <div class="stats-label">Завершенных нарядов</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-dark">{{ total_material_requests|default:"0" }}</div>
+            <div class="stats-label">Заявок на материалы</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-primary">{{ pending_requests|default:"0" }}</div>
+            <div class="stats-label">Ожидающих заявок</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-warning">{{ average_progress|default:"0" }}%</div>
+            <div class="stats-label">Средний прогресс</div>
+        </div>
+    </div>
+</div>
+
+<!-- Быстрые действия -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'production:smr_create' %}" class="btn btn-production btn-success w-100">
+                            <i class="fas fa-plus"></i> Новый СМР
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'production:work_order_create' %}" class="btn btn-production btn-warning w-100">
+                            <i class="fas fa-plus"></i> Новый наряд
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'production:material_request_create' %}" class="btn btn-production btn-info w-100">
+                            <i class="fas fa-plus"></i> Заявка на материалы
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'production:import_project_from_excel' %}" class="btn btn-production btn-primary w-100">
+                            <i class="fas fa-upload"></i> Импорт проекта
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние записи -->
+<div class="row">
+    <!-- Последние СМР -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-building"></i> Последние СМР
+                    <a href="{% url 'production:smr_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_smr %}
+                    <div class="list-group list-group-flush">
+                        {% for smr in recent_smr %}
+                            <a href="{% url 'production:smr_detail' smr.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ smr.name|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ smr.created_at|date:"d.m.Y"|default:smr.start_date|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ smr.address|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if smr.status == 'in_progress' %}success{% elif smr.status == 'planning' %}secondary{% elif smr.status == 'completed' %}primary{% else %}warning{% endif %}">
+                                        {{ smr.get_status_display }}
+                                    </span>
+                                    {% if smr.manager %}
+                                        <span class="badge bg-info ms-1">{{ smr.manager.get_full_name|default:smr.manager.username|truncatechars:15 }}</span>
+                                    {% endif %}
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет СМР</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние наряды на работу -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0">
+                    <i class="fas fa-clipboard-check"></i> Последние наряды
+                    <a href="{% url 'production:work_order_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_work_orders %}
+                    <div class="list-group list-group-flush">
+                        {% for work_order in recent_work_orders %}
+                            <a href="{% url 'production:work_order_detail' work_order.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ work_order.title|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ work_order.created_at|date:"d.m.Y"|default:work_order.planned_start|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">
+                                    {% if work_order.project %}{{ work_order.project.name|truncatechars:20 }}{% endif %}
+                                    {% if work_order.contractor %} - {{ work_order.contractor.name|truncatechars:15 }}{% endif %}
+                                </p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if work_order.status == 'completed' %}success{% elif work_order.status == 'in_progress' %}warning{% elif work_order.status == 'new' %}secondary{% else %}info{% endif %}">
+                                        {{ work_order.get_status_display }}
+                                    </span>
+                                    <span class="badge bg-primary ms-1">{{ work_order.progress|default:0 }}%</span>
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет нарядов</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние заявки на материалы -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-box-seam"></i> Заявки на материалы
+                    <a href="{% url 'production:material_request_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_material_requests %}
+                    <div class="list-group list-group-flush">
+                        {% for request in recent_material_requests %}
+                            <a href="{% url 'production:material_request_detail' request.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ request.title|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ request.requested_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ request.description|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if request.status == 'approved' %}success{% elif request.status == 'pending' %}warning{% elif request.status == 'new' %}secondary{% else %}info{% endif %}">
+                                        {{ request.get_status_display }}
+                                    </span>
+                                    {% if request.requested_by %}
+                                        <span class="badge bg-secondary ms-1">{{ request.requested_by.get_full_name|default:request.requested_by.username|truncatechars:15 }}</span>
+                                    {% endif %}
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет заявок</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомления и важная информация -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="fas fa-bell"></i> Уведомления</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning"><i class="fas fa-exclamation-circle"></i> Требуют внимания:</h6>
+                        <ul class="list-unstyled">
+                            {% if pending_requests > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ pending_requests }} ожидающих заявок на материалы</li>
+                            {% endif %}
+                            {% if in_progress_orders > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ in_progress_orders }} нарядов в работе</li>
+                            {% endif %}
+                            {% if active_smr > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ active_smr }} активных СМР</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success"><i class="fas fa-check-circle"></i> Статистика:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_smr }} всего СМР</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_work_orders }} всего нарядов</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ average_progress|default:0 }}% средний прогресс</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

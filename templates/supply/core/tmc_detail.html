@@ -1,0 +1,284 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-box-seam text-primary"></i>
+            {{ tmc.name }}
+        </h1>
+        <div class="btn-group" role="group">
+            <a href="{% url 'supply:core:tmc_edit' tmc.pk %}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Редактировать
+            </a>
+            <a href="{% url 'supply:core:tmc_delete' tmc.pk %}" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Удалить
+            </a>
+            <a href="{% url 'supply:core:tmc_list' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> К списку
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Основная информация
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Код ТМЦ:</strong>
+                            <p class="mb-3">{{ tmc.code }}</p>
+                            
+                            <strong>Наименование:</strong>
+                            <p class="mb-3">{{ tmc.name }}</p>
+                            
+                            <strong>Категория:</strong>
+                            <p class="mb-3">
+                                <span class="badge bg-secondary">{{ tmc.subcategory.category.name }}</span>
+                                → {{ tmc.subcategory.name }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Единица измерения:</strong>
+                            <p class="mb-3">{{ tmc.unit }}</p>
+                            
+                            <strong>Статус:</strong>
+                            <p class="mb-3">
+                                {% if tmc.is_active %}
+                                    <span class="badge bg-success">Активен</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Неактивен</span>
+                                {% endif %}
+                                {% if tmc.is_multi_component %}
+                                    <span class="badge bg-info">Многокомпонентный</span>
+                                {% endif %}
+                            </p>
+                            
+                            {% if tmc.weight %}
+                                <strong>Вес:</strong>
+                                <p class="mb-3">{{ tmc.weight }} кг</p>
+                            {% endif %}
+                            
+                            {% if tmc.dimensions %}
+                                <strong>Габариты:</strong>
+                                <p class="mb-3">{{ tmc.dimensions }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if tmc.description %}
+                        <hr>
+                        <strong>Описание:</strong>
+                        <p class="mb-3">{{ tmc.description|linebreaks }}</p>
+                    {% endif %}
+                    
+                    {% if tmc.specifications %}
+                        <strong>Технические характеристики:</strong>
+                        <p class="mb-0">{{ tmc.specifications|linebreaks }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Рецепт (для многокомпонентных ТМЦ) -->
+            {% if tmc.is_multi_component and recipes %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-diagram-3"></i> Состав (рецепт)
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Код</th>
+                                        <th>Компонент</th>
+                                        <th>Количество</th>
+                                        <th>Единица</th>
+                                        <th>Примечания</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for recipe in recipes %}
+                                        <tr>
+                                            <td>
+                                                <a href="{% url 'supply:core:tmc_detail' recipe.component.pk %}" class="text-decoration-none">
+                                                    {{ recipe.component.code }}
+                                                </a>
+                                            </td>
+                                            <td>{{ recipe.component.name }}</td>
+                                            <td>{{ recipe.quantity }}</td>
+                                            <td>{{ recipe.component.unit }}</td>
+                                            <td>{{ recipe.notes|default:"-" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Цены -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-currency-dollar"></i> Цены
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-12 mb-3">
+                            <div class="border rounded p-3">
+                                <h6 class="text-primary">Цена закупки</h6>
+                                <h4 class="mb-0">{{ tmc.purchase_price }} ₽</h4>
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <div class="border rounded p-3">
+                                <h6 class="text-success">Цена продажи</h6>
+                                <h4 class="mb-0">{{ tmc.sale_price }} ₽</h4>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="border rounded p-3">
+                                <h6 class="text-info">Собственная цена</h6>
+                                <h4 class="mb-0">{{ tmc.own_price }} ₽</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Остатки на складах -->
+            {% if warehouse_items %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-building"></i> Остатки на складах
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% for item in warehouse_items %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ item.warehouse.name }}</strong>
+                                    <br><small class="text-muted">{{ item.warehouse.code }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{{ item.quantity|floatformat:0|add:0 > item.min_quantity|floatformat:0|add:0|yesno:'success,warning' }}">
+                                        {{ item.quantity }} {{ tmc.unit }}
+                                    </span>
+                                    <br><small class="text-muted">Мин: {{ item.min_quantity }}</small>
+                                </div>
+                            </div>
+                            {% if not forloop.last %}<hr>{% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Доступность у контрагентов -->
+            {% if contractor_items %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-people"></i> У контрагентов
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% for item in contractor_items %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ item.contractor.name }}</strong>
+                                    <br><small class="text-muted">Срок: {{ item.delivery_time }} дн.</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-success">{{ item.price }} ₽</span>
+                                    {% if item.availability %}
+                                        <br><span class="badge bg-success">Доступен</span>
+                                    {% else %}
+                                        <br><span class="badge bg-danger">Недоступен</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if not forloop.last %}<hr>{% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Системная информация -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> Системная информация
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <small class="text-muted">
+                        <strong>Создал:</strong> {{ tmc.created_by.full_name|default:tmc.created_by.username }}<br>
+                        <strong>Дата создания:</strong> {{ tmc.created_at|date:"d.m.Y H:i" }}<br>
+                        <strong>Обновлен:</strong> {{ tmc.updated_at|date:"d.m.Y H:i" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Быстрые действия -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-lightning"></i> Быстрые действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'supply:documents:document_create' %}" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-file-earmark-text"></i><br>
+                                Создать документ
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'supply:core:warehouse_list' %}" class="btn btn-outline-success w-100">
+                                <i class="bi bi-building"></i><br>
+                                Управление складами
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'supply:core:tmc_list' %}" class="btn btn-outline-info w-100">
+                                <i class="bi bi-box-seam"></i><br>
+                                Все ТМЦ
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'supply:core:category_list' %}" class="btn btn-outline-warning w-100">
+                                <i class="bi bi-tags"></i><br>
+                                Категории
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

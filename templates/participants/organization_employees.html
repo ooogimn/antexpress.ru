@@ -1,0 +1,458 @@
+{% extends 'participants/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block participants_content %}
+<div class="container mt-4">
+    <div class="org-employees-header">
+        <div class="header-content">
+            <h1 class="org-title">👥 {{ organization.name }}</h1>
+            <p class="org-subtitle">Управление сотрудниками организации</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'participants:organization_card_detail' organization.pk %}" class="btn-custom btn-secondary-custom">
+                🔙 К карточке организации
+            </a>
+            <a href="{% url 'participants:organization_employee_create' organization.pk %}" class="btn-custom btn-primary-custom">
+                ➕ Добавить сотрудника
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="employees-stats">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_employees }}</div>
+            <div class="stat-label">Всего сотрудников</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ active_employees }}</div>
+            <div class="stat-label">Активных</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ internal_employees }}</div>
+            <div class="stat-label">Своих сотрудников</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ contractor_employees }}</div>
+            <div class="stat-label">Сотрудников контрагента</div>
+        </div>
+    </div>
+
+    {% if employees %}
+        <div class="employees-grid">
+            {% for employee in employees %}
+                <div class="employee-card">
+                    <div class="employee-header">
+                        <div class="employee-photo">
+                            {% if employee.photo %}
+                                <img src="{{ employee.photo.url }}" alt="{{ employee.full_name }}" class="employee-avatar">
+                            {% else %}
+                                <div class="employee-avatar-placeholder">
+                                    {{ employee.first_name|first }}{{ employee.last_name|first }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="employee-info">
+                            <h3 class="employee-name">{{ employee.full_name }}</h3>
+                            <div class="employee-position">{{ employee.position|default:"Должность не указана" }}</div>
+                            <div class="employee-department">{{ employee.department|default:"Подразделение не указано" }}</div>
+                        </div>
+                        <div class="employee-status">
+                            <span class="status-badge status-{{ employee.status }}">
+                                {% if employee.status == 'active' %}✅ Активный
+                                {% elif employee.status == 'inactive' %}⏸️ Неактивный
+                                {% elif employee.status == 'on_leave' %}🏖️ В отпуске
+                                {% elif employee.status == 'dismissed' %}❌ Уволен
+                                {% endif %}
+                            </span>
+                            <span class="type-badge type-{{ employee.employee_type }}">
+                                {% if employee.employee_type == 'internal' %}👤 Свой
+                                {% elif employee.employee_type == 'contractor' %}🏢 Контрагент
+                                {% elif employee.employee_type == 'freelance' %}💼 Фрилансер
+                                {% elif employee.employee_type == 'supervisor' %}👮 Надзор
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="employee-details">
+                        <div class="contact-info">
+                            {% if employee.phone %}
+                                <div class="contact-item">
+                                    <span class="contact-icon">📱</span>
+                                    <span class="contact-text">{{ employee.phone }}</span>
+                                </div>
+                            {% endif %}
+                            {% if employee.email %}
+                                <div class="contact-item">
+                                    <span class="contact-icon">📧</span>
+                                    <span class="contact-text">{{ employee.email }}</span>
+                                </div>
+                            {% endif %}
+                            {% if employee.work_phone %}
+                                <div class="contact-item">
+                                    <span class="contact-icon">🏢</span>
+                                    <span class="contact-text">{{ employee.work_phone }}</span>
+                                </div>
+                            {% endif %}
+                            {% if employee.work_email %}
+                                <div class="contact-item">
+                                    <span class="contact-icon">💼</span>
+                                    <span class="contact-text">{{ employee.work_email }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if employee.birth_date %}
+                            <div class="employee-age">
+                                <span class="age-label">Возраст:</span>
+                                <span class="age-value">{{ employee.age }} лет</span>
+                            </div>
+                        {% endif %}
+                        
+                        {% if employee.experience_years %}
+                            <div class="employee-experience">
+                                <span class="experience-label">Опыт работы:</span>
+                                <span class="experience-value">{{ employee.experience_years }} лет</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="employee-actions">
+                        <a href="{% url 'participants:organization_employee_edit' organization.pk employee.pk %}" class="btn-custom btn-secondary-custom">
+                            ✏️ Редактировать
+                        </a>
+                        <a href="{% url 'participants:organization_employee_delete' organization.pk employee.pk %}" class="btn-custom btn-danger-custom">
+                            🗑️ Удалить
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <h3>Сотрудники не найдены</h3>
+            <p>В этой организации пока нет сотрудников. Добавьте первого сотрудника!</p>
+            <a href="{% url 'participants:organization_employee_create' organization.pk %}" class="btn-custom btn-primary-custom">
+                ➕ Добавить сотрудника
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.org-employees-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.org-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.org-subtitle {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin: 0.5rem 0 0 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.employees-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border: 1px solid #e9ecef;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 1rem;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.employees-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.employee-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.employee-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.employee-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.employee-photo {
+    flex-shrink: 0;
+}
+
+.employee-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #667eea;
+}
+
+.employee-avatar-placeholder {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border: 3px solid #667eea;
+}
+
+.employee-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.employee-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem 0;
+    color: #333;
+}
+
+.employee-position {
+    font-size: 1rem;
+    color: #667eea;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.employee-department {
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.employee-status {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+.status-badge, .type-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status-active { background: #d4edda; color: #155724; }
+.status-inactive { background: #f8d7da; color: #721c24; }
+.status-on_leave { background: #fff3cd; color: #856404; }
+.status-dismissed { background: #f8d7da; color: #721c24; }
+
+.type-internal { background: #d1ecf1; color: #0c5460; }
+.type-contractor { background: #e2e3e5; color: #383d41; }
+.type-freelance { background: #d4edda; color: #155724; }
+.type-supervisor { background: #f8d7da; color: #721c24; }
+
+.employee-details {
+    margin-bottom: 1.5rem;
+}
+
+.contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.contact-icon {
+    font-size: 1rem;
+    min-width: 20px;
+}
+
+.contact-text {
+    color: #495057;
+}
+
+.employee-age, .employee-experience {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e9ecef;
+    font-size: 0.9rem;
+}
+
+.age-label, .experience-label {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.age-value, .experience-value {
+    color: #495057;
+    font-weight: 600;
+}
+
+.employee-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.empty-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: #6c757d;
+    margin-bottom: 2rem;
+}
+
+.btn-custom {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-secondary-custom {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-danger-custom {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    color: white;
+    text-decoration: none;
+}
+
+.messages-container {
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .org-employees-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .header-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .employees-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .employee-header {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .employee-status {
+        align-items: center;
+        margin-top: 1rem;
+    }
+    
+    .employee-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock participants_content %} 

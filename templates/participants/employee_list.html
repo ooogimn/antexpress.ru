@@ -1,0 +1,130 @@
+{% extends 'participants/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block participants_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-people-fill text-primary"></i>
+                    {{ title }}
+                </h1>
+                <a href="{% url 'participants:employee_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    Добавить сотрудника
+                </a>
+            </div>
+
+            {% if employees %}
+                <div class="row">
+                    {% for employee in employees %}
+                        <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                            <div class="card h-100 shadow-sm border-0">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        {% if employee.photo %}
+                                            <img src="{{ employee.photo.url }}" alt="{{ employee.full_name }}" 
+                                                 class="rounded-circle me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 60px; height: 60px; font-size: 24px; font-weight: bold;">
+                                                {{ employee.first_name|first }}{{ employee.last_name|first }}
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h5 class="card-title mb-1">{{ employee.full_name }}</h5>
+                                            <p class="text-muted mb-0">{{ employee.position|default:"Должность не указана" }}</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <span class="badge bg-{% if employee.employee_type == 'internal' %}success{% elif employee.employee_type == 'contractor' %}warning{% elif employee.employee_type == 'freelance' %}info{% else %}secondary{% endif %} me-2">
+                                            {{ employee.get_employee_type_display }}
+                                        </span>
+                                        <span class="badge bg-{% if employee.status == 'active' %}success{% elif employee.status == 'inactive' %}danger{% elif employee.status == 'on_leave' %}warning{% else %}secondary{% endif %}">
+                                            {{ employee.get_status_display }}
+                                        </span>
+                                    </div>
+
+                                    {% if employee.organization %}
+                                        <p class="text-muted mb-2">
+                                            <i class="bi bi-building"></i>
+                                            {{ employee.organization.name }}
+                                        </p>
+                                    {% endif %}
+
+                                    {% if employee.phone or employee.email %}
+                                        <div class="mb-3">
+                                            {% if employee.phone %}
+                                                <p class="mb-1">
+                                                    <i class="bi bi-telephone text-primary"></i>
+                                                    <a href="tel:{{ employee.phone }}" class="text-decoration-none">{{ employee.phone }}</a>
+                                                </p>
+                                            {% endif %}
+                                            {% if employee.email %}
+                                                <p class="mb-1">
+                                                    <i class="bi bi-envelope text-primary"></i>
+                                                    <a href="mailto:{{ employee.email }}" class="text-decoration-none">{{ employee.email }}</a>
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if employee.age or employee.experience_years %}
+                                        <div class="mb-3">
+                                            {% if employee.age %}
+                                                <small class="text-muted">
+                                                    <i class="bi bi-calendar"></i>
+                                                    Возраст: {{ employee.age }} лет
+                                                </small>
+                                            {% endif %}
+                                            {% if employee.experience_years %}
+                                                <br>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-briefcase"></i>
+                                                    Опыт: {{ employee.experience_years }} лет
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="d-flex gap-2">
+                                        <a href="{% url 'participants:employee_detail' employee.pk %}" class="btn btn-outline-primary btn-sm flex-fill">
+                                            <i class="bi bi-eye"></i>
+                                            Просмотр
+                                        </a>
+                                        <a href="{% url 'participants:employee_edit' employee.pk %}" class="btn btn-outline-warning btn-sm">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a href="{% url 'participants:employee_delete' employee.pk %}" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i>
+                                        Создан: {{ employee.created_at|date:"d.m.Y" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-people display-1 text-muted"></i>
+                    <h3 class="text-muted mt-3">Сотрудники не найдены</h3>
+                    <p class="text-muted">Добавьте первого сотрудника, чтобы начать работу</p>
+                    <a href="{% url 'participants:employee_create' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i>
+                        Добавить сотрудника
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock participants_content %} 

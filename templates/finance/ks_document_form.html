@@ -1,0 +1,693 @@
+{% extends 'finance/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="card-title">
+                {% if document %}<i class="fas fa-edit text-primary"></i>{% else %}<i class="fas fa-plus-circle text-success"></i>{% endif %}
+                {{ title }}
+            </h4>
+        </div>
+        <div class="card-body">
+            <form method="post" class="needs-validation" novalidate id="ks-document-form">
+                {% csrf_token %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="document_type">Тип документа *</label>
+                            <select name="document_type" id="document_type" class="form-control" required>
+                                <option value="">Выберите тип документа</option>
+                                {% for value, label in document_types %}
+                                    <option value="{{ value }}" {% if document and document.document_type == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">
+                                Пожалуйста, выберите тип документа
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="number">Номер документа *</label>
+                            <input type="text" name="number" id="number" class="form-control" 
+                                   value="{% if document %}{{ document.number }}{% endif %}" 
+                                   placeholder="Номер документа" required>
+                            <div class="invalid-feedback">
+                                Пожалуйста, введите номер документа
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="project">СМР (проект) *</label>
+                            <select name="project" id="project" class="form-control" required>
+                                <option value="">Выберите проект</option>
+                                {% for project in projects %}
+                                    <option value="{{ project.id }}" {% if document and document.project_id == project.id %}selected{% endif %}>
+                                        {{ project.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">
+                                Пожалуйста, выберите проект
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="organization">Подрядчик *</label>
+                            <select name="organization" id="organization" class="form-control" required>
+                                <option value="">Выберите подрядчика</option>
+                                {% for organization in organizations %}
+                                    <option value="{{ organization.id }}" {% if document and document.organization_id == organization.id %}selected{% endif %}>
+                                        {{ organization.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">
+                                Пожалуйста, выберите подрядчика
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="work_order">Наряд на работу</label>
+                            <select name="work_order" id="work_order" class="form-control">
+                                <option value="">Выберите наряд</option>
+                                {% for work_order in work_orders %}
+                                    <option value="{{ work_order.id }}" {% if document and document.work_order_id == work_order.id %}selected{% endif %}>
+                                        {{ work_order.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="preparation_date">Дата составления *</label>
+                            <input type="date" name="preparation_date" id="preparation_date" class="form-control" 
+                                   value="{% if document %}{{ document.preparation_date|date:'Y-m-d' }}{% endif %}" required>
+                            <div class="invalid-feedback">
+                                Пожалуйста, выберите дату составления
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="contract">Договор</label>
+                            <select name="contract" id="contract" class="form-control">
+                                <option value="">Выберите договор</option>
+                                {% for contract in contracts %}
+                                    <option value="{{ contract.id }}" {% if document and document.contract_id == contract.id %}selected{% endif %}>
+                                        {{ contract.contract_number }} - {{ contract.title }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle"></i> При выборе договора автоматически заполнятся: СМР, подрядчик, сумма по договору
+                            </small>
+                            <!-- Индикатор загрузки -->
+                            <div id="contract-loading" class="mt-2" style="display: none;">
+                                <div class="d-flex align-items-center">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
+                                        <span class="visually-hidden">Загрузка...</span>
+                                    </div>
+                                    <small class="text-primary">Загрузка данных договора...</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="contract_amount">Сумма по договору *</label>
+                            <div class="input-group">
+                                <input type="number" name="contract_amount" id="contract_amount" class="form-control" 
+                                       value="{% if document %}{{ document.contract_amount }}{% endif %}" 
+                                       step="0.01" min="0.01" required>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">₽</span>
+                                </div>
+                            </div>
+                            <div class="invalid-feedback">
+                                Пожалуйста, введите сумму по договору
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="completed_amount">Сумма выполненных работ *</label>
+                            <div class="input-group">
+                                <input type="number" name="completed_amount" id="completed_amount" class="form-control" 
+                                       value="{% if document %}{{ document.completed_amount }}{% endif %}" 
+                                       step="0.01" min="0.01" required>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">₽</span>
+                                </div>
+                            </div>
+                            <div class="invalid-feedback">
+                                Пожалуйста, введите сумму выполненных работ
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="tax_amount">Сумма НДС</label>
+                            <div class="input-group">
+                                <input type="number" name="tax_amount" id="tax_amount" class="form-control" 
+                                       value="{% if document %}{{ document.tax_amount }}{% endif %}" 
+                                       step="0.01" min="0">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">₽</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="tax_amount">Сумма НДС</label>
+                            <div class="input-group">
+                                <input type="number" name="tax_amount" id="tax_amount" class="form-control" 
+                                       value="{% if document %}{{ document.tax_amount }}{% endif %}" 
+                                       step="0.01" min="0">
+                                <div class="input-group-append">
+                                    <span class="input-group-text">₽</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="total_amount">Итого с НДС *</label>
+                            <div class="input-group">
+                                <input type="number" name="total_amount" id="total_amount" class="form-control" 
+                                       value="{% if document %}{{ document.total_amount }}{% endif %}" 
+                                       step="0.01" min="0.01" required>
+                                <div class="input-group-append">
+                                    <span class="input-group-text">₽</span>
+                                </div>
+                            </div>
+                            <div class="invalid-feedback">
+                                Пожалуйста, введите итоговую сумму
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="submission_date">Дата представления</label>
+                            <input type="date" name="submission_date" id="submission_date" class="form-control" 
+                                   value="{% if document and document.submission_date %}{{ document.submission_date|date:'Y-m-d' }}{% endif %}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="approval_date">Дата утверждения</label>
+                            <input type="date" name="approval_date" id="approval_date" class="form-control" 
+                                   value="{% if document and document.approval_date %}{{ document.approval_date|date:'Y-m-d' }}{% endif %}">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="status">Статус</label>
+                            <select name="status" id="status" class="form-control">
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if document and document.status == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Описание выполненных работ *</label>
+                    <textarea name="description" id="description" class="form-control" rows="3" required 
+                              placeholder="Подробное описание выполненных работ">{% if document %}{{ document.description }}{% endif %}</textarea>
+                    <div class="invalid-feedback">
+                        Пожалуйста, введите описание выполненных работ
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="scope_of_work">Объем выполненных работ</label>
+                    <textarea name="scope_of_work" id="scope_of_work" class="form-control" rows="2" 
+                              placeholder="Объем и спецификация выполненных работ">{% if document %}{{ document.scope_of_work }}{% endif %}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes">Примечания</label>
+                    <textarea name="notes" id="notes" class="form-control" rows="2" 
+                              placeholder="Дополнительные примечания">{% if document %}{{ document.notes }}{% endif %}</textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        {% if document %}
+                            <i class="fas fa-save"></i> Обновить документ КС
+                        {% else %}
+                            <i class="fas fa-plus"></i> Создать документ КС
+                        {% endif %}
+                    </button>
+                    
+                    <button type="button" class="btn btn-info" onclick="testForm()">
+                        <i class="fas fa-bug"></i> Тест формы
+                    </button>
+                    
+                    <a href="{% if document %}{% url 'finance:ks_document_detail' document.pk %}{% else %}{% url 'finance:ks_document_list' %}{% endif %}" 
+                       class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Ждем полной загрузки DOM
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM загружен, инициализируем JavaScript...');
+    
+    // Валидация формы
+    (function() {
+        'use strict';
+        var forms = document.getElementsByClassName('needs-validation');
+        console.log('Найдено форм для валидации:', forms.length);
+        
+        if (forms.length > 0) {
+            Array.prototype.filter.call(forms, function(form) {
+                console.log('Добавляем обработчик submit для формы:', form.id || 'без ID');
+                form.addEventListener('submit', function(event) {
+                    console.log('Форма отправляется...');
+                    console.log('Данные формы:', new FormData(form));
+                    
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        console.log('Форма не прошла валидацию');
+                        console.log('Ошибки валидации:', form.validationMessage);
+                    } else {
+                        console.log('Форма прошла валидацию, отправляем...');
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }
+    })();
+
+    // Проверяем наличие элементов перед добавлением обработчиков
+    var completedAmountField = document.getElementById('completed_amount');
+    var taxAmountField = document.getElementById('tax_amount');
+    var totalAmountField = document.getElementById('total_amount');
+    var workOrderField = document.getElementById('work_order');
+    var contractField = document.getElementById('contract');
+    
+    console.log('Найденные поля:', {
+        completed_amount: completedAmountField,
+        tax_amount: taxAmountField,
+        total_amount: totalAmountField,
+        work_order: workOrderField,
+        contract: contractField
+    });
+
+    // Автоматический расчет итоговой суммы
+    if (completedAmountField && taxAmountField && totalAmountField) {
+        completedAmountField.addEventListener('input', calculateTotal);
+        taxAmountField.addEventListener('input', calculateTotal);
+        console.log('Обработчики для расчета итоговой суммы добавлены');
+    }
+
+    // Автоматическое заполнение описания при выборе наряда
+    if (workOrderField) {
+        workOrderField.addEventListener('change', function() {
+            var workOrderSelect = this;
+            var descriptionField = document.getElementById('description');
+            
+            if (workOrderSelect.value && descriptionField) {
+                var selectedOption = workOrderSelect.options[workOrderSelect.selectedIndex];
+                var workOrderName = selectedOption.text;
+                
+                if (!descriptionField.value || descriptionField.value.includes('Наряд:')) {
+                    descriptionField.value = 'Наряд: ' + workOrderName;
+                }
+            }
+        });
+        console.log('Обработчик для наряда добавлен');
+    }
+
+    // Автоматическое заполнение полей при выборе договора
+    if (contractField) {
+        contractField.addEventListener('change', function() {
+            var contractSelect = this;
+            var contractId = contractSelect.value;
+            
+            if (contractId) {
+                // Показываем индикатор загрузки
+                showLoadingIndicator();
+                
+                // AJAX запрос для получения данных договора
+                fetch(`/finance/contract/${contractId}/data/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            fillContractData(data.contract);
+                        } else {
+                            console.error('Ошибка при получении данных договора:', data.error);
+                            showError('Ошибка при получении данных договора: ' + data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Ошибка AJAX запроса:', error);
+                        showError('Ошибка при получении данных договора');
+                    })
+                    .finally(() => {
+                        hideLoadingIndicator();
+                    });
+            } else {
+                // Если договор не выбран, очищаем поля
+                clearContractData();
+            }
+        });
+        console.log('Обработчик для договора добавлен');
+    }
+    
+    console.log('Инициализация JavaScript завершена');
+});
+
+function calculateTotal() {
+    var completedAmountField = document.getElementById('completed_amount');
+    var taxAmountField = document.getElementById('tax_amount');
+    var totalAmountField = document.getElementById('total_amount');
+    
+    if (completedAmountField && taxAmountField && totalAmountField) {
+        var completedAmount = parseFloat(completedAmountField.value) || 0;
+        var taxAmount = parseFloat(taxAmountField.value) || 0;
+        var totalAmount = completedAmount + taxAmount;
+        
+        totalAmountField.value = totalAmount.toFixed(2);
+        console.log('Итоговая сумма рассчитана:', totalAmount);
+    }
+}
+
+function fillContractData(contract) {
+    var filledFields = [];
+    
+    // Заполняем сумму по договору
+    if (contract.amount && contract.amount !== '0.00') {
+        var contractAmountField = document.getElementById('contract_amount');
+        if (contractAmountField) {
+            contractAmountField.value = contract.amount;
+            filledFields.push('сумма по договору');
+        }
+    }
+    
+    // Заполняем СМР, если он есть в договоре
+    if (contract.smr) {
+        var projectSelect = document.getElementById('project');
+        if (projectSelect) {
+            // Ищем опцию с нужным ID
+            var found = false;
+            for (var i = 0; i < projectSelect.options.length; i++) {
+                if (projectSelect.options[i].value == contract.smr.id) {
+                    projectSelect.selectedIndex = i;
+                    filledFields.push('СМР (проект)');
+                    found = true;
+                    break;
+                }
+            }
+            
+            if (!found) {
+                console.log('СМР не найден по ID:', contract.smr.id);
+                showWarning('СМР "' + contract.smr.name + '" не найден в списке проектов. Выберите вручную.');
+            }
+        }
+    }
+    
+    // Заполняем подрядчика
+    if (contract.organization) {
+        // Если нашли организацию по ID
+        var organizationSelect = document.getElementById('organization');
+        if (organizationSelect) {
+            var found = false;
+            for (var i = 0; i < organizationSelect.options.length; i++) {
+                if (organizationSelect.options[i].value == contract.organization.id) {
+                    organizationSelect.selectedIndex = i;
+                    filledFields.push('подрядчик');
+                    found = true;
+                    break;
+                }
+            }
+            
+            if (!found) {
+                console.log('Организация не найдена по ID:', contract.organization.id);
+                showWarning('Организация "' + contract.organization.name + '" не найдена в списке. Выберите вручную.');
+            }
+        }
+    } else if (contract.counterparty) {
+        // Если не нашли организацию, пытаемся найти по названию
+        var organizationSelect = document.getElementById('organization');
+        if (organizationSelect) {
+            var found = false;
+            for (var i = 0; i < organizationSelect.options.length; i++) {
+                var optionText = organizationSelect.options[i].text.toLowerCase();
+                var counterpartyText = contract.counterparty.toLowerCase();
+                
+                if (optionText.includes(counterpartyText) || 
+                    counterpartyText.includes(optionText) ||
+                    optionText === counterpartyText) {
+                    organizationSelect.selectedIndex = i;
+                    filledFields.push('подрядчик (по названию)');
+                    found = true;
+                    break;
+                }
+            }
+            
+            if (!found) {
+                console.log('Подрядчик не найден по названию:', contract.counterparty);
+                showWarning('Подрядчик "' + contract.counterparty + '" не найден в списке организаций. Выберите вручную.');
+            }
+        }
+    }
+    
+    // Автоматически пересчитываем итоговую сумму
+    calculateTotal();
+    
+    // Показываем уведомление об успешном заполнении
+    if (filledFields.length > 0) {
+        showSuccess('Автоматически заполнены: ' + filledFields.join(', '));
+    } else {
+        showInfo('Данные договора загружены, но не удалось автоматически заполнить поля');
+    }
+}
+
+function clearContractData() {
+    // Очищаем поля, связанные с договором
+    var contractAmountField = document.getElementById('contract_amount');
+    if (contractAmountField) {
+        contractAmountField.value = '';
+    }
+    
+    // Не очищаем СМР и подрядчика, так как они могут быть выбраны вручную
+    // Но можно добавить логику для очистки, если нужно
+    
+    console.log('Поля договора очищены');
+}
+
+function showLoadingIndicator() {
+    // Показываем индикатор загрузки
+    var contractSelect = document.getElementById('contract');
+    var loadingIndicator = document.getElementById('contract-loading');
+    
+    contractSelect.disabled = true;
+    contractSelect.style.opacity = '0.6';
+    
+    if (loadingIndicator) {
+        loadingIndicator.style.display = 'block';
+    }
+    
+    console.log('Загрузка данных договора...');
+}
+
+function hideLoadingIndicator() {
+    // Скрываем индикатор загрузки
+    var contractSelect = document.getElementById('contract');
+    var loadingIndicator = document.getElementById('contract-loading');
+    
+    contractSelect.disabled = false;
+    contractSelect.style.opacity = '1';
+    
+    if (loadingIndicator) {
+        loadingIndicator.style.display = 'none';
+    }
+}
+
+function showSuccess(message) {
+    // Показываем уведомление об успехе
+    console.log('✓ ' + message);
+    
+    // Создаем временное уведомление
+    var notification = document.createElement('div');
+    notification.className = 'alert alert-success alert-dismissible fade show position-fixed';
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        <i class="fas fa-check-circle"></i> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Автоматически скрываем через 3 секунды
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 3000);
+}
+
+function showError(message) {
+    // Показываем уведомление об ошибке
+    console.error('✗ ' + message);
+    
+    // Создаем временное уведомление
+    var notification = document.createElement('div');
+    notification.className = 'alert alert-danger alert-dismissible fade show position-fixed';
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        <i class="fas fa-exclamation-circle"></i> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Автоматически скрываем через 5 секунд
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 5000);
+}
+
+function showWarning(message) {
+    // Показываем уведомление-предупреждение
+    console.warn('⚠ ' + message);
+    
+    // Создаем временное уведомление
+    var notification = document.createElement('div');
+    notification.className = 'alert alert-warning alert-dismissible fade show position-fixed';
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        <i class="fas fa-exclamation-triangle"></i> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Автоматически скрываем через 4 секунды
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 4000);
+}
+
+function showInfo(message) {
+    // Показываем информационное уведомление
+    console.info('ℹ ' + message);
+    
+    // Создаем временное уведомление
+    var notification = document.createElement('div');
+    notification.className = 'alert alert-info alert-dismissible fade show position-fixed';
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        <i class="fas fa-info-circle"></i> ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Автоматически скрываем через 4 секунды
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+        }
+    }, 4000);
+}
+
+// Функция для тестирования формы
+function testForm() {
+    console.log('=== ТЕСТ ФОРМЫ ===');
+    
+    var form = document.getElementById('ks-document-form');
+    if (form) {
+        console.log('Форма найдена:', form);
+        console.log('Метод формы:', form.method);
+        console.log('Action формы:', form.action);
+        console.log('Классы формы:', form.className);
+        
+        // Проверяем обязательные поля
+        var requiredFields = form.querySelectorAll('[required]');
+        console.log('Обязательные поля:', requiredFields.length);
+        
+        requiredFields.forEach(function(field, index) {
+            console.log(`Поле ${index + 1}:`, {
+                name: field.name,
+                id: field.id,
+                value: field.value,
+                type: field.type,
+                required: field.required
+            });
+        });
+        
+        // Проверяем валидность формы
+        console.log('Форма валидна:', form.checkValidity());
+        console.log('Сообщение валидации:', form.validationMessage);
+        
+        // Пытаемся отправить форму программно
+        console.log('Пытаемся отправить форму...');
+        try {
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            console.log('Событие submit отправлено');
+        } catch (e) {
+            console.error('Ошибка при отправке события submit:', e);
+        }
+    } else {
+        console.error('Форма не найдена!');
+    }
+    
+    console.log('=== КОНЕЦ ТЕСТА ===');
+}
+</script>
+{% endblock %}

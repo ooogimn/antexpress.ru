@@ -1,0 +1,48 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}Удаление ТМЦ{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header py-3 bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
+                    </h6>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-box-seam text-danger" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h4 class="text-danger mb-3">Вы уверены, что хотите удалить ТМЦ?</h4>
+                    
+                    <div class="alert alert-warning">
+                        <strong>{{ tmc.name }}</strong><br>
+                        <small class="text-muted">Код: {{ tmc.code }} | Категория: {{ tmc.category.name }}</small>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Внимание!</strong> Это действие нельзя отменить. 
+                        Все связанные данные будут также удалены.
+                    </div>
+                    
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-lg me-2">
+                            <i class="bi bi-trash"></i> Да, удалить
+                        </button>
+                        <a href="{% url 'supply:core:tmc_detail' tmc.pk %}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Отмена
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

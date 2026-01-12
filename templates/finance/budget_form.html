@@ -1,0 +1,150 @@
+{% extends 'finance/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">
+                        {% if budget %}
+                            <i class="fas fa-edit text-primary"></i>
+                        {% else %}
+                            <i class="fas fa-plus-circle text-success"></i>
+                        {% endif %}
+                        {{ title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="name" class="form-label">
+                                        Название бюджета <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="name" 
+                                           name="name" 
+                                           value="{% if budget %}{{ budget.name }}{% endif %}"
+                                           required 
+                                           placeholder="Введите название бюджета">
+                                    <div class="invalid-feedback">
+                                        Пожалуйста, введите название бюджета
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="project" class="form-label">СМР (проект)</label>
+                                    <select class="form-select" id="project" name="project">
+                                        <option value="">Выберите проект</option>
+                                        {% for project in projects %}
+                                            <option value="{{ project.id }}" 
+                                                    {% if budget and budget.project_id == project.id %}selected{% endif %}>
+                                                {{ project.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="total_amount" class="form-label">
+                                        Общая сумма <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="total_amount" 
+                                               name="total_amount" 
+                                               value="{% if budget %}{{ budget.total_amount }}{% endif %}"
+                                               step="0.01" 
+                                               min="0.01" 
+                                               required 
+                                               placeholder="0.00">
+                                        <span class="input-group-text">₽</span>
+                                    </div>
+                                    <div class="invalid-feedback">
+                                        Пожалуйста, введите корректную сумму
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="description" class="form-label">Описание</label>
+                                    <textarea class="form-control" 
+                                              id="description" 
+                                              name="description" 
+                                              rows="3" 
+                                              placeholder="Описание бюджета (необязательно)">{% if budget %}{{ budget.description }}{% endif %}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    {% if budget %}
+                                        <a href="{% url 'finance:budget_detail' budget.pk %}" class="btn btn-secondary">
+                                            <i class="fas fa-arrow-left"></i> Назад к бюджету
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Обновить бюджет
+                                        </button>
+                                    {% else %}
+                                        <a href="{% url 'finance:budget_list' %}" class="btn btn-secondary">
+                                            <i class="fas fa-arrow-left"></i> Назад к списку
+                                        </a>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save"></i> Создать бюджет
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Валидация формы
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+
+// Автоматический расчет НДС (если понадобится в будущем)
+document.getElementById('total_amount').addEventListener('input', function() {
+    var value = parseFloat(this.value);
+    if (value > 0) {
+        // Здесь можно добавить логику для автоматических расчетов
+    }
+});
+</script>
+{% endblock %}

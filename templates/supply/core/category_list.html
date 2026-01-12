@@ -1,0 +1,161 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-grid-3x3-gap text-primary"></i>
+            {{ title }}
+        </h1>
+        <div class="btn-group">
+            <a href="{% url 'supply:core:category_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus"></i> Создать категорию
+            </a>
+            <a href="{% url 'supply:core:tmc_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-list"></i> Все ТМЦ
+            </a>
+        </div>
+    </div>
+
+    <!-- Список категорий -->
+    {% if categories %}
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 border-primary">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-folder"></i>
+                            {{ category.name }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Код:</strong><br>
+                                <span class="badge bg-secondary">{{ category.code }}</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>Подкатегорий:</strong><br>
+                                <span class="text-info fw-bold">{{ category.tmcsubcategory_set.count }}</span>
+                            </div>
+                        </div>
+
+                        {% if category.description %}
+                        <div class="mb-3">
+                            <strong>Описание:</strong><br>
+                            <small class="text-muted">{{ category.description|truncatechars:100 }}</small>
+                        </div>
+                        {% endif %}
+
+                        <!-- Статистика -->
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="h6 mb-1 text-primary">{{ category.tmcsubcategory_set.count }}</div>
+                                    <small class="text-muted">Подкатегорий</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-2">
+                                    <div class="h6 mb-1 text-success">
+                                        {% with category.tmcsubcategory_set.all as subcats %}
+                                            {% for subcat in subcats %}
+                                                {{ subcat.tmc_set.count|add:0 }}
+                                            {% endfor %}
+                                        {% endwith %}
+                                    </div>
+                                    <small class="text-muted">ТМЦ</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <a href="{% url 'supply:core:category_detail' category.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye"></i> Просмотр
+                                </a>
+                            </div>
+                            <div>
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i>
+                                    {{ category.created_at|date:"d.m.Y" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Статистика -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-graph-up"></i> Общая статистика
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="h4 mb-1 text-primary">{{ categories.count }}</div>
+                            <small class="text-muted">Активных категорий</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="h4 mb-1 text-info">
+                                {% for category in categories %}
+                                    {{ category.tmcsubcategory_set.count|add:0 }}
+                                {% endfor %}
+                            </div>
+                            <small class="text-muted">Всего подкатегорий</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="h4 mb-1 text-success">
+                                {% for category in categories %}
+                                    {% with category.tmcsubcategory_set.all as subcats %}
+                                        {% for subcat in subcats %}
+                                            {{ subcat.tmc_set.count|add:0 }}
+                                        {% endfor %}
+                                    {% endwith %}
+                                {% endfor %}
+                            </div>
+                            <small class="text-muted">Всего ТМЦ</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3">
+                            <div class="h4 mb-1 text-warning">
+                                {{ categories|length|floatformat:0 }}
+                            </div>
+                            <small class="text-muted">Средн. на категорию</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <!-- Пустое состояние -->
+        <div class="text-center py-5">
+            <i class="bi bi-folder-x display-2 text-muted"></i>
+            <h4 class="text-muted mt-3">Категории ТМЦ не найдены</h4>
+            <p class="text-muted">Создайте первую категорию для организации товарно-материальных ценностей</p>
+            <a href="{% url 'supply:core:category_create' %}" class="btn btn-primary mt-3">
+                <i class="bi bi-plus"></i> Создать категорию
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock supply_content %}

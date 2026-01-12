@@ -1,0 +1,55 @@
+{% extends 'lawyers/base.html' %}
+
+{% block lawyers_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>
+            <i class="fas fa-trash-alt text-danger"></i> Удаление ДС
+        </h2>
+        <p class="text-muted mb-0">Подтвердите удаление дополнительного соглашения</p>
+    </div>
+    <a href="{% url 'lawyers:supplementary-agreement-list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> К списку
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Внимание! Удаление ДС
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle"></i> Вы собираетесь удалить дополнительное соглашение:</h6>
+                    <ul class="mb-0">
+                        <li><strong>Номер ДС:</strong> {{ object.agreement_number }}</li>
+                        <li><strong>Название:</strong> {{ object.title }}</li>
+                        <li><strong>К договору:</strong> {{ object.contract.contract_number }} - {{ object.contract.title|truncatechars:50 }}</li>
+                        <li><strong>Дата вступления:</strong> {{ object.effective_date|date:"d.m.Y" }}</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-danger">
+                    <h6><i class="fas fa-times-circle"></i> Это действие нельзя отменить!</h6>
+                    <p class="mb-0">После удаления все данные о дополнительном соглашении будут безвозвратно утеряны.</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'lawyers:supplementary-agreement-detail' object.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Отмена
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Да, удалить ДС
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

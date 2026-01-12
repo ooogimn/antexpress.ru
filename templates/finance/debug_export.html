@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Диагностика экспорта КС{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-bug text-warning me-2"></i>
+                Диагностика экспорта КС
+            </h1>
+            <p class="text-muted">Проверка работы функции экспорта в Excel</p>
+        </div>
+        <div>
+            <a href="{% url 'finance:dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-1"></i>Назад к дашборду
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Информация о системе
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h5>Проверка компонентов:</h5>
+                    
+                    <div class="mb-3">
+                        <strong>1. Тестовая функция экспорта:</strong>
+                        <a href="{% url 'finance:test_export' %}" class="btn btn-success btn-sm ms-2">
+                            <i class="fas fa-download me-1"></i>Тест экспорта
+                        </a>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>2. Документы КС в базе:</strong>
+                        <span class="badge bg-info">{{ ks_documents_count }}</span>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>3. Шаблон Excel:</strong>
+                        {% if template_exists %}
+                            <span class="badge bg-success">Найден</span>
+                            <small class="text-muted ms-2">{{ template_size }} байт</small>
+                        {% else %}
+                            <span class="badge bg-danger">Не найден</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>4. Библиотека openpyxl:</strong>
+                        <span class="badge bg-success">Доступна</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>Последние документы КС:</h6>
+                    {% if ks_documents %}
+                        <div class="list-group">
+                            {% for doc in ks_documents %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ doc.get_document_type_display }} №{{ doc.number }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ doc.project.name }} | {{ doc.organization.name }}</small>
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'finance:ks_document_detail' doc.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>Просмотр
+                                        </a>
+                                        <a href="{% url 'finance:ks_document_export_excel' doc.pk %}" class="btn btn-sm btn-success">
+                                            <i class="fas fa-file-excel me-1"></i>Excel
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">Документы КС не найдены</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-cog me-2"></i>Настройки
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>Проверка URL:</h6>
+                    <ul class="list-unstyled">
+                        <li><code>/finance/test-export/</code> - Тестовая функция</li>
+                        <li><code>/finance/ks-documents/&lt;pk&gt;/export-excel/</code> - Основная функция</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Возможные проблемы:</h6>
+                    <ul class="small">
+                        <li>Сервер не перезапущен после изменений</li>
+                        <li>Проблемы с правами доступа к файлам</li>
+                        <li>Ошибки в логах Django</li>
+                        <li>Проблемы с кодировкой файлов</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-truck"></i> {{ title }}
+        </h1>
+        <a href="{% url 'supply:deliveries:delivery_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Создать доставку
+        </a>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="filter-form">
+        <form method="get" class="row g-3">
+            <div class="col-md-2">
+                <label for="{{ form.delivery_type.id_for_label }}" class="form-label">Тип доставки</label>
+                {{ form.delivery_type }}
+            </div>
+            <div class="col-md-2">
+                <label for="{{ form.status.id_for_label }}" class="form-label">Статус</label>
+                {{ form.status }}
+            </div>
+            <div class="col-md-2">
+                <label for="{{ form.planned_date_from.id_for_label }}" class="form-label">Дата от</label>
+                {{ form.planned_date_from }}
+            </div>
+            <div class="col-md-2">
+                <label for="{{ form.planned_date_to.id_for_label }}" class="form-label">Дата до</label>
+                {{ form.planned_date_to }}
+            </div>
+            <div class="col-md-2">
+                <label for="{{ form.contractor.id_for_label }}" class="form-label">Контрагент</label>
+                {{ form.contractor }}
+            </div>
+            <div class="col-md-2">
+                <label for="{{ form.search.id_for_label }}" class="form-label">Поиск</label>
+                {{ form.search }}
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i> Фильтр
+                </button>
+                <a href="{% url 'supply:deliveries:delivery_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Сброс
+                </a>
+            </div>
+        </form>
+    </div>
+
+    {% if page_obj %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-list-ul"></i> Найдено доставок: {{ page_obj.paginator.count }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Номер</th>
+                                <th>Тип</th>
+                                <th>Контрагент</th>
+                                <th>Проект СМР</th>
+                                <th>Планируемая дата</th>
+                                <th>Фактическая дата</th>
+                                <th>Общая сумма</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for delivery in page_obj %}
+                            <tr>
+                                <td>
+                                    <strong>{{ delivery.number }}</strong>
+                                </td>
+                                <td>
+                                    <span class="delivery-type type-{{ delivery.delivery_type }}">
+                                        {{ delivery.get_delivery_type_display }}
+                                    </span>
+                                </td>
+                                <td>{{ delivery.contractor.name }}</td>
+                                <td>
+                                    {% if delivery.smr %}
+                                        <span class="badge bg-info">{{ delivery.smr.name }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ delivery.planned_date|date:"d.m.Y" }}</td>
+                                <td>
+                                    {% if delivery.actual_date %}
+                                        {{ delivery.actual_date|date:"d.m.Y" }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="amount-cell">{{ delivery.total_amount|floatformat:2 }} ₽</td>
+                                <td>
+                                    <span class="delivery-status status-{{ delivery.status }}">
+                                        {{ delivery.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'supply:deliveries:delivery_detail' delivery.pk %}" 
+                                           class="btn btn-sm btn-outline-primary" title="Просмотр">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{% url 'supply:deliveries:delivery_edit' delivery.pk %}" 
+                                           class="btn btn-sm btn-outline-warning" title="Редактировать">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        {% if delivery.status == 'planned' %}
+                                            <a href="{% url 'supply:deliveries:delivery_delete' delivery.pk %}" 
+                                               class="btn btn-sm btn-outline-danger" title="Удалить"
+                                               onclick="return confirm('Удалить доставку {{ delivery.number }}?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация -->
+                {% if page_obj.has_other_pages %}
+                    <nav aria-label="Навигация по страницам" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">
+                                        <i class="bi bi-chevron-double-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                                        <i class="bi bi-chevron-double-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-truck fs-1 text-muted mb-3"></i>
+                <h5 class="text-muted">Доставки не найдены</h5>
+                <p class="text-muted">
+                    {% if request.GET %}
+                        По заданным критериям поиска доставки не найдены. Попробуйте изменить параметры фильтрации.
+                    {% else %}
+                        Доставки будут отображаться здесь после их создания.
+                    {% endif %}
+                </p>
+                <a href="{% url 'supply:deliveries:delivery_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Создать первую доставку
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock supply_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Автоматическая отправка формы при изменении фильтров
+    const filterInputs = document.querySelectorAll('.filter-form select, .filter-form input[type="text"]');
+    filterInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            this.closest('form').submit();
+        });
+    });
+});
+</script>
+{% endblock extra_js %}
+

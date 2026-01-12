@@ -1,0 +1,424 @@
+{% extends 'participants/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block participants_content %}
+<div class="container mt-4">
+    <div class="form-header">
+        <div class="header-content">
+            <h1 class="form-title">
+                {% if action == 'create' %}
+                    ➕ Добавление сотрудника
+                {% else %}
+                    ✏️ Редактирование сотрудника
+                {% endif %}
+            </h1>
+            <p class="form-subtitle">{{ organization.name }}</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'participants:organization_employees' organization.pk %}" class="btn-custom btn-secondary-custom">
+                🔙 К списку сотрудников
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="form-container">
+        <form method="post" enctype="multipart/form-data" class="employee-form">
+            {% csrf_token %}
+            
+            <div class="form-sections">
+                <!-- Основная информация -->
+                <div class="form-section">
+                    <h3 class="section-title">👤 Основная информация</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.last_name.id_for_label }}">Фамилия *</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="error-message">{{ form.last_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.first_name.id_for_label }}">Имя *</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="error-message">{{ form.first_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.middle_name.id_for_label }}">Отчество</label>
+                            {{ form.middle_name }}
+                            {% if form.middle_name.errors %}
+                                <div class="error-message">{{ form.middle_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.employee_type.id_for_label }}">Тип сотрудника *</label>
+                            {{ form.employee_type }}
+                            {% if form.employee_type.errors %}
+                                <div class="error-message">{{ form.employee_type.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.status.id_for_label }}">Статус *</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="error-message">{{ form.status.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.birth_date.id_for_label }}">Дата рождения</label>
+                            {{ form.birth_date }}
+                            {% if form.birth_date.errors %}
+                                <div class="error-message">{{ form.birth_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Должность и подразделение -->
+                <div class="form-section">
+                    <h3 class="section-title">💼 Должность и подразделение</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.position.id_for_label }}">Должность</label>
+                            {{ form.position }}
+                            {% if form.position.errors %}
+                                <div class="error-message">{{ form.position.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.department.id_for_label }}">Подразделение</label>
+                            {{ form.department }}
+                            {% if form.department.errors %}
+                                <div class="error-message">{{ form.department.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Контактная информация -->
+                <div class="form-section">
+                    <h3 class="section-title">📞 Контактная информация</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.phone.id_for_label }}">Личный телефон</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                                <div class="error-message">{{ form.phone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.email.id_for_label }}">Личный email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="error-message">{{ form.email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.work_phone.id_for_label }}">Рабочий телефон</label>
+                            {{ form.work_phone }}
+                            {% if form.work_phone.errors %}
+                                <div class="error-message">{{ form.work_phone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.work_email.id_for_label }}">Рабочий email</label>
+                            {{ form.work_email }}
+                            {% if form.work_email.errors %}
+                                <div class="error-message">{{ form.work_email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Паспортные данные -->
+                <div class="form-section">
+                    <h3 class="section-title">🆔 Паспортные данные</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.passport_series.id_for_label }}">Серия паспорта</label>
+                            {{ form.passport_series }}
+                            {% if form.passport_series.errors %}
+                                <div class="error-message">{{ form.passport_series.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.passport_number.id_for_label }}">Номер паспорта</label>
+                            {{ form.passport_number }}
+                            {% if form.passport_number.errors %}
+                                <div class="error-message">{{ form.passport_number.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.passport_issued_by.id_for_label }}">Кем выдан паспорт</label>
+                            {{ form.passport_issued_by }}
+                            {% if form.passport_issued_by.errors %}
+                                <div class="error-message">{{ form.passport_issued_by.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.passport_issue_date.id_for_label }}">Дата выдачи паспорта</label>
+                            {{ form.passport_issue_date }}
+                            {% if form.passport_issue_date.errors %}
+                                <div class="error-message">{{ form.passport_issue_date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Дополнительная информация -->
+                <div class="form-section">
+                    <h3 class="section-title">📋 Дополнительная информация</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="{{ form.experience_years.id_for_label }}">Опыт работы (лет)</label>
+                            {{ form.experience_years }}
+                            {% if form.experience_years.errors %}
+                                <div class="error-message">{{ form.experience_years.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.photo.id_for_label }}">Фото</label>
+                            {{ form.photo }}
+                            {% if form.photo.errors %}
+                                <div class="error-message">{{ form.photo.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.skills.id_for_label }}">Навыки и компетенции</label>
+                        {{ form.skills }}
+                        {% if form.skills.errors %}
+                            <div class="error-message">{{ form.skills.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.education.id_for_label }}">Образование</label>
+                        {{ form.education }}
+                        {% if form.education.errors %}
+                            <div class="error-message">{{ form.education.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.notes.id_for_label }}">Примечания</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="error-message">{{ form.notes.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-custom btn-primary-custom">
+                    {% if action == 'create' %}
+                        ➕ Создать сотрудника
+                    {% else %}
+                        💾 Сохранить изменения
+                    {% endif %}
+                </button>
+                <a href="{% url 'participants:organization_employees' organization.pk %}" class="btn-custom btn-secondary-custom">
+                    ❌ Отмена
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.form-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.form-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.form-subtitle {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    margin: 0.5rem 0 0 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.form-container {
+    background: white;
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    border: 1px solid #e9ecef;
+}
+
+.form-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.form-section {
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1.5rem;
+    background: #f8f9fa;
+}
+
+.section-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #333;
+    margin: 0 0 1.5rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #667eea;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 500;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn-custom {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    font-size: 1rem;
+}
+
+.btn-primary-custom {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-secondary-custom {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    color: white;
+    text-decoration: none;
+}
+
+.messages-container {
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .form-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .header-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock participants_content %} 
+ 

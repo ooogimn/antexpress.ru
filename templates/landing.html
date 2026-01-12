@@ -1,0 +1,687 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ООО "АНТЭКСПРЕСС" - Строительная компания</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-bg: #ecf0f1;
+            --dark-text: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+        
+        .navbar-nav .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            color: white !important;
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-outline-light {
+            border: 2px solid white;
+            border-radius: 25px;
+            padding: 10px 28px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-light:hover {
+            background: white;
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+                 .hero-section {
+             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+             color: white;
+             padding: 120px 0 80px;
+             position: relative;
+             overflow: hidden;
+         }
+         
+         .hero-video {
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             object-fit: cover;
+             z-index: 1;
+         }
+         
+         .hero-overlay {
+             position: absolute;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%);
+             z-index: 2;
+         }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+        
+                 .hero-content {
+             position: relative;
+             z-index: 3;
+         }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .features-section {
+            padding: 80px 0;
+            background: var(--light-bg);
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .stats-section {
+            padding: 80px 0;
+            background: white;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 1.1rem;
+            color: var(--dark-text);
+            font-weight: 500;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        .projects-section {
+            padding: 80px 0;
+            background: white;
+        }
+        
+        .project-preview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+            border: 1px solid #e9ecef;
+        }
+        
+        .project-preview-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .project-preview-image {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .project-preview-content h5 {
+            color: var(--dark-text);
+            margin-bottom: 1rem;
+        }
+        
+        .project-preview-content p {
+            color: #6c757d;
+            margin-bottom: 1.5rem;
+        }
+        
+        .footer {
+            background: var(--primary-color);
+            color: white;
+            padding: 40px 0 20px;
+        }
+        
+        .footer-links a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .construction-animation {
+            position: absolute;
+            right: -50px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.1;
+            font-size: 15rem;
+        }
+        
+                 @media (max-width: 768px) {
+             .hero-title {
+                 font-size: 2.5rem;
+             }
+             
+             .hero-subtitle {
+                 font-size: 1.1rem;
+             }
+             
+             .construction-animation {
+                 display: none;
+             }
+             
+             .hero-video {
+                 object-position: center;
+             }
+         }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <img src="{% static 'images/orig.png' %}" alt="Логотип АНТЭКСПРЕСС" class="me-2" style="height: 40px; width: auto;">
+                АНТЭКСПРЕСС
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">О компании</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#services">Услуги</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#projects">Проекты</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Контакты</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a href="{% url 'authentication:login' %}" class="btn btn-outline-light">
+                            <i class="fas fa-sign-in-alt me-1"></i>Вход
+                        </a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a href="{% url 'authentication:register' %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-1"></i>Регистрация
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+         <!-- Главная секция -->
+     <section class="hero-section">
+         <!-- Фоновое видео -->
+         <video class="hero-video" autoplay muted loop playsinline>
+             <source src="{% static 'videos/construction-bg.mp4' %}" type="video/mp4">
+             <source src="{% static 'videos/construction-bg.webm' %}" type="video/webm">
+             <!-- Fallback для браузеров, не поддерживающих видео -->
+         </video>
+         
+         <!-- Наложение поверх видео -->
+         
+         
+         <div class="container">
+             <div class="row align-items-center">
+                 <div class="col-lg-6 hero-content">
+                     <div class="text-end">
+                          <img src="{% static 'images/orig.png' %}" alt="Логотип АНТЭКСПРЕСС" class="mb-3" style="max-width: 800px; height: auto;">
+                     </div>
+                     <h1 class="hero-title">Строительная компания ООО "АНТЭКСПРЕСС"</h1>
+                     <p class="hero-subtitle">
+                         Профессиональное строительство и управление проектами. 
+                         Мы создаем качественные объекты и эффективно управляем строительными процессами.
+                     </p>
+                     <div class="d-flex flex-wrap gap-3">
+                         <a href="{% url 'authentication:register' %}" class="btn btn-primary btn-lg">
+                             <i class="fas fa-rocket me-2"></i>Начать проект
+                         </a>
+                         <a href="#about" class="btn btn-outline-light btn-lg">
+                             <i class="fas fa-info-circle me-2"></i>Узнать больше
+                         </a>
+                     </div>
+                 </div>
+                 
+             </div>
+         </div>
+     </section>
+
+    <!-- О компании -->
+    <section id="about" class="features-section">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="display-4 fw-bold mb-3">О нашей компании</h2>
+                    <p class="lead text-muted">
+                        ООО "АНТЭКСПРЕСС" - это современная строительная компания, 
+                        специализирующаяся на комплексном управлении строительными проектами
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-hard-hat"></i>
+                        </div>
+                        <h4>Строительство</h4>
+                        <p class="text-muted">
+                            Выполняем строительные работы любой сложности с соблюдением 
+                            всех стандартов качества и безопасности
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <h4>Управление проектами</h4>
+                        <p class="text-muted">
+                            Полный цикл управления строительными проектами от планирования 
+                            до сдачи объекта в эксплуатацию
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <h4>Техническое обслуживание</h4>
+                        <p class="text-muted">
+                            Обеспечиваем техническое обслуживание и ремонт 
+                            строительного оборудования и техники
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Статистика -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="display-4 fw-bold mb-3">Наши достижения</h2>
+                    <p class="lead text-muted">
+                        Цифры говорят сами за себя - мы успешно реализуем проекты 
+                        и развиваемся с каждым годом
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-number">150+</div>
+                        <div class="stat-label">Завершенных проектов</div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-number">25+</div>
+                        <div class="stat-label">Лет опыта</div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Довольных клиентов</div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">Поддержка клиентов</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Проекты СМР -->
+    <section id="projects" class="projects-section">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="display-4 fw-bold mb-3">Наши проекты</h2>
+                    <p class="lead text-muted">
+                        Ознакомьтесь с нашими реализованными и текущими проектами СМР
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="projects-preview">
+                        <div class="row g-4">
+                            <!-- Здесь будут отображаться последние 3 проекта -->
+                            <div class="col-lg-4 col-md-6">
+                                <div class="project-preview-card">
+                                    <div class="project-preview-image">
+                                        <i class="fas fa-building fa-3x text-primary"></i>
+                                    </div>
+                                    <div class="project-preview-content">
+                                        <h5>Строительство жилого комплекса</h5>
+                                        <p class="text-muted">Современный жилой комплекс с развитой инфраструктурой</p>
+                                        <a href="{% url 'production:landing_projects' %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-images me-1"></i>Смотреть все проекты
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-lg-4 col-md-6">
+                                <div class="project-preview-card">
+                                    <div class="project-preview-image">
+                                        <i class="fas fa-industry fa-3x text-primary"></i>
+                                    </div>
+                                    <div class="project-preview-content">
+                                        <h5>Промышленное строительство</h5>
+                                        <p class="text-muted">Строительство производственных зданий и сооружений</p>
+                                        <a href="{% url 'production:landing_projects' %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-images me-1"></i>Смотреть все проекты
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-lg-4 col-md-6">
+                                <div class="project-preview-card">
+                                    <div class="project-preview-image">
+                                        <i class="fas fa-road fa-3x text-primary"></i>
+                                    </div>
+                                    <div class="project-preview-content">
+                                        <h5>Инфраструктурные проекты</h5>
+                                        <p class="text-muted">Строительство дорог, мостов и инженерных сетей</p>
+                                        <a href="{% url 'production:landing_projects' %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-images me-1"></i>Смотреть все проекты
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="{% url 'production:landing_projects' %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-project-diagram me-2"></i>Все проекты
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Призыв к действию -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <h2 class="display-4 fw-bold mb-4">Готовы начать свой проект?</h2>
+                    <p class="lead mb-4">
+                        Присоединяйтесь к нашей системе управления проектами и получите 
+                        полный контроль над строительными процессами
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                        <a href="{% url 'authentication:register' %}" class="btn btn-light btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Зарегистрироваться
+                        </a>
+                        <a href="{% url 'authentication:login' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Войти в систему
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{% static 'images/orig.png' %}" alt="Логотип АНТЭКСПРЕСС" class="me-3" style="height: 50px; width: auto;">
+                        <h5 class="mb-0">ООО "АНТЭКСПРЕСС"</h5>
+                    </div>
+                    <p class="text-muted">
+                        Профессиональная строительная компания с многолетним опытом 
+                        в области строительства и управления проектами.
+                    </p>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h5>Контакты</h5>
+                    <div class="footer-links">
+                        <p><i class="fas fa-phone me-2"></i>+7 (XXX) XXX-XX-XX</p>
+                        <p><i class="fas fa-envelope me-2"></i>info@antexpress.ru</p>
+                        <p><i class="fas fa-map-marker-alt me-2"></i>г. Москва, ул. Примерная, д. 1</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4">
+                    <h5>Быстрые ссылки</h5>
+                    <div class="footer-links">
+                        <p><a href="#about"><i class="fas fa-info-circle me-2"></i>О компании</a></p>
+                        <p><a href="#services"><i class="fas fa-cogs me-2"></i>Услуги</a></p>
+                        <p><a href="#projects"><i class="fas fa-project-diagram me-2"></i>Проекты</a></p>
+                        <p><a href="{% url 'authentication:register' %}"><i class="fas fa-user-plus me-2"></i>Регистрация</a></p>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        &copy; 2024 ООО "АНТЭКСПРЕСС". Все права защищены.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="footer-links">
+                        <a href="#" class="me-3"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Плавная прокрутка -->
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+                 // Анимация появления элементов при прокрутке
+         const observerOptions = {
+             threshold: 0.1,
+             rootMargin: '0px 0px -50px 0px'
+         };
+         
+         const observer = new IntersectionObserver((entries) => {
+             entries.forEach(entry => {
+                 if (entry.isIntersecting) {
+                     entry.target.style.opacity = '1';
+                     entry.target.style.transform = 'translateY(0)';
+                 }
+             });
+         }, observerOptions);
+         
+         document.querySelectorAll('.feature-card, .stat-item').forEach(el => {
+             el.style.opacity = '0';
+             el.style.transform = 'translateY(30px)';
+             el.style.transition = 'all 0.6s ease';
+             observer.observe(el);
+         });
+         
+         // Обработка фонового видео
+         document.addEventListener('DOMContentLoaded', function() {
+             const video = document.querySelector('.hero-video');
+             if (video) {
+                 // Попытка воспроизвести видео
+                 video.play().catch(function(error) {
+                     console.log('Автовоспроизведение видео заблокировано:', error);
+                     // Можно добавить кнопку воспроизведения или fallback изображение
+                 });
+                 
+                 // Обработка ошибок загрузки видео
+                 video.addEventListener('error', function() {
+                     console.log('Ошибка загрузки видео');
+                     // Скрываем видео и показываем fallback
+                     video.style.display = 'none';
+                 });
+             }
+         });
+    </script>
+</body>
+</html>

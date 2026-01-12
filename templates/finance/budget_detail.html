@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок страницы -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-calendar text-primary me-2"></i>
+                {{ budget.name }}
+            </h1>
+            <p class="text-muted">Детальная информация о бюджете проекта</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'finance:budget_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Назад к списку
+            </a>
+            <a href="{% url 'finance:dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-chart-line me-1"></i>Дашборд
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация о бюджете -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Информация о бюджете
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="card-title">{{ budget.name }}</h5>
+                            <p class="card-text text-muted">{{ budget.description|default:"Описание отсутствует" }}</p>
+                            
+                            <div class="mb-3">
+                                <strong>СМР:</strong>
+                                <span class="badge bg-primary">{{ budget.project.name }}</span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Создан:</strong> {{ budget.created_at|date:"d.m.Y H:i" }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Создал:</strong> {% if budget.created_by %}{{ budget.created_by.get_full_name|default:budget.created_by.username }}{% else %}Не указан{% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Финансовые показатели</h6>
+                                    
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Общий бюджет:</span>
+                                        <strong class="text-primary">{{ budget.total_amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Потрачено:</span>
+                                        <strong class="text-success">{{ budget.spent_amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Остаток:</span>
+                                        <strong class="text-info">{{ budget.remaining_amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <div class="progress mb-2" style="height: 20px;">
+                                        <div class="progress-bar {% if budget.spent_percentage > 80 %}bg-danger{% elif budget.spent_percentage > 60 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             role="progressbar" style="width: {{ budget.spent_percentage }}%">
+                                            {{ budget.spent_percentage|floatformat:1 }}%
+                                        </div>
+                                    </div>
+                                    
+                                    <small class="text-muted">Использование бюджета</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Статистика проекта -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-pie me-2"></i>Статистика СМР
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Общие расходы СМР:</span>
+                            <strong>{{ total_project_expenses|floatformat:0 }} ₽</strong>
+                        </div>
+                    </div>
+                    
+                    {% if expenses_by_category %}
+                        <h6>Расходы по категориям:</h6>
+                        {% for category in expenses_by_category %}
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>{{ category.category|title }}:</small>
+                            <small class="text-muted">{{ category.total|floatformat:0 }} ₽</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">Расходы по СМР не найдены</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

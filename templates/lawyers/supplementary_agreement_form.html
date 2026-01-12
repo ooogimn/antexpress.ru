@@ -1,0 +1,198 @@
+{% extends 'lawyers/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block lawyers_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>
+            {% if form.instance.pk %}
+                <i class="fas fa-edit"></i> Редактирование ДС
+            {% else %}
+                <i class="fas fa-plus"></i> Создание нового ДС
+            {% endif %}
+        </h2>
+        {% if form.instance.pk %}
+            <p class="text-muted mb-0">ДС: {{ form.instance.agreement_number }} к договору {{ form.instance.contract.contract_number }}</p>
+        {% else %}
+            <p class="text-muted mb-0">Создание дополнительного соглашения к договору</p>
+        {% endif %}
+    </div>
+    <a href="{% url 'lawyers:supplementary-agreement-list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> К списку
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-contract"></i> 
+                    {% if form.instance.pk %}
+                        Редактирование ДС
+                    {% else %}
+                        Создание ДС
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Основная информация -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom pb-2 mb-3">
+                                <i class="fas fa-info-circle"></i> Основная информация
+                            </h6>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.contract|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.agreement_number|as_crispy_field }}
+                        </div>
+                        <div class="col-12">
+                            {{ form.title|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.status|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.smr|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Сроки действия -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-success border-bottom pb-2 mb-3">
+                                <i class="fas fa-calendar-alt"></i> Сроки действия
+                            </h6>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.effective_date|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.expiration_date|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Описание изменений -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-warning border-bottom pb-2 mb-3">
+                                <i class="fas fa-edit"></i> Описание изменений
+                            </h6>
+                        </div>
+                        <div class="col-12">
+                            {{ form.changes_description|as_crispy_field }}
+                        </div>
+                        <div class="col-12">
+                            {{ form.changes_summary|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Финансовые изменения -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-info border-bottom pb-2 mb-3">
+                                <i class="fas fa-money-bill-wave"></i> Финансовые изменения
+                            </h6>
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.amount_change|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.new_total_amount|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Файл ДС -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-success border-bottom pb-2 mb-3">
+                                <i class="fas fa-file-upload"></i> Файл ДС
+                            </h6>
+                        </div>
+                        <div class="col-12">
+                            {{ form.agreement_file|as_crispy_field }}
+                        </div>
+                    </div>
+
+                    <!-- Кнопки -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'lawyers:supplementary-agreement-list' %}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Отмена
+                                </a>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> 
+                                    {% if form.instance.pk %}
+                                        Сохранить изменения
+                                    {% else %}
+                                        Создать ДС
+                                    {% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Боковая панель -->
+    <div class="col-lg-4">
+        <!-- Информация о договоре -->
+        {% if form.instance.contract %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-file-contract"></i> Информация о договоре
+                </h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Номер:</strong> {{ form.instance.contract.contract_number }}</p>
+                <p><strong>Название:</strong> {{ form.instance.contract.title|truncatechars:50 }}</p>
+                <p><strong>Контрагент:</strong> {{ form.instance.contract.counterparty|truncatechars:40 }}</p>
+                <p><strong>Сумма:</strong> {{ form.instance.contract.amount|default:"Не указана" }}</p>
+                <p><strong>Статус:</strong> 
+                    {% if form.instance.contract.status == 'active' %}
+                        <span class="badge bg-success">Действующий</span>
+                    {% elif form.instance.contract.status == 'draft' %}
+                        <span class="badge bg-warning">Черновик</span>
+                    {% elif form.instance.contract.status == 'completed' %}
+                        <span class="badge bg-info">Завершен</span>
+                    {% elif form.instance.contract.status == 'terminated' %}
+                        <span class="badge bg-danger">Расторгнут</span>
+                    {% elif form.instance.contract.status == 'expired' %}
+                        <span class="badge bg-secondary">Истек</span>
+                    {% endif %}
+                </p>
+                <a href="{% url 'lawyers:contract-detail' form.instance.contract.pk %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-eye"></i> Просмотр договора
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Справка -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-question-circle"></i> Справка
+                </h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Номер ДС:</strong> Уникальный номер дополнительного соглашения</p>
+                <p><strong>Дата вступления:</strong> Дата, с которой ДС вступает в силу</p>
+                <p><strong>Изменение суммы:</strong> Положительное значение - увеличение, отрицательное - уменьшение</p>
+                <p><strong>Новая сумма:</strong> Общая сумма договора после изменений</p>
+                <p><strong>Статус:</strong> Текущий статус ДС</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

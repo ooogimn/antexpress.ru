@@ -1,0 +1,583 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Telegram Bot - Уведомления{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-envelope text-primary"></i>
+                    Уведомления Telegram Bot
+                </h1>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'telegram_bot:dashboard' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Назад к дашборду
+                    </a>
+                    <button type="button" class="btn btn-outline-primary" onclick="location.reload()">
+                        <i class="bi bi-arrow-clockwise"></i> Обновить
+                    </button>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sendNotificationModal">
+                        <i class="bi bi-send"></i> Отправить уведомление
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика уведомлений -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title" id="totalNotifications">0</h4>
+                            <p class="card-text">Всего уведомлений</p>
+                        </div>
+                        <div>
+                            <i class="bi bi-envelope-fill fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title" id="sentNotifications">0</h4>
+                            <p class="card-text">Отправлено</p>
+                        </div>
+                        <div>
+                            <i class="bi bi-check-circle-fill fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title" id="pendingNotifications">0</h4>
+                            <p class="card-text">В очереди</p>
+                        </div>
+                        <div>
+                            <i class="bi bi-clock-fill fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title" id="failedNotifications">0</h4>
+                            <p class="card-text">Ошибки</p>
+                        </div>
+                        <div>
+                            <i class="bi bi-x-circle-fill fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" id="searchInput" placeholder="Поиск уведомлений...">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="typeFilter">
+                <option value="">Все типы</option>
+                <option value="work_order_update">Обновление наряда</option>
+                <option value="material_request">Новая заявка на материалы</option>
+                <option value="material_consumption">Расход материалов</option>
+                <option value="work_progress">Прогресс работ</option>
+                <option value="low_stock">Низкий запас материалов</option>
+                <option value="system">Системное уведомление</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="statusFilter">
+                <option value="">Все статусы</option>
+                <option value="sent">Отправлено</option>
+                <option value="pending">В очереди</option>
+                <option value="failed">Ошибка</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-primary w-100" onclick="applyFilters()">
+                <i class="bi bi-funnel"></i> Фильтр
+            </button>
+        </div>
+    </div>
+
+    <!-- Список уведомлений -->
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="bi bi-list"></i> Список уведомлений
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="notificationsTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Тип</th>
+                            <th>Заголовок</th>
+                            <th>Получатель</th>
+                            <th>Статус</th>
+                            <th>Дата создания</th>
+                            <th>Дата отправки</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notificationsTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Загрузка...</span>
+                                </div>
+                                <p class="mt-2">Загрузка уведомлений...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно отправки уведомления -->
+<div class="modal fade" id="sendNotificationModal" tabindex="-1" aria-labelledby="sendNotificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sendNotificationModalLabel">
+                    <i class="bi bi-send"></i> Отправить уведомление
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="notificationForm">
+                    <div class="mb-3">
+                        <label for="notificationType" class="form-label">Тип уведомления</label>
+                        <select class="form-select" id="notificationType" required>
+                            <option value="">Выберите тип уведомления</option>
+                            <option value="work_order_update">Обновление наряда</option>
+                            <option value="material_request">Новая заявка на материалы</option>
+                            <option value="material_consumption">Расход материалов</option>
+                            <option value="work_progress">Прогресс работ</option>
+                            <option value="low_stock">Низкий запас материалов</option>
+                            <option value="system">Системное уведомление</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notificationTitle" class="form-label">Заголовок</label>
+                        <input type="text" class="form-control" id="notificationTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notificationMessage" class="form-label">Сообщение</label>
+                        <textarea class="form-control" id="notificationMessage" rows="4" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notificationUsers" class="form-label">Получатели</label>
+                        <select class="form-select" id="notificationUsers" multiple>
+                            <option value="all">Все пользователи</option>
+                        </select>
+                        <div class="form-text">Выберите конкретных пользователей или "Все пользователи"</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" onclick="sendNotification()">
+                    <i class="bi bi-send"></i> Отправить
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно деталей уведомления -->
+<div class="modal fade" id="notificationDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-envelope"></i> Детали уведомления
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="notificationDetailsContent">
+                <!-- Содержимое будет добавлено динамически -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                <button type="button" class="btn btn-primary" onclick="resendNotification()">
+                    <i class="bi bi-arrow-repeat"></i> Отправить повторно
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомления -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="notificationToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <i class="bi bi-info-circle text-primary me-2"></i>
+            <strong class="me-auto" id="toastTitle">Уведомление</strong>
+            <small id="toastTime">сейчас</small>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" id="toastBody">
+            <!-- Содержимое уведомления -->
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let notificationsData = [];
+let currentNotificationId = null;
+
+// Загрузка данных при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    loadNotifications();
+    loadStatistics();
+    loadUsersForNotification();
+});
+
+// Загрузка уведомлений
+function loadNotifications() {
+    fetch('{% url "telegram_bot:api_notifications_stats" %}')
+        .then(response => response.json())
+        .then(data => {
+            notificationsData = data.notifications || [];
+            displayNotifications(notificationsData);
+        })
+        .catch(error => {
+            console.error('Ошибка загрузки уведомлений:', error);
+            document.getElementById('notificationsTableBody').innerHTML = 
+                '<tr><td colspan="8" class="text-center text-danger">Ошибка загрузки уведомлений</td></tr>';
+        });
+}
+
+// Отображение уведомлений в таблице
+function displayNotifications(notifications) {
+    const tbody = document.getElementById('notificationsTableBody');
+    
+    if (notifications.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Уведомления не найдены</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = notifications.map(notification => `
+        <tr>
+            <td>${notification.id}</td>
+            <td>
+                <span class="badge bg-${getTypeColor(notification.notification_type)}">
+                    ${getTypeLabel(notification.notification_type)}
+                </span>
+            </td>
+            <td>${notification.title}</td>
+            <td>${notification.user_name || 'Все пользователи'}</td>
+            <td>
+                <span class="badge bg-${getStatusColor(notification.is_sent)}">
+                    ${notification.is_sent ? 'Отправлено' : 'В очереди'}
+                </span>
+            </td>
+            <td>${formatDate(notification.created_at)}</td>
+            <td>${notification.sent_at ? formatDate(notification.sent_at) : '-'}</td>
+            <td>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="showNotificationDetails(${notification.id})">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    ${!notification.is_sent ? `
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="resendNotification(${notification.id})">
+                            <i class="bi bi-arrow-repeat"></i>
+                        </button>
+                    ` : ''}
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteNotification(${notification.id})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// Загрузка статистики
+function loadStatistics() {
+    fetch('{% url "telegram_bot:api_notifications_stats" %}')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('totalNotifications').textContent = data.total_notifications || 0;
+            document.getElementById('sentNotifications').textContent = data.sent_notifications || 0;
+            document.getElementById('pendingNotifications').textContent = data.pending_notifications || 0;
+            document.getElementById('failedNotifications').textContent = data.failed_notifications || 0;
+        })
+        .catch(error => {
+            console.error('Ошибка загрузки статистики:', error);
+        });
+}
+
+// Загрузка пользователей для уведомлений
+function loadUsersForNotification() {
+    fetch('{% url "telegram_bot:api_users" %}')
+        .then(response => response.json())
+        .then(data => {
+            const select = document.getElementById('notificationUsers');
+            select.innerHTML = '<option value="all">Все пользователи</option>';
+            
+            if (data.users && data.users.length > 0) {
+                data.users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = `${user.first_name} ${user.last_name} (@${user.username})`;
+                    select.appendChild(option);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка загрузки пользователей:', error);
+        });
+}
+
+// Применение фильтров
+function applyFilters() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const typeFilter = document.getElementById('typeFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    
+    let filteredNotifications = notificationsData;
+    
+    // Фильтр по поиску
+    if (searchTerm) {
+        filteredNotifications = filteredNotifications.filter(notification => 
+            notification.title.toLowerCase().includes(searchTerm) ||
+            notification.message.toLowerCase().includes(searchTerm)
+        );
+    }
+    
+    // Фильтр по типу
+    if (typeFilter) {
+        filteredNotifications = filteredNotifications.filter(notification => 
+            notification.notification_type === typeFilter
+        );
+    }
+    
+    // Фильтр по статусу
+    if (statusFilter) {
+        filteredNotifications = filteredNotifications.filter(notification => {
+            if (statusFilter === 'sent') return notification.is_sent;
+            if (statusFilter === 'pending') return !notification.is_sent;
+            if (statusFilter === 'failed') return notification.failed;
+            return true;
+        });
+    }
+    
+    displayNotifications(filteredNotifications);
+}
+
+// Показать детали уведомления
+function showNotificationDetails(notificationId) {
+    currentNotificationId = notificationId;
+    const notification = notificationsData.find(n => n.id === notificationId);
+    
+    if (!notification) {
+        showToast('Ошибка', 'Уведомление не найдено', 'error');
+        return;
+    }
+    
+    const content = document.getElementById('notificationDetailsContent');
+    content.innerHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Основная информация</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>ID:</strong></td><td>${notification.id}</td></tr>
+                    <tr><td><strong>Тип:</strong></td><td>${getTypeLabel(notification.notification_type)}</td></tr>
+                    <tr><td><strong>Заголовок:</strong></td><td>${notification.title}</td></tr>
+                    <tr><td><strong>Статус:</strong></td><td><span class="badge bg-${getStatusColor(notification.is_sent)}">${notification.is_sent ? 'Отправлено' : 'В очереди'}</span></td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6>Детали отправки</h6>
+                <table class="table table-sm">
+                    <tr><td><strong>Получатель:</strong></td><td>${notification.user_name || 'Все пользователи'}</td></tr>
+                    <tr><td><strong>Дата создания:</strong></td><td>${formatDate(notification.created_at)}</td></tr>
+                    <tr><td><strong>Дата отправки:</strong></td><td>${notification.sent_at ? formatDate(notification.sent_at) : '-'}</td></tr>
+                    <tr><td><strong>Попыток:</strong></td><td>${notification.attempts || 0}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-12">
+                <h6>Сообщение</h6>
+                <div class="border rounded p-3 bg-light">
+                    ${notification.message}
+                </div>
+            </div>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('notificationDetailsModal'));
+    modal.show();
+}
+
+// Повторная отправка уведомления
+function resendNotification(notificationId) {
+    if (!confirm('Отправить уведомление повторно?')) return;
+    
+    // Здесь должна быть логика повторной отправки
+    showToast('Информация', 'Функция повторной отправки будет добавлена', 'info');
+}
+
+// Удаление уведомления
+function deleteNotification(notificationId) {
+    if (!confirm('Удалить уведомление? Это действие нельзя отменить.')) return;
+    
+    // Здесь должна быть логика удаления
+    showToast('Информация', 'Функция удаления будет добавлена', 'info');
+}
+
+// Отправка уведомления
+function sendNotification() {
+    const form = document.getElementById('notificationForm');
+    const formData = new FormData();
+    
+    formData.append('type', document.getElementById('notificationType').value);
+    formData.append('title', document.getElementById('notificationTitle').value);
+    formData.append('message', document.getElementById('notificationMessage').value);
+    
+    const users = Array.from(document.getElementById('notificationUsers').selectedOptions)
+        .map(option => option.value);
+    formData.append('users', JSON.stringify(users));
+    
+    fetch('{% url "telegram_bot:send_notification" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Успех', 'Уведомление отправлено', 'success');
+            bootstrap.Modal.getInstance(document.getElementById('sendNotificationModal')).hide();
+            form.reset();
+            loadNotifications(); // Обновляем список
+            loadStatistics(); // Обновляем статистику
+        } else {
+            showToast('Ошибка', data.message || 'Ошибка отправки уведомления', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка отправки уведомления:', error);
+        showToast('Ошибка', 'Не удалось отправить уведомление', 'error');
+    });
+}
+
+// Получение цвета для типа уведомления
+function getTypeColor(type) {
+    const colors = {
+        'work_order_update': 'primary',
+        'material_request': 'info',
+        'material_consumption': 'warning',
+        'work_progress': 'success',
+        'low_stock': 'danger',
+        'system': 'secondary'
+    };
+    return colors[type] || 'secondary';
+}
+
+// Получение метки для типа уведомления
+function getTypeLabel(type) {
+    const labels = {
+        'work_order_update': 'Обновление наряда',
+        'material_request': 'Заявка на материалы',
+        'material_consumption': 'Расход материалов',
+        'work_progress': 'Прогресс работ',
+        'low_stock': 'Низкий запас',
+        'system': 'Системное'
+    };
+    return labels[type] || type;
+}
+
+// Получение цвета для статуса
+function getStatusColor(isSent) {
+    return isSent ? 'success' : 'warning';
+}
+
+// Показать уведомление
+function showToast(title, message, type = 'info') {
+    const toast = document.getElementById('notificationToast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastBody = document.getElementById('toastBody');
+    const toastTime = document.getElementById('toastTime');
+    
+    toastTitle.textContent = title;
+    toastBody.textContent = message;
+    toastTime.textContent = new Date().toLocaleTimeString();
+    
+    const toastElement = toast.querySelector('.toast-header');
+    toastElement.className = 'toast-header';
+    if (type === 'success') {
+        toastElement.classList.add('bg-success', 'text-white');
+    } else if (type === 'error') {
+        toastElement.classList.add('bg-danger', 'text-white');
+    } else if (type === 'warning') {
+        toastElement.classList.add('bg-warning', 'text-dark');
+    } else {
+        toastElement.classList.add('bg-info', 'text-white');
+    }
+    
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+}
+
+// Форматирование даты
+function formatDate(dateString) {
+    if (!dateString) return 'Неизвестно';
+    const date = new Date(dateString);
+    return date.toLocaleString('ru-RU');
+}
+
+// Получение CSRF токена
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %} 

@@ -1,0 +1,278 @@
+{% extends 'lawyers/base.html' %}
+
+{% block lawyers_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-file-contract"></i> Список договоров</h2>
+    <a href="{% url 'lawyers:contract-create' %}" class="btn btn-lawyers btn-success">
+        <i class="fas fa-plus"></i> Новый договор
+    </a>
+</div>
+
+<!-- Фильтры и поиск -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h6 class="mb-0"><i class="fas fa-filter"></i> Фильтры и поиск</h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label">Поиск</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       value="{{ search_query }}" placeholder="Номер, название, контрагент...">
+            </div>
+            <div class="col-md-3">
+                <label for="smr" class="form-label">Проект СМР</label>
+                <select class="form-select" id="smr" name="smr">
+                    <option value="">Все проекты</option>
+                    {% for smr in smr_projects %}
+                        <option value="{{ smr.id }}" {% if selected_smr == smr.id|stringformat:"s" %}selected{% endif %}>
+                            {{ smr.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="status" class="form-label">Статус</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">Все статусы</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i> Найти
+                </button>
+            </div>
+        </form>
+        
+        {% if search_query or selected_smr or selected_status %}
+            <div class="mt-3">
+                <a href="{% url 'lawyers:contract-list' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-times"></i> Сбросить фильтры
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Список договоров -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h6 class="mb-0">
+            <i class="fas fa-list"></i> Договоры 
+            <span class="badge bg-light text-dark ms-2">{{ contracts|length }}</span>
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        {% if contracts %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Номер</th>
+                            <th>Название</th>
+                            <th>Контрагент</th>
+                            <th>Тип</th>
+                            <th>Статус</th>
+                            <th>Сумма</th>
+                            <th>Налог</th>
+                            <th>Дата начала</th>
+                            <th>СМР</th>
+                            <th>Файл</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for contract in contracts %}
+                            <tr>
+                                <td>
+                                    <strong>{{ contract.contract_number }}</strong>
+                                </td>
+                                <td>
+                                    <a href="{% url 'lawyers:contract-detail' contract.pk %}" 
+                                       class="text-decoration-none">
+                                        {{ contract.title|truncatechars:40 }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <div>{{ contract.counterparty|truncatechars:30 }}</div>
+                                    {% if contract.counterparty_inn %}
+                                        <small class="text-muted">ИНН: {{ contract.counterparty_inn }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        {{ contract.get_contract_type_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if contract.status == 'active' %}
+                                        <span class="badge bg-success">Действующий</span>
+                                    {% elif contract.status == 'draft' %}
+                                        <span class="badge bg-secondary">Черновик</span>
+                                    {% elif contract.status == 'completed' %}
+                                        <span class="badge bg-primary">Завершен</span>
+                                    {% elif contract.status == 'terminated' %}
+                                        <span class="badge bg-danger">Расторгнут</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">{{ contract.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if contract.amount %}
+                                        <strong>{{ contract.amount|floatformat:2 }}</strong>
+                                        <div class="text-muted">{{ contract.currency }}</div>
+                                    {% else %}
+                                        <span class="text-muted">Не указана</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if contract.tax_rate %}
+                                        <span class="badge bg-warning">{{ contract.tax_rate|floatformat:2 }}%</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div>{{ contract.start_date|date:"d.m.Y" }}</div>
+                                    {% if contract.end_date %}
+                                        <small class="text-muted">до {{ contract.end_date|date:"d.m.Y" }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if contract.smr %}
+                                        <span class="badge bg-secondary">{{ contract.smr.name|truncatechars:20 }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if contract.contract_file %}
+                                        <a href="{{ contract.contract_file.url }}" class="btn btn-success btn-sm" target="_blank" title="Скачать файл">
+                                            <i class="fas fa-download"></i>
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{% url 'lawyers:contract-detail' contract.pk %}" 
+                                           class="btn btn-outline-primary" title="Просмотр">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'lawyers:contract-edit' contract.pk %}" 
+                                           class="btn btn-outline-warning" title="Редактировать">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'lawyers:contract-delete' contract.pk %}" 
+                                           class="btn btn-outline-danger" title="Удалить">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Договоры не найдены</h5>
+                <p class="text-muted">
+                    {% if search_query or selected_smr or selected_status %}
+                        Попробуйте изменить параметры поиска или фильтры
+                    {% else %}
+                        Создайте первый договор
+                    {% endif %}
+                </p>
+                {% if not search_query and not selected_smr and not selected_status %}
+                    <a href="{% url 'lawyers:contract-create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Создать договор
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Пагинация -->
+{% if is_paginated %}
+    <nav aria-label="Навигация по страницам" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    
+    <div class="text-center text-muted">
+        Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+        ({{ page_obj.paginator.count }} записей)
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function exportToExcel() {
+        // TODO: Реализовать экспорт в Excel
+        alert('Функция экспорта в Excel будет реализована позже');
+    }
+    
+    function exportToPDF() {
+        // TODO: Реализовать экспорт в PDF
+        alert('Функция экспорта в PDF будет реализована позже');
+    }
+    
+    // Автоматическая отправка формы при изменении фильтров
+    document.getElementById('smr').addEventListener('change', function() {
+        this.form.submit();
+    });
+    
+    document.getElementById('status').addEventListener('change', function() {
+        this.form.submit();
+    });
+</script>
+{% endblock %}

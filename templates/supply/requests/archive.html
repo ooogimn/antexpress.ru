@@ -1,0 +1,229 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .sortable-header {
+        cursor: pointer;
+        user-select: none;
+        position: relative;
+        padding-right: 20px !important;
+    }
+    
+    .sortable-header:hover {
+        background-color: rgba(0,0,0,0.05);
+    }
+    
+    .sort-arrow {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        font-size: 0.8em;
+    }
+    
+    .sort-arrow.asc::after {
+        content: "▲";
+        color: #007bff;
+    }
+    
+    .sort-arrow.desc::after {
+        content: "▼";
+        color: #007bff;
+    }
+    
+    .sort-arrow.none::after {
+        content: "↕";
+        color: #6c757d;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        border-top: none;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(0,123,255,0.05);
+    }
+</style>
+{% endblock extra_css %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-archive"></i> {{ title }}
+        </h1>
+        <a href="{% url 'supply:requests:request_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к заявкам
+        </a>
+    </div>
+
+    {% if files %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-files"></i> Экспортированные файлы
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="archiveTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable-header" data-sort="type">
+                                    Тип
+                                    <span class="sort-arrow none"></span>
+                                </th>
+                                <th class="sortable-header" data-sort="name">
+                                    Имя файла
+                                    <span class="sort-arrow none"></span>
+                                </th>
+                                <th class="sortable-header" data-sort="size">
+                                    Размер
+                                    <span class="sort-arrow none"></span>
+                                </th>
+                                <th class="sortable-header" data-sort="date">
+                                    Дата создания
+                                    <span class="sort-arrow none"></span>
+                                </th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for file in files %}
+                            <tr data-type="{{ file.type|lower }}" data-name="{{ file.name|lower }}" data-size="{{ file.size }}" data-date="{{ file.modified|date:'Y-m-d H:i:s' }}">
+                                <td>
+                                    <i class="{{ file.icon_class }} fs-4"></i>
+                                    <span class="badge bg-secondary ms-2">{{ file.type }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ file.name }}</strong>
+                                </td>
+                                <td>
+                                    {% if file.size < 1024 %}
+                                        {{ file.size }} Б
+                                    {% elif file.size < 1048576 %}
+                                        {{ file.size|floatformat:1 }} КБ
+                                    {% else %}
+                                        {{ file.size|floatformat:1 }} МБ
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ file.modified|date:"d.m.Y H:i" }}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ file.url }}" class="btn btn-sm btn-primary" download>
+                                            <i class="bi bi-download"></i> Скачать
+                                        </a>
+                                        <a href="{{ file.url }}" class="btn btn-sm btn-outline-secondary" target="_blank">
+                                            <i class="bi bi-eye"></i> Просмотр
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-archive fs-1 text-muted mb-3"></i>
+                <h5 class="text-muted">Архив пуст</h5>
+                <p class="text-muted">Экспортированные файлы будут отображаться здесь</p>
+                <a href="{% url 'supply:requests:request_list' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Создать заявку
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock supply_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const table = document.getElementById('archiveTable');
+    if (!table) return;
+    
+    const headers = table.querySelectorAll('.sortable-header');
+    let currentSort = { column: null, direction: 'none' };
+    
+    headers.forEach(header => {
+        header.addEventListener('click', function() {
+            const column = this.dataset.sort;
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            // Определяем направление сортировки
+            let direction = 'asc';
+            if (currentSort.column === column) {
+                if (currentSort.direction === 'asc') {
+                    direction = 'desc';
+                } else if (currentSort.direction === 'desc') {
+                    direction = 'none';
+                }
+            }
+            
+            // Сбрасываем все стрелки
+            headers.forEach(h => {
+                const arrow = h.querySelector('.sort-arrow');
+                arrow.className = 'sort-arrow none';
+            });
+            
+            // Обновляем текущую сортировку
+            currentSort = { column: column, direction: direction };
+            
+            if (direction === 'none') {
+                // Возвращаем исходный порядок
+                currentSort = { column: null, direction: 'none' };
+                return;
+            }
+            
+            // Устанавливаем стрелку для текущего столбца
+            const currentArrow = this.querySelector('.sort-arrow');
+            currentArrow.className = `sort-arrow ${direction}`;
+            
+            // Сортируем строки
+            rows.sort((a, b) => {
+                let aValue = a.dataset[column];
+                let bValue = b.dataset[column];
+                
+                // Специальная обработка для размера (числовое значение)
+                if (column === 'size') {
+                    aValue = parseInt(aValue) || 0;
+                    bValue = parseInt(bValue) || 0;
+                }
+                // Специальная обработка для даты
+                else if (column === 'date') {
+                    aValue = new Date(aValue);
+                    bValue = new Date(bValue);
+                }
+                // Для строк приводим к нижнему регистру
+                else {
+                    aValue = aValue.toLowerCase();
+                    bValue = bValue.toLowerCase();
+                }
+                
+                if (direction === 'asc') {
+                    return aValue > bValue ? 1 : -1;
+                } else {
+                    return aValue < bValue ? 1 : -1;
+                }
+            });
+            
+            // Перестраиваем таблицу
+            rows.forEach(row => tbody.appendChild(row));
+        });
+            });
+});
+</script>
+{% endblock extra_js %}

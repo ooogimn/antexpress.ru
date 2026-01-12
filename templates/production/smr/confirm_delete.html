@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-trash text-danger me-2"></i>
+                {{ title }}
+            </h1>
+            <p class="text-muted">Подтверждение удаления проекта СМР</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'production:smr_detail' smr.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к проекту
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Внимание! Это действие необратимо
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <h6><i class="fas fa-exclamation-triangle me-1"></i>Вы собираетесь удалить проект СМР</h6>
+                        <p class="mb-0">
+                            <strong>{{ smr.name }}</strong><br>
+                            <small class="text-muted">{{ smr.address }}</small>
+                        </p>
+                    </div>
+
+                    <!-- Проверка связанных данных -->
+                    {% if has_work_orders or smr.sections.exists or smr.pto_projects.exists or has_supply_invoices or has_supply_deliveries or has_supply_upds or has_supply_documents %}
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-link me-1"></i>Обнаружены связанные данные</h6>
+                        <p class="mb-0">Невозможно удалить проект, пока существуют связанные записи:</p>
+                        <ul class="mb-0 mt-2">
+                            {% if has_work_orders %}
+                            <li><strong>Наряды на работу</strong> (через виды работ)</li>
+                            {% endif %}
+                            {% if smr.sections.exists %}
+                            <li><strong>{{ smr.sections.count }}</strong> разделов</li>
+                            {% endif %}
+                            {% if smr.pto_projects.exists %}
+                            <li><strong>{{ smr.pto_projects.count }}</strong> проектов-П</li>
+                            {% endif %}
+                            {% if has_supply_invoices %}
+                            <li><strong>Счета</strong> (в разделе поставок)</li>
+                            {% endif %}
+                            {% if has_supply_deliveries %}
+                            <li><strong>Доставки</strong> (в разделе поставок)</li>
+                            {% endif %}
+                            {% if has_supply_upds %}
+                            <li><strong>УПД</strong> (в разделе поставок)</li>
+                            {% endif %}
+                            {% if has_supply_documents %}
+                            <li><strong>Документы</strong> (в разделе поставок)</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-check-circle me-1"></i>Связанные данные не найдены</h6>
+                        <p class="mb-0">Проект можно безопасно удалить.</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Информация о проекте -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Название:</dt>
+                                <dd class="col-sm-8">{{ smr.name }}</dd>
+                                
+                                <dt class="col-sm-4">Статус:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-{% if smr.status == 'completed' %}success{% elif smr.status == 'in_progress' %}primary{% elif smr.status == 'suspended' %}warning{% else %}secondary{% endif %}">
+                                        {{ smr.get_status_display }}
+                                    </span>
+                                </dd>
+                                
+                                <dt class="col-sm-4">Дата начала:</dt>
+                                <dd class="col-sm-8">{{ smr.start_date|date:"d.m.Y" }}</dd>
+                                
+                                {% if smr.end_date %}
+                                <dt class="col-sm-4">Дата окончания:</dt>
+                                <dd class="col-sm-8">{{ smr.end_date|date:"d.m.Y" }}</dd>
+                                {% endif %}
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                {% if smr.manager %}
+                                <dt class="col-sm-4">Менеджер:</dt>
+                                <dd class="col-sm-8">{% if smr.manager %}{{ smr.manager.get_full_name|default:smr.manager.username }}{% else %}Не назначен{% endif %}</dd>
+                                {% endif %}
+                                
+                                {% if smr.created_by %}
+                                <dt class="col-sm-4">Создал:</dt>
+                                <dd class="col-sm-8">{% if smr.created_by %}{{ smr.created_by.get_full_name|default:smr.created_by.username }}{% else %}Не указан{% endif %}</dd>
+                                {% endif %}
+                                
+                                {% if smr.created_at %}
+                                <dt class="col-sm-4">Дата создания:</dt>
+                                <dd class="col-sm-8">{{ smr.created_at|date:"d.m.Y H:i" }}</dd>
+                                {% endif %}
+                            </dl>
+                        </div>
+                    </div>
+
+                    {% if smr.description %}
+                    <div class="mt-3">
+                        <h6>Описание:</h6>
+                        <p class="text-muted">{{ smr.description }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Кнопки действий -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'production:smr_detail' smr.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i>
+                            Отмена
+                        </a>
+                        
+                        {% if has_work_orders or smr.sections.exists or smr.pto_projects.exists or has_supply_invoices or has_supply_deliveries or has_supply_upds or has_supply_documents %}
+                        <button type="button" class="btn btn-danger" disabled>
+                            <i class="fas fa-trash me-1"></i>
+                            Удаление заблокировано
+                        </button>
+                        {% else %}
+                        <form method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Вы уверены, что хотите удалить этот проект? Это действие нельзя отменить.')">
+                                <i class="fas fa-trash me-1"></i>
+                                Удалить проект
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Рекомендации -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Рекомендации
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if has_work_orders or smr.sections.exists or smr.pto_projects.exists or has_supply_invoices or has_supply_deliveries or has_supply_upds or has_supply_documents %}
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle me-1"></i>Перед удалением</h6>
+                        <p class="mb-0">Удалите все связанные данные в следующем порядке:</p>
+                        <ol class="mb-0 mt-2">
+                            {% if has_work_orders %}
+                            <li>Наряды на работу (через виды работ)</li>
+                            {% endif %}
+                            {% if has_supply_invoices %}
+                            <li>Счета в разделе поставок</li>
+                            {% endif %}
+                            {% if has_supply_deliveries %}
+                            <li>Доставки в разделе поставок</li>
+                            {% endif %}
+                            {% if has_supply_upds %}
+                            <li>УПД в разделе поставок</li>
+                            {% endif %}
+                            {% if has_supply_documents %}
+                            <li>Документы в разделе поставок</li>
+                            {% endif %}
+                            <li>Разделы и виды работ</li>
+                            <li>Проекты-П в разделе ПТО</li>
+                        </ol>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle me-1"></i>Готово к удалению</h6>
+                        <p class="mb-0">Все связанные данные удалены. Проект можно безопасно удалить.</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-1"></i>Альтернатива удалению</h6>
+                        <p class="mb-0">Вместо удаления можно изменить статус проекта на "Приостановлен" или "Архивирован".</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Быстрые действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'production:smr_edit' smr.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-1"></i>
+                            Редактировать проект
+                        </a>
+                        <a href="{% url 'production:smr_detail' smr.pk %}" class="btn btn-outline-info">
+                            <i class="fas fa-eye me-1"></i>
+                            Просмотреть проект
+                        </a>
+                        <a href="{% url 'production:smr_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list me-1"></i>
+                            Все проекты
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,89 @@
+{% extends 'blog/base.html' %}
+{% load static %}
+
+{% block blog_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="blog-header mb-4">
+        <h1><i class="fas fa-trophy"></i> Достижения компании</h1>
+        <p class="text-muted">Награды, сертификаты и достижения ANTEXPRESS</p>
+    </div>
+
+    <!-- Список достижений -->
+    {% if achievements %}
+        <div class="row">
+            {% for achievement in achievements %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 achievement-card">
+                    {% if achievement.featured_image %}
+                        <img src="{{ achievement.featured_image.url }}" class="card-img-top" alt="{{ achievement.title }}">
+                    {% else %}
+                        <div class="card-img-top bg-warning d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-trophy fa-3x text-white"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <span class="badge bg-warning text-dark">{{ achievement.category.name }}</span>
+                            <small class="text-muted ms-2">
+                                <i class="fas fa-calendar"></i> {{ achievement.published_at|date:"d.m.Y" }}
+                            </small>
+                        </div>
+                        
+                        <h5 class="card-title">
+                            <a href="{% url 'blog:post_detail' achievement.slug %}" class="text-decoration-none">
+                                {{ achievement.title|truncatechars:60 }}
+                            </a>
+                        </h5>
+                        
+                        <p class="card-text">{{ achievement.excerpt|truncatechars:120 }}</p>
+                        
+                        <div class="mb-3">
+                            <h6><i class="fas fa-award text-warning"></i> Тип достижения:</h6>
+                            <p class="text-muted">{% if achievement.post_type == 'achievement' %}Награда{% else %}{{ achievement.get_post_type_display }}{% endif %}</p>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted small">
+                                <i class="fas fa-user"></i> {{ achievement.author.get_full_name|default:achievement.author.username }}
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fas fa-eye"></i> {{ achievement.views_count }}
+                                <i class="fas fa-comments ms-2"></i> {{ achievement.comments_count }}
+                                <i class="fas fa-heart ms-2"></i> {{ achievement.likes_count }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                                                               {% if achievement.slug %}
+                                       <a href="{% url 'blog:post_detail' achievement.slug %}" class="btn btn-warning btn-sm text-dark">
+                                           Подробнее
+                                       </a>
+                                   {% else %}
+                                       <button class="btn btn-secondary btn-sm" disabled title="Достижение недоступно для просмотра">
+                                           Подробнее
+                                       </button>
+                                   {% endif %}
+                            <div class="tags">
+                                {% for tag in achievement.tags.all %}
+                                    <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-trophy fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">Достижения пока не добавлены</h4>
+            <p class="text-muted">Мы гордимся каждым нашим достижением - следите за обновлениями!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

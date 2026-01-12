@@ -1,0 +1,317 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-folder text-primary"></i>
+            {{ category.name }}
+        </h1>
+        <div class="btn-group">
+            <a href="{% url 'supply:core:category_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> К категориям
+            </a>
+            <div class="btn-group">
+                <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-plus"></i> Создать
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'supply:core:tmc_create' %}">
+                        <i class="bi bi-box"></i> ТМЦ
+                    </a></li>
+                    <li><a class="dropdown-item" href="#">
+                        <i class="bi bi-folder-plus"></i> Подкатегорию
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <!-- Информация о категории -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Информация о категории
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Название:</strong><br>
+                            {{ category.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Код категории:</strong><br>
+                            <span class="badge bg-primary fs-6">{{ category.code }}</span>
+                        </div>
+                    </div>
+                    
+                    {% if category.description %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <strong>Описание:</strong><br>
+                            {{ category.description|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <strong>Статус:</strong><br>
+                            {% if category.is_active %}
+                                <span class="badge bg-success">Активная</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Неактивная</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Дата создания:</strong><br>
+                            {{ category.created_at|date:"d.m.Y H:i" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Подкатегории -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-folders"></i> Подкатегории ({{ subcategories.count }})
+                    </h5>
+                    <button class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus"></i> Добавить подкатегорию
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% if subcategories %}
+                        <div class="row">
+                            {% for subcat in subcategories %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-info h-100">
+                                    <div class="card-header bg-light">
+                                        <h6 class="card-title mb-0">
+                                            <i class="bi bi-folder2"></i>
+                                            {{ subcat.name }}
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span><strong>Код:</strong> {{ subcat.code }}</span>
+                                            <span class="badge bg-info">{{ subcat.tmc_set.count }} ТМЦ</span>
+                                        </div>
+                                        
+                                        {% if subcat.description %}
+                                        <p class="card-text">
+                                            <small class="text-muted">{{ subcat.description|truncatechars:80 }}</small>
+                                        </p>
+                                        {% endif %}
+                                        
+                                        <div class="d-flex justify-content-between">
+                                            <small class="text-muted">
+                                                {{ subcat.created_at|date:"d.m.Y" }}
+                                            </small>
+                                            <div>
+                                                <a href="#" class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-folder-x display-4 text-muted"></i>
+                            <h6 class="text-muted mt-2">Подкатегории не созданы</h6>
+                            <button class="btn btn-primary mt-3">
+                                <i class="bi bi-plus"></i> Создать подкатегорию
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- ТМЦ в категории -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-box"></i> ТМЦ в категории ({{ tmc_list.count }})
+                    </h5>
+                    <a href="{% url 'supply:core:tmc_create' %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus"></i> Добавить ТМЦ
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if tmc_list %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Код</th>
+                                        <th>Наименование</th>
+                                        <th>Подкатегория</th>
+                                        <th>Единица</th>
+                                        <th>Цена закупки</th>
+                                        <th class="text-center">Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for tmc in tmc_list|slice:":10" %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ tmc.code }}</span>
+                                        </td>
+                                        <td>
+                                            <strong>{{ tmc.name }}</strong>
+                                            {% if tmc.is_multi_component %}
+                                                <i class="bi bi-layers text-warning" title="Многокомпонентный"></i>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ tmc.subcategory.name }}</td>
+                                        <td>{{ tmc.unit }}</td>
+                                        <td class="text-end">{{ tmc.purchase_price }} ₽</td>
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'supply:core:tmc_detail' tmc.pk %}" class="btn btn-outline-primary" title="Просмотр">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a href="{% url 'supply:core:tmc_edit' tmc.pk %}" class="btn btn-outline-warning" title="Редактировать">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        {% if tmc_list.count > 10 %}
+                        <div class="text-center mt-3">
+                            <a href="{% url 'supply:core:tmc_list' %}?category={{ category.id }}" class="btn btn-outline-primary">
+                                <i class="bi bi-list"></i> Показать все ТМЦ ({{ tmc_list.count }})
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-box display-4 text-muted"></i>
+                            <h6 class="text-muted mt-2">ТМЦ в категории не найдены</h6>
+                            <a href="{% url 'supply:core:tmc_create' %}" class="btn btn-primary mt-3">
+                                <i class="bi bi-plus"></i> Создать первый ТМЦ
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Статистика -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-graph-up"></i> Статистика категории
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-2">
+                                <div class="h4 mb-1 text-info">{{ subcategories.count }}</div>
+                                <small class="text-muted">Подкатегорий</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-2">
+                                <div class="h4 mb-1 text-primary">{{ tmc_list.count }}</div>
+                                <small class="text-muted">ТМЦ</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-2">
+                                <div class="h4 mb-1 text-success">
+                                    {% if tmc_list %}
+                                        {{ tmc_list|length|floatformat:0 }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">Активных ТМЦ</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-2">
+                                <div class="h4 mb-1 text-warning">
+                                    {% for tmc in tmc_list %}
+                                        {% if tmc.is_multi_component %}1{% endif %}
+                                    {% endfor %}
+                                </div>
+                                <small class="text-muted">Многокомпонентных</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-lightning"></i> Быстрые действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'supply:core:tmc_create' %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus"></i> Создать ТМЦ
+                        </a>
+                        <button class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-folder-plus"></i> Создать подкатегорию
+                        </button>
+                        <a href="{% url 'supply:core:tmc_list' %}?category={{ category.id }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-list"></i> Все ТМЦ категории
+                        </a>
+                        <button class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-download"></i> Экспорт данных
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Дополнительно
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <small class="text-muted">
+                            <strong>Создана:</strong> {{ category.created_at|date:"d.m.Y в H:i" }}<br>
+                            <strong>Код категории:</strong> {{ category.code }}<br>
+                            <strong>Статус:</strong> 
+                            {% if category.is_active %}
+                                <span class="text-success">Активная</span>
+                            {% else %}
+                                <span class="text-muted">Неактивная</span>
+                            {% endif %}
+                        </small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

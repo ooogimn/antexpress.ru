@@ -1,0 +1,66 @@
+{% extends 'supply/base_list.html' %}
+
+{% block list_content %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Название</th>
+                    <th>Тип отчета</th>
+                    <th>Статус</th>
+                    <th>Создал</th>
+                    <th>Дата создания</th>
+                    <th>Дата формирования</th>
+                    <th class="text-center">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in page_obj %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'supply:reporting:report_detail' report.pk %}" 
+                               class="text-decoration-none">
+                                <strong>{{ report.name }}</strong>
+                            </a>
+                        </td>
+                        <td>{{ report.get_report_type_display }}</td>
+                        <td>
+                            {% if report.status == 'draft' %}
+                                <span class="badge bg-secondary">Черновик</span>
+                            {% elif report.status == 'generated' %}
+                                <span class="badge bg-success">Сформирован</span>
+                            {% elif report.status == 'archived' %}
+                                <span class="badge bg-warning">Архивирован</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ report.created_by.full_name|default:report.created_by.username }}</td>
+                        <td>{{ report.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ report.generated_at|date:"d.m.Y H:i"|default:"-" }}</td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{% url 'supply:reporting:report_detail' report.pk %}" 
+                                   class="btn btn-outline-primary" title="Просмотр">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if report.status == 'draft' %}
+                                    <a href="{% url 'supply:reporting:report_edit' report.pk %}" 
+                                       class="btn btn-outline-warning" title="Редактировать">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'supply:reporting:report_execute' report.pk %}" 
+                                       class="btn btn-outline-success" title="Выполнить">
+                                        <i class="bi bi-play"></i>
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}
+
+
+
+

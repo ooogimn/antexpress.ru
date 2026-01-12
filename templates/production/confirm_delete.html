@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- Заголовок страницы -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="bi bi-exclamation-triangle text-warning"></i> {{ title }}
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'production:smr_dashboard' %}">Производство</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'production:smr_detail' project.pk %}">{{ project.name }}</a></li>
+                <li class="breadcrumb-item active">Удаление {{ object_type }}</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            
+            <!-- Предупреждение об удалении -->
+            <div class="card shadow border-left-warning">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
+                    </h6>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Основная информация -->
+                    <div class="alert alert-warning" role="alert">
+                        <h5 class="alert-heading">
+                            <i class="bi bi-exclamation-triangle"></i> Внимание!
+                        </h5>
+                        <p class="mb-0">
+                            Вы собираетесь удалить <strong>{{ object_type }}</strong>: 
+                            <span class="text-dark font-weight-bold">"{{ object.name }}"</span>
+                        </p>
+                    </div>
+
+                    <!-- Информация об объекте -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">📋 Информация об объекте:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Тип:</strong> {{ object_type|title }}</li>
+                                <li><strong>Название:</strong> {{ object.name }}</li>
+                                {% if object.description %}
+                                <li><strong>Описание:</strong> {{ object.description }}</li>
+                                {% endif %}
+                                {% if object.unit %}
+                                <li><strong>Единица измерения:</strong> {{ object.unit }}</li>
+                                {% endif %}
+                                {% if total_cost %}
+                                <li><strong>Общая стоимость:</strong> 
+                                    <span class="text-success font-weight-bold">{{ total_cost|floatformat:2 }} руб.</span>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-danger">⚠️ Что будет удалено:</h6>
+                            <ul class="list-unstyled">
+                                {% if subsections_count %}
+                                <li><i class="bi bi-folder text-info"></i> Подразделов: <strong>{{ subsections_count }}</strong></li>
+                                {% endif %}
+                                {% if work_types_count %}
+                                <li><i class="bi bi-tools text-primary"></i> Видов работ: <strong>{{ work_types_count }}</strong></li>
+                                {% endif %}
+                                {% if work_subtypes_count %}
+                                <li><i class="bi bi-tools text-secondary"></i> Подвидов работ: <strong>{{ work_subtypes_count }}</strong></li>
+                                {% endif %}
+                                {% if direct_works %}
+                                <li><i class="bi bi-hammer text-success"></i> Прямых работ: <strong>{{ direct_works }}</strong></li>
+                                {% endif %}
+                                {% if subtype_works %}
+                                <li><i class="bi bi-hammer text-info"></i> Работ в подвидах: <strong>{{ subtype_works }}</strong></li>
+                                {% endif %}
+                                {% if total_works %}
+                                <li><i class="bi bi-hammer text-dark"></i> Всего работ: <strong>{{ total_works }}</strong></li>
+                                {% endif %}
+                                {% if direct_materials %}
+                                <li><i class="bi bi-box text-warning"></i> Прямых материалов: <strong>{{ direct_materials }}</strong></li>
+                                {% endif %}
+                                {% if subtype_materials %}
+                                <li><i class="bi bi-box text-secondary"></i> Материалов в подвидах: <strong>{{ subtype_materials }}</strong></li>
+                                {% endif %}
+                                {% if total_materials %}
+                                <li><i class="bi bi-box text-dark"></i> Всего материалов: <strong>{{ total_materials }}</strong></li>
+                                {% endif %}
+                            </ul>
+                            
+                            {% if not subsections_count and not work_types_count and not work_subtypes_count and not total_works and not total_materials %}
+                            <div class="text-success">
+                                <i class="bi bi-check-circle"></i> Нет связанных элементов
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Предупреждение о последствиях -->
+                    {% if total_works or total_materials or subsections_count or work_types_count or work_subtypes_count %}
+                    <div class="alert alert-danger" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="bi bi-exclamation-triangle-fill"></i> Внимание! Каскадное удаление
+                        </h6>
+                        <p class="mb-2">
+                            При удалении этого элемента будут <strong>безвозвратно удалены</strong> все связанные с ним элементы:
+                        </p>
+                        <ul class="mb-2">
+                            {% if subsections_count %}
+                            <li>Все подразделы и их содержимое</li>
+                            {% endif %}
+                            {% if work_types_count or work_subtypes_count %}
+                            <li>Все виды и подвиды работ</li>
+                            {% endif %}
+                            {% if total_works %}
+                            <li>Все работы и их расценки</li>
+                            {% endif %}
+                            {% if total_materials %}
+                            <li>Все материалы и их цены</li>
+                            {% endif %}
+                        </ul>
+                        <p class="mb-0">
+                            <strong>Это действие нельзя отменить!</strong>
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Форма подтверждения -->
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'production:smr_detail' project.pk %}" class="btn btn-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Вы действительно хотите удалить {{ object_type }} &quot;{{ object.name }}&quot;? Это действие нельзя отменить!')">
+                                <i class="bi bi-trash"></i> Удалить {{ object_type }}
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+            
+            <!-- Дополнительная информация -->
+            <div class="card shadow mt-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-info-circle"></i> Альтернативные действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">💡 Рекомендации:</h6>
+                            <ul class="small">
+                                <li>Проверьте, нужны ли связанные элементы</li>
+                                <li>Рассмотрите возможность переноса работ в другой раздел</li>
+                                <li>Сделайте экспорт проекта перед удалением</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-success">✅ Вместо удаления можно:</h6>
+                            <ul class="small">
+                                <li>Переименовать элемент</li>
+                                <li>Изменить описание</li>
+                                <li>Переместить работы в другой раздел</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{% url 'production:export_project_to_excel' project.pk %}" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-download"></i> Экспортировать проект перед удалением
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+</div>
+{% endblock %} 

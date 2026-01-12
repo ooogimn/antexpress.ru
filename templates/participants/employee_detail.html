@@ -1,0 +1,364 @@
+{% extends 'participants/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block participants_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-person-fill text-primary"></i>
+                    {{ title }}
+                </h1>
+                <div class="btn-group">
+                    <a href="{% url 'participants:employee_edit' employee.pk %}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i>
+                        Редактировать
+                    </a>
+                    <a href="{% url 'participants:employee_delete' employee.pk %}" class="btn btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Удалить
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body text-center">
+                            {% if employee.photo %}
+                                <img src="{{ employee.photo.url }}" alt="{{ employee.full_name }}" 
+                                     class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3" 
+                                     style="width: 150px; height: 150px; font-size: 60px; font-weight: bold;">
+                                    {{ employee.first_name|first }}{{ employee.last_name|first }}
+                                </div>
+                            {% endif %}
+                            
+                            <h4 class="card-title">{{ employee.full_name }}</h4>
+                            <p class="text-muted">{{ employee.position|default:"Должность не указана" }}</p>
+                            
+                            <div class="mb-3">
+                                <span class="badge bg-{% if employee.employee_type == 'internal' %}success{% elif employee.employee_type == 'contractor' %}warning{% elif employee.employee_type == 'freelance' %}info{% else %}secondary{% endif %} me-2">
+                                    {{ employee.get_employee_type_display }}
+                                </span>
+                                <span class="badge bg-{% if employee.status == 'active' %}success{% elif employee.status == 'inactive' %}danger{% elif employee.status == 'on_leave' %}warning{% else %}secondary{% endif %}">
+                                    {{ employee.get_status_display }}
+                                </span>
+                            </div>
+
+                            {% if employee.organization %}
+                                <p class="mb-2">
+                                    <i class="bi bi-building text-primary"></i>
+                                    <strong>Организация:</strong><br>
+                                    {{ employee.organization.name }}
+                                </p>
+                            {% endif %}
+
+                            {% if employee.department %}
+                                <p class="mb-2">
+                                    <i class="bi bi-diagram-3 text-primary"></i>
+                                    <strong>Подразделение:</strong><br>
+                                    {{ employee.department }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8 col-md-6">
+                    <div class="row">
+                        <div class="col-12 mb-4">
+                            <div class="card shadow-sm border-0">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-telephone"></i>
+                                        Контактная информация
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        {% if employee.phone %}
+                                            <div class="col-md-6 mb-3">
+                                                <strong><i class="bi bi-telephone text-primary"></i> Личный телефон:</strong><br>
+                                                <a href="tel:{{ employee.phone }}" class="text-decoration-none">{{ employee.phone }}</a>
+                                            </div>
+                                        {% endif %}
+                                        {% if employee.email %}
+                                            <div class="col-md-6 mb-3">
+                                                <strong><i class="bi bi-envelope text-primary"></i> Личный email:</strong><br>
+                                                <a href="mailto:{{ employee.email }}" class="text-decoration-none">{{ employee.email }}</a>
+                                            </div>
+                                        {% endif %}
+                                        {% if employee.work_phone %}
+                                            <div class="col-md-6 mb-3">
+                                                <strong><i class="bi bi-telephone-fill text-success"></i> Рабочий телефон:</strong><br>
+                                                <a href="tel:{{ employee.work_phone }}" class="text-decoration-none">{{ employee.work_phone }}</a>
+                                            </div>
+                                        {% endif %}
+                                        {% if employee.work_email %}
+                                            <div class="col-md-6 mb-3">
+                                                <strong><i class="bi bi-envelope-fill text-success"></i> Рабочий email:</strong><br>
+                                                <a href="mailto:{{ employee.work_email }}" class="text-decoration-none">{{ employee.work_email }}</a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if employee.birth_date or employee.age or employee.experience_years %}
+                            <div class="col-12 mb-4">
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-info text-white">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-person-badge"></i>
+                                            Личная информация
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            {% if employee.birth_date %}
+                                                <div class="col-md-6 mb-3">
+                                                    <strong><i class="bi bi-calendar text-info"></i> Дата рождения:</strong><br>
+                                                    {{ employee.birth_date|date:"d.m.Y" }}
+                                                </div>
+                                            {% endif %}
+                                            {% if employee.age %}
+                                                <div class="col-md-6 mb-3">
+                                                    <strong><i class="bi bi-person text-info"></i> Возраст:</strong><br>
+                                                    {{ employee.age }} лет
+                                                </div>
+                                            {% endif %}
+                                            {% if employee.experience_years %}
+                                                <div class="col-md-6 mb-3">
+                                                    <strong><i class="bi bi-briefcase text-info"></i> Опыт работы:</strong><br>
+                                                    {{ employee.experience_years }} лет
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if employee.passport_series or employee.passport_number %}
+                            <div class="col-12 mb-4">
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-warning text-dark">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-card-text"></i>
+                                            Паспортные данные
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            {% if employee.passport_series %}
+                                                <div class="col-md-6 mb-3">
+                                                    <strong><i class="bi bi-card-text text-warning"></i> Серия паспорта:</strong><br>
+                                                    {{ employee.passport_series }}
+                                                </div>
+                                            {% endif %}
+                                            {% if employee.passport_number %}
+                                                <div class="col-md-6 mb-3">
+                                                    <strong><i class="bi bi-card-text text-warning"></i> Номер паспорта:</strong><br>
+                                                    {{ employee.passport_number }}
+                                                </div>
+                                            {% endif %}
+                                            {% if employee.passport_issued_by %}
+                                                <div class="col-md-6 mb-3">
+                                                    <strong><i class="bi bi-building text-warning"></i> Кем выдан:</strong><br>
+                                                    {{ employee.passport_issued_by }}
+                                                </div>
+                                            {% endif %}
+                                            {% if employee.passport_issue_date %}
+                                                <div class="col-md-6 mb-3">
+                                                    <strong><i class="bi bi-calendar text-warning"></i> Дата выдачи:</strong><br>
+                                                    {{ employee.passport_issue_date|date:"d.m.Y" }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if employee.skills or employee.education or employee.notes %}
+                            <div class="col-12 mb-4">
+                                <div class="card shadow-sm border-0">
+                                    <div class="card-header bg-success text-white">
+                                        <h5 class="mb-0">
+                                            <i class="bi bi-file-text"></i>
+                                            Дополнительная информация
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        {% if employee.skills %}
+                                            <div class="mb-3">
+                                                <strong><i class="bi bi-award text-success"></i> Навыки и компетенции:</strong><br>
+                                                <div class="mt-2 p-3 bg-light rounded">
+                                                    {{ employee.skills|linebreaks }}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        {% if employee.education %}
+                                            <div class="mb-3">
+                                                <strong><i class="bi bi-mortarboard text-success"></i> Образование:</strong><br>
+                                                <div class="mt-2 p-3 bg-light rounded">
+                                                    {{ employee.education|linebreaks }}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        {% if employee.notes %}
+                                            <div class="mb-3">
+                                                <strong><i class="bi bi-sticky text-success"></i> Примечания:</strong><br>
+                                                <div class="mt-2 p-3 bg-light rounded">
+                                                    {{ employee.notes|linebreaks }}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Секция документов сотрудника -->
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-file-earmark-text"></i>
+                            Документы сотрудника
+                        </h5>
+                        <a href="{% url 'participants:employee_document_create' employee.pk %}" class="btn btn-light btn-sm">
+                            <i class="bi bi-plus-circle"></i>
+                            Добавить документ
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        {% if documents %}
+                            <div class="row">
+                                {% for document in documents %}
+                                    <div class="col-lg-4 col-md-6 mb-3">
+                                        <div class="card h-100 border-{% if document.is_expired %}danger{% else %}success{% endif %}">
+                                            <div class="card-body">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <span class="fs-4 me-2">{{ document.file_icon }}</span>
+                                                    <div class="flex-grow-1">
+                                                        <h6 class="card-title mb-1">{{ document.title }}</h6>
+                                                        <small class="text-muted">{{ document.get_document_type_display }}</small>
+                                                    </div>
+                                                </div>
+                                                
+                                                {% if document.number %}
+                                                    <p class="card-text small mb-1">
+                                                        <strong>Номер:</strong> {{ document.number }}
+                                                    </p>
+                                                {% endif %}
+                                                
+                                                {% if document.issue_date %}
+                                                    <p class="card-text small mb-1">
+                                                        <strong>Дата выдачи:</strong> {{ document.issue_date|date:"d.m.Y" }}
+                                                    </p>
+                                                {% endif %}
+                                                
+                                                {% if document.expiry_date %}
+                                                    <p class="card-text small mb-2">
+                                                        <strong>Дата окончания:</strong> 
+                                                        <span class="{% if document.is_expired %}text-danger{% endif %}">
+                                                            {{ document.expiry_date|date:"d.m.Y" }}
+                                                        </span>
+                                                        {% if document.is_expired %}
+                                                            <span class="badge bg-danger ms-1">Просрочен</span>
+                                                        {% endif %}
+                                                    </p>
+                                                {% endif %}
+                                                
+                                                {% if document.file %}
+                                                    <div class="btn-group btn-group-sm w-100" role="group">
+                                                        <a href="{{ document.file.url }}" target="_blank" class="btn btn-outline-primary">
+                                                            <i class="bi bi-eye"></i> Просмотр
+                                                        </a>
+                                                        <a href="{{ document.file.url }}" download class="btn btn-outline-success">
+                                                            <i class="bi bi-download"></i> Скачать
+                                                        </a>
+                                                    </div>
+                                                {% endif %}
+                                                
+                                                <div class="mt-2">
+                                                    <div class="btn-group btn-group-sm w-100" role="group">
+                                                        <a href="{% url 'participants:employee_document_edit' document.pk %}" class="btn btn-outline-warning">
+                                                            <i class="bi bi-pencil"></i> Изменить
+                                                        </a>
+                                                        <a href="{% url 'participants:employee_document_delete' document.pk %}" class="btn btn-outline-danger">
+                                                            <i class="bi bi-trash"></i> Удалить
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                
+                                                {% if document.notes %}
+                                                    <div class="mt-2">
+                                                        <small class="text-muted">
+                                                            <strong>Примечания:</strong> {{ document.notes|truncatechars:50 }}
+                                                        </small>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-file-earmark-text text-muted" style="font-size: 3rem;"></i>
+                                <p class="text-muted mt-2">Документы не добавлены</p>
+                                <a href="{% url 'participants:employee_document_create' employee.pk %}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle"></i>
+                                    Добавить первый документ
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Секция участия в проектах СМР -->
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-diagram-3"></i>
+                            Участие в проектах СМР
+                        </h5>
+                        <a href="{% url 'participants:employee_project_participation_create' employee.pk %}" class="btn btn-light btn-sm">
+                            <i class="bi bi-plus-circle"></i>
+                            Добавить к проекту
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center">
+                            <p class="text-muted mb-3">Управление участием сотрудника в проектах строительно-монтажных работ</p>
+                            <a href="{% url 'participants:employee_project_participation_list' employee.pk %}" class="btn btn-info">
+                                <i class="bi bi-list-ul"></i>
+                                Просмотреть участие в проектах
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{% url 'participants:employee_list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock participants_content %} 

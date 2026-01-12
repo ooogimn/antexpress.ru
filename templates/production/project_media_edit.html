@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Редактирование медиафайла
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="project-info p-3 bg-light rounded">
+                                <h6 class="mb-2">
+                                    <i class="fas fa-project-diagram me-2"></i>
+                                    {{ project.name }}
+                                </h6>
+                                <p class="mb-1 text-muted">
+                                    <i class="fas fa-map-marker-alt me-2"></i>
+                                    {{ project.address }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Предварительный просмотр текущего файла -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="mb-3">
+                                <i class="fas fa-eye me-2"></i>Текущий файл
+                            </h6>
+                            <div class="current-file-preview p-3 bg-light rounded">
+                                {% if media.media_type == 'photo' %}
+                                    <img src="{{ media.file.url }}" class="img-fluid rounded" alt="{{ media.title|default:media.file.name }}" style="max-height: 200px;">
+                                {% elif media.media_type == 'video' %}
+                                    <video controls class="img-fluid rounded" style="max-height: 200px;">
+                                        <source src="{{ media.file.url }}" type="video/{{ media.file.name|slice:'-3:' }}">
+                                        Ваш браузер не поддерживает видео.
+                                    </video>
+                                {% endif %}
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <strong>Файл:</strong> {{ media.file.name }} 
+                                        ({{ media.file.size|filesizeformat }})
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.media_type.id_for_label }}" class="form-label">
+                                        Тип медиа <span class="text-danger">*</span>
+                                    </label>
+                                    {{ form.media_type }}
+                                    {% if form.media_type.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.media_type.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Текущий тип: {{ media.get_media_type_display }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.order.id_for_label }}" class="form-label">
+                                        Порядок отображения
+                                    </label>
+                                    {{ form.order }}
+                                    {% if form.order.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.order.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Чем меньше число, тем раньше отображается</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                Название
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.title.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Краткое название для файла</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                Описание
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Подробное описание файла</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.is_featured }}
+                                <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">
+                                    Главное изображение проекта
+                                </label>
+                            </div>
+                            {% if form.is_featured.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.is_featured.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Отметьте, если это главное изображение проекта (только для фото)
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'production:project_gallery' project.id %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                Назад к галерее
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>
+                                Сохранить изменения
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.project-info {
+    border-left: 4px solid var(--bs-primary);
+}
+
+.current-file-preview {
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--bs-primary) 0%, #0056b3 100%);
+    border: none;
+    border-radius: 25px;
+    padding: 12px 30px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
+}
+
+.btn-secondary {
+    border-radius: 25px;
+    padding: 10px 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

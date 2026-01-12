@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Наши проекты - АНТЭКСПРЕСС{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок секции -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 fw-bold mb-3">Наши проекты</h1>
+            <p class="lead text-muted">
+                Ознакомьтесь с нашими реализованными и текущими проектами СМР
+            </p>
+        </div>
+    </div>
+
+    <!-- Активные проекты -->
+    {% if active_projects %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="h3 mb-4">
+                <i class="fas fa-tools text-primary me-2"></i>
+                Проекты в работе
+            </h2>
+            
+            <!-- Карусель активных проектов -->
+            <div id="activeProjectsCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    {% for project in active_projects %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-8">
+                                <div class="card project-card h-100">
+                                    <div class="row g-0">
+                                        <div class="col-md-6">
+                                            <div class="project-image-container">
+                                                {% if project.featured_image %}
+                                                    <img src="{{ project.featured_image.file.url }}" class="project-image" alt="{{ project.name }}">
+                                                {% else %}
+                                                    <div class="project-placeholder">
+                                                        <i class="fas fa-building fa-3x text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="project-status-badge active">
+                                                    <i class="fas fa-clock me-1"></i>В работе
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="card-body d-flex flex-column">
+                                                <h5 class="card-title">{{ project.name }}</h5>
+                                                <p class="card-text text-muted">{{ project.description|truncatewords:20 }}</p>
+                                                
+                                                <div class="project-details mb-3">
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                                        <span>{{ project.address|truncatechars:50 }}</span>
+                                                    </div>
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-calendar text-primary me-2"></i>
+                                                        <span>{{ project.start_date|date:"d.m.Y" }} - 
+                                                        {% if project.end_date %}{{ project.end_date|date:"d.m.Y" }}{% else %}в процессе{% endif %}</span>
+                                                    </div>
+                                                    {% if project.planned_cost %}
+                                                    <div class="detail-item">
+                                                        <i class="fas fa-ruble-sign text-primary me-2"></i>
+                                                        <span>{{ project.planned_cost|floatformat:0 }} ₽</span>
+                                                    </div>
+                                                    {% endif %}
+                                                </div>
+                                                
+                                                <div class="mt-auto">
+                                                    <a href="{% url 'production:project_gallery' project.id %}" class="btn btn-outline-primary me-2">
+                                                        <i class="fas fa-images me-1"></i>Галерея
+                                                    </a>
+                                                    <a href="{% url 'production:smr_detail' project.id %}" class="btn btn-primary">
+                                                        <i class="fas fa-info-circle me-1"></i>Подробнее
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Элементы управления каруселью -->
+                {% if active_projects|length > 1 %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#activeProjectsCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Предыдущий</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#activeProjectsCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Следующий</span>
+                </button>
+                
+                <!-- Индикаторы -->
+                <div class="carousel-indicators">
+                    {% for project in active_projects %}
+                    <button type="button" data-bs-target="#activeProjectsCarousel" data-bs-slide-to="{{ forloop.counter0 }}" 
+                            class="{% if forloop.first %}active{% endif %}" aria-current="{% if forloop.first %}true{% endif %}" 
+                            aria-label="Slide {{ forloop.counter }}">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Завершенные проекты -->
+    {% if completed_projects %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="h3 mb-4">
+                <i class="fas fa-check-circle text-success me-2"></i>
+                Завершенные проекты
+            </h2>
+            
+            <div class="row g-4">
+                {% for project in completed_projects %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card project-card h-100">
+                        <div class="project-image-container">
+                            {% if project.featured_image %}
+                                <img src="{{ project.featured_image.file.url }}" class="project-image" alt="{{ project.name }}">
+                            {% else %}
+                                <div class="project-placeholder">
+                                    <i class="fas fa-building fa-3x text-muted"></i>
+                                </div>
+                            {% endif %}
+                            <div class="project-status-badge completed">
+                                <i class="fas fa-check me-1"></i>Завершен
+                            </div>
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ project.name }}</h5>
+                            <p class="card-text text-muted">{{ project.description|truncatewords:15 }}</p>
+                            
+                            <div class="project-details mb-3">
+                                <div class="detail-item">
+                                    <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                    <span>{{ project.address|truncatechars:40 }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar text-primary me-2"></i>
+                                    <span>{{ project.start_date|date:"d.m.Y" }} - {{ project.end_date|date:"d.m.Y" }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <a href="{% url 'production:project_gallery' project.id %}" class="btn btn-outline-primary me-2">
+                                    <i class="fas fa-images me-1"></i>Галерея
+                                </a>
+                                <a href="{% url 'production:smr_detail' project.id %}" class="btn btn-primary">
+                                    <i class="fas fa-info-circle me-1"></i>Подробнее
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Последние посты из блога -->
+    {% if latest_posts %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="h3 mb-4 text-center">
+                <i class="fas fa-newspaper text-primary me-2"></i>
+                Последние новости и статьи
+            </h2>
+            
+            <div class="row g-4">
+                {% for post in latest_posts %}
+                <div class="col-lg-3 col-md-6">
+                    <div class="card blog-post-card h-100">
+                        <div class="blog-post-image-container">
+                            {% if post.featured_image %}
+                                <img src="{{ post.featured_image.url }}" class="blog-post-image" alt="{{ post.title }}">
+                            {% else %}
+                                <div class="blog-post-placeholder">
+                                    <i class="fas fa-newspaper fa-3x text-muted"></i>
+                                </div>
+                            {% endif %}
+                            {% if post.category %}
+                            <div class="blog-category-badge">
+                                <i class="fas fa-tag me-1"></i>{{ post.category.name }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ post.title|truncatechars:60 }}</h5>
+                            <p class="card-text text-muted">{{ post.excerpt|default:post.content|truncatewords:15 }}</p>
+                            
+                            <div class="blog-post-meta mb-3">
+                                <div class="meta-item">
+                                    <i class="fas fa-user text-primary me-2"></i>
+                                    <span>{{ post.author.get_full_name|default:post.author.username }}</span>
+                                </div>
+                                <div class="meta-item">
+                                    <i class="fas fa-calendar text-primary me-2"></i>
+                                    <span>{{ post.published_at|date:"d.m.Y" }}</span>
+                                </div>
+                                {% if post.views_count > 0 %}
+                                <div class="meta-item">
+                                    <i class="fas fa-eye text-primary me-2"></i>
+                                    <span>{{ post.views_count }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <a href="{% url 'blog:post_detail' post.slug %}" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-arrow-right me-1"></i>Читать далее
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Кнопка "Все посты" -->
+            <div class="row mt-4">
+                <div class="col-12 text-center">
+                    <a href="{% url 'blog:post_list' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-newspaper me-2"></i>Все новости и статьи
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Если постов нет, показываем информационное сообщение -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Новости и статьи</strong><br>
+                Скоро здесь появятся интересные материалы о наших проектах и достижениях
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Призыв к действию -->
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="cta-section py-5">
+                <h3 class="mb-3">Хотите увидеть больше наших проектов?</h3>
+                <p class="lead mb-4">Зарегистрируйтесь в системе и получите доступ к полной информации о проектах</p>
+                <a href="{% url 'authentication:register' %}" class="btn btn-primary btn-lg me-3">
+                    <i class="fas fa-user-plus me-2"></i>Зарегистрироваться
+                </a>
+                <a href="{% url 'authentication:login' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Войти в систему
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.project-card {
+    border: none;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.project-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+
+.project-image-container {
+    position: relative;
+    height: 250px;
+    overflow: hidden;
+}
+
+.project-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.project-card:hover .project-image {
+    transform: scale(1.05);
+}
+
+.project-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+}
+
+.project-status-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+}
+
+.project-status-badge.active {
+    background: linear-gradient(135deg, #ffc107, #fd7e14);
+}
+
+.project-status-badge.completed {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.project-details {
+    font-size: 0.9rem;
+}
+
+.detail-item {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+}
+
+.detail-item i {
+    width: 20px;
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+    width: 50px;
+    height: 50px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.carousel-indicators {
+    bottom: -50px;
+}
+
+.carousel-indicators button {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #6c757d;
+    border: none;
+    margin: 0 5px;
+}
+
+.carousel-indicators button.active {
+    background-color: var(--bs-primary);
+}
+
+.cta-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    margin-top: 2rem;
+}
+
+/* Стили для карточек постов блога */
+.blog-post-card {
+    border: none;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.blog-post-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+
+.blog-post-image-container {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.blog-post-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.blog-post-card:hover .blog-post-image {
+    transform: scale(1.05);
+}
+
+.blog-post-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c757d;
+}
+
+.blog-category-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 6px 10px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: white;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+}
+
+.blog-post-meta {
+    font-size: 0.85rem;
+}
+
+.meta-item {
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+}
+
+.meta-item i {
+    width: 16px;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+    .project-image-container {
+        height: 200px;
+    }
+    
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .blog-post-image-container {
+        height: 180px;
+    }
+    
+    .blog-post-card .card-title {
+        font-size: 1rem;
+    }
+    
+    .blog-post-card .card-text {
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}Удаление позиции заявки{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Подтверждение удаления
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <strong>Внимание!</strong> Вы действительно хотите удалить эту позицию из заявки?
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6>Информация о позиции:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th width="30%">Заявка:</th>
+                                    <td>
+                                        <a href="{% url 'supply:requests:request_detail' item.request.pk %}" class="text-decoration-none">
+                                            {{ item.request.number }} - {{ item.request.title }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>ТМЦ:</th>
+                                    <td>{{ item.tmc.code }} - {{ item.tmc.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Количество:</th>
+                                    <td>{{ item.quantity }} {{ item.tmc.unit }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Цена за единицу:</th>
+                                    <td>{{ item.estimated_price|floatformat:2 }} ₽</td>
+                                </tr>
+                                <tr>
+                                    <th>Общая сумма:</th>
+                                    <td><strong>{{ item.total_amount|floatformat:2 }} ₽</strong></td>
+                                </tr>
+                                {% if item.notes %}
+                                <tr>
+                                    <th>Примечания:</th>
+                                    <td>{{ item.notes }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>
+                        После удаления этой позиции общая сумма заявки будет пересчитана автоматически.
+                    </div>
+                </div>
+                
+                <div class="card-footer bg-light">
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger me-2">
+                            <i class="bi bi-trash me-1"></i>
+                            Удалить позицию
+                        </button>
+                    </form>
+                    
+                    <a href="{% url 'supply:requests:request_detail' item.request.pk %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Отмена
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

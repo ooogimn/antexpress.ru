@@ -1,0 +1,199 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}Панель управления - Снабжение{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-speedometer2 text-primary"></i>
+            Панель управления снабжением
+        </h1>
+        <div class="btn-group">
+            <a href="{% url 'supply:requests:request_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Создать заявку
+            </a>
+            <a href="{% url 'supply:core:tmc_create' %}" class="btn btn-success">
+                <i class="bi bi-box-seam"></i> Добавить ТМЦ
+            </a>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <div class="stats-number text-primary">{{ total_tmc|default:"0" }}</div>
+                    <div class="stats-label">Всего ТМЦ</div>
+                    <i class="bi bi-box-seam text-primary fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <div class="stats-number text-success">{{ total_warehouses|default:"0" }}</div>
+                    <div class="stats-label">Всего складов</div>
+                    <i class="bi bi-building text-success fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <div class="stats-number text-warning">{{ total_documents|default:"0" }}</div>
+                    <div class="stats-label">Всего документов</div>
+                    <i class="bi bi-file-earmark-text text-warning fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <div class="stats-number text-info">{{ pending_documents|default:"0" }}</div>
+                    <div class="stats-label">На согласовании</div>
+                    <i class="bi bi-clock text-info fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <div class="stats-number text-secondary">{{ multi_component_tmc|default:"0" }}</div>
+                    <div class="stats-label">Многокомпонентных ТМЦ</div>
+                    <i class="bi bi-layers text-secondary fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <div class="stats-number text-danger">{{ low_stock_items|default:"0" }}</div>
+                    <div class="stats-label">Низкий запас</div>
+                    <i class="bi bi-exclamation-triangle text-danger fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <div class="stats-number text-primary">{{ categories_count|default:"0" }}</div>
+                    <div class="stats-label">Категорий ТМЦ</div>
+                    <i class="bi bi-grid-3x3-gap text-primary fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card shadow h-100">
+                <div class="card-body text-center">
+                    <div class="stats-number text-warning">{{ total_contractor_tmc|default:"0" }}</div>
+                    <div class="stats-label">Подрядчиков ТМЦ</div>
+                    <i class="bi bi-people text-warning fs-1 mt-2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Быстрые действия -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-lightning"></i> Быстрые действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'supply:requests:request_create' %}" class="btn btn-warning w-100">
+                                <i class="bi bi-plus-circle"></i> Создать заявку
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'supply:core:tmc_create' %}" class="btn btn-primary w-100">
+                                <i class="bi bi-box-seam"></i> Добавить ТМЦ
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'supply:core:warehouse_create' %}" class="btn btn-success w-100">
+                                <i class="bi bi-building"></i> Добавить склад
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <a href="{% url 'supply:documents:document_create' %}" class="btn btn-info w-100">
+                                <i class="bi bi-file-earmark-text"></i> Создать документ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние записи -->
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-clock-history"></i> Последние заявки
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_requests %}
+                        <div class="list-group list-group-flush">
+                            {% for request in recent_requests %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ request.title }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ request.created_at|date:"d.m.Y H:i" }}</small>
+                                    </div>
+                                    <span class="badge bg-{{ request.status_color }}">{{ request.get_status_display }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">Нет заявок</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-box-seam"></i> Последние ТМЦ
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_tmc %}
+                        <div class="list-group list-group-flush">
+                            {% for tmc in recent_tmc %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ tmc.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ tmc.code }} - {{ tmc.unit }}</small>
+                                    </div>
+                                    <span class="badge bg-secondary">{{ tmc.category.name }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">Нет ТМЦ</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

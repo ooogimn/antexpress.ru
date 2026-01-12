@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if title %}{{ title }} - {% endif %}Производство{% endblock %}
+
+{% block extra_css %}
+<style>
+    .production-nav {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .production-nav .nav-link {
+        color: #ecf0f1;
+        padding: 12px 20px;
+        border-radius: 6px;
+        margin: 2px;
+        transition: all 0.3s ease;
+    }
+    
+    .production-nav .nav-link:hover {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+    
+    .production-nav .nav-link.active {
+        background-color: #27ae60;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+    }
+    
+    .production-content {
+        background: #fff;
+        border-radius: 8px;
+        padding: 25px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .production-header {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .production-header h1 {
+        margin: 0;
+        font-size: 2.2rem;
+        font-weight: 300;
+    }
+    
+    .production-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        transition: transform 0.2s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .stats-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-production {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+    }
+    
+    .btn-production:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-production.btn-success {
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+    }
+    
+    .btn-production.btn-danger {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+    }
+    
+    .btn-production.btn-warning {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+    }
+    
+    .card {
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        border-radius: 8px;
+        transition: transform 0.2s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .card-header {
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+        border-radius: 8px 8px 0 0 !important;
+    }
+    
+    .list-group-item {
+        border: none;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        transition: background-color 0.2s ease;
+    }
+    
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .list-group-item:last-child {
+        border-bottom: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="production-header">
+        <h1><i class="fas fa-industry"></i> Производство</h1>
+        <p> Управление  строительно-монтажными работами :<p><h4>{{ title }}</h4>
+    </div>
+    
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg production-nav">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#productionNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="productionNavbar">
+                <ul class="navbar-nav me-auto">
+
+                    <!--  Дашборд-->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'smr_dashboard' %}active{% endif %}" 
+                           href="{% url 'production:smr_dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> Дашборд
+                        </a>
+                    </li>
+
+                    <!-- СМР -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'smr' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'production:smr_list' %}">
+                            <i class="fas fa-building"></i> СМР
+                        </a>
+                    </li>
+
+                    <!-- Наряды -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'work_order' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'production:work_order_list' %}">
+                            <i class="fas fa-clipboard-check"></i> Наряды
+                        </a>
+                    </li>
+
+                    <!-- Материалы -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'material' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'production:material_request_list' %}">
+                            <i class="fas fa-box-seam"></i> Материалы
+                        </a>
+                    </li>
+
+                    <!-- Импорт -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'import' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'production:import_project_from_excel' %}">
+                            <i class="fas fa-upload"></i> Импорт
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Основной контент -->
+    <div class="production-content">
+        {% block production_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Подсветка активного пункта навигации
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.production-nav .nav-link');
+        
+        navLinks.forEach(link => {
+            if (link.getAttribute('href') && currentPath.includes(link.getAttribute('href').split('/')[1])) {
+                link.classList.add('active');
+            }
+        });
+    });
+</script>
+{% endblock %}

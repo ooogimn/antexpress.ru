@@ -1,0 +1,334 @@
+{% extends 'lawyers/base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if form.instance.pk %}Редактирование документа{% else %}Создание документа{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Заголовок -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'lawyers:dashboard' %}">Юридический отдел</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                {% if contract %}
+                                    <a href="{% url 'lawyers:contract-detail' contract.pk %}">Договор {{ contract.contract_number }}</a>
+                                {% else %}
+                                    <a href="{% url 'lawyers:contract-document-list' %}">Документы договоров</a>
+                                {% endif %}
+                            </li>
+                            <li class="breadcrumb-item active">
+                                {% if form.instance.pk %}Редактирование{% else %}Создание{% endif %}
+                            </li>
+                        </ol>
+                    </nav>
+                    <h2 class="mb-0">
+                        <i class="fas fa-file-contract me-2"></i>
+                        {% if form.instance.pk %}
+                            Редактирование документа "{{ form.instance.title }}"
+                        {% else %}
+                            {% if contract %}
+                                Создание документа для договора "{{ contract.contract_number }}"
+                            {% else %}
+                                Создание нового документа
+                            {% endif %}
+                        {% endif %}
+                    </h2>
+                </div>
+                <div>
+                    {% if contract %}
+                        <a href="{% url 'lawyers:contract-detail' contract.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Назад к договору
+                        </a>
+                    {% else %}
+                        <a href="{% url 'lawyers:contract-document-list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Назад к списку
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-edit me-2"></i>
+                                {% if form.instance.pk %}Редактирование документа{% else %}Создание документа{% endif %}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" enctype="multipart/form-data" novalidate>
+                                {% csrf_token %}
+                                
+                                <!-- Основная информация -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <h6 class="text-primary mb-3">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Основная информация
+                                        </h6>
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.title.id_for_label }}" class="form-label">
+                                            Название документа <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.title }}
+                                        {% if form.title.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.title.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        {% if form.title.help_text %}
+                                            <div class="form-text">{{ form.title.help_text }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.document_type.id_for_label }}" class="form-label">
+                                            Тип документа <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.document_type }}
+                                        {% if form.document_type.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.document_type.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        {% if form.document_type.help_text %}
+                                            <div class="form-text">{{ form.document_type.help_text }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.version.id_for_label }}" class="form-label">
+                                            Версия документа
+                                        </label>
+                                        {{ form.version }}
+                                        {% if form.version.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.version.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        {% if form.version.help_text %}
+                                            <div class="form-text">{{ form.version.help_text }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Связи -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <h6 class="text-primary mb-3">
+                                            <i class="fas fa-link me-2"></i>
+                                            Связи
+                                        </h6>
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ form.smr.id_for_label }}" class="form-label">
+                                            СМР проект
+                                        </label>
+                                        {{ form.smr }}
+                                        {% if form.smr.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.smr.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        {% if form.smr.help_text %}
+                                            <div class="form-text">{{ form.smr.help_text }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        {% if contract %}
+                                            <label class="form-label">Договор</label>
+                                            <div class="form-control-plaintext">
+                                                <strong>{{ contract.contract_number }}</strong> - {{ contract.title }}
+                                            </div>
+                                            {{ form.contract }}
+                                        {% else %}
+                                            <label for="{{ form.contract.id_for_label }}" class="form-label">
+                                                Договор
+                                            </label>
+                                            {{ form.contract }}
+                                        {% endif %}
+                                        {% if form.contract.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.contract.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        {% if form.contract.help_text %}
+                                            <div class="form-text">{{ form.contract.help_text }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Файл -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <h6 class="text-primary mb-3">
+                                            <i class="fas fa-paperclip me-2"></i>
+                                            Файл документа
+                                        </h6>
+                                    </div>
+                                    
+                                    <div class="col-12 mb-3">
+                                        <label for="{{ form.file.id_for_label }}" class="form-label">
+                                            Файл документа <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.file }}
+                                        {% if form.instance.file %}
+                                            <div class="mt-2">
+                                                <small class="text-muted">
+                                                    Текущий файл: 
+                                                    <a href="{{ form.instance.file.url }}" target="_blank">
+                                                        {{ form.instance.file.name|slice:"document.instance.file.name|length|add:'-1':" }}
+                                                    </a>
+                                                </small>
+                                            </div>
+                                        {% endif %}
+                                        {% if form.file.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {% for error in form.file.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        {% if form.file.help_text %}
+                                            <div class="form-text">{{ form.file.help_text }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Кнопки -->
+                                <div class="d-flex justify-content-between">
+                                    {% if contract %}
+                                        <a href="{% url 'lawyers:contract-detail' contract.pk %}" class="btn btn-secondary">
+                                            <i class="fas fa-times me-1"></i>
+                                            Отмена
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'lawyers:contract-document-list' %}" class="btn btn-secondary">
+                                            <i class="fas fa-times me-1"></i>
+                                            Отмена
+                                        </a>
+                                    {% endif %}
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        {% if form.instance.pk %}Сохранить изменения{% else %}Создать документ{% endif %}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Боковая панель -->
+                <div class="col-lg-4">
+                    <!-- Справка -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-question-circle me-2"></i>
+                                Справка
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="small text-muted mb-2">
+                                <strong>Название документа</strong> - краткое описание содержимого документа
+                            </p>
+                            <p class="small text-muted mb-2">
+                                <strong>Тип документа</strong> - категория документа (договор, допсоглашение, акт и т.д.)
+                            </p>
+                            <p class="small text-muted mb-2">
+                                <strong>Версия документа</strong> - версия документа (например: 1.0, 2.1)
+                            </p>
+                            <p class="small text-muted mb-0">
+                                <strong>Файл</strong> - загрузите документ в формате PDF, DOC, DOCX или изображение
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Статистика -->
+                    {% if form.instance.pk %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-chart-bar me-2"></i>
+                                    Статистика
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col-6">
+                                        <h6 class="text-primary mb-1">{{ form.instance.upload_date|date:"d.m.Y" }}</h6>
+                                        <small class="text-muted">Загружен</small>
+                                    </div>
+                                    <div class="col-6">
+                                        <h6 class="text-success mb-1">{{ form.instance.uploaded_by.username }}</h6>
+                                        <small class="text-muted">Загрузил</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Автоматическое обновление списка договоров при выборе СМР
+    document.getElementById('{{ form.smr.id_for_label }}').addEventListener('change', function() {
+        const smrId = this.value;
+        const contractSelect = document.getElementById('{{ form.contract.id_for_label }}');
+        
+        if (smrId) {
+            // Очищаем текущий список договоров
+            contractSelect.innerHTML = '<option value="">Загрузка...</option>';
+            
+            // Загружаем договоры для выбранного СМР
+            fetch(`/lawyers/api/contracts/?smr=${smrId}`)
+                .then(response => response.json())
+                .then(data => {
+                    contractSelect.innerHTML = '<option value="">Выберите договор</option>';
+                    data.forEach(contract => {
+                        const option = document.createElement('option');
+                        option.value = contract.id;
+                        option.textContent = `${contract.contract_number} - ${contract.title}`;
+                        contractSelect.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки договоров:', error);
+                    contractSelect.innerHTML = '<option value="">Ошибка загрузки</option>';
+                });
+        } else {
+            contractSelect.innerHTML = '<option value="">Сначала выберите СМР проект</option>';
+        }
+    });
+</script>
+{% endblock %}

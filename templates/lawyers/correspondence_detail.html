@@ -1,0 +1,382 @@
+{% extends 'lawyers/base.html' %}
+{% load static %}
+
+{% block title %}{{ correspondence.subject }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Заголовок -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'lawyers:dashboard' %}">Юридический отдел</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'lawyers:correspondence-list' %}">Переписка</a>
+                            </li>
+                            <li class="breadcrumb-item active">{{ correspondence.subject }}</li>
+                        </ol>
+                    </nav>
+                    <h2 class="mb-0">
+                        <i class="fas fa-envelope me-2"></i>
+                        {{ correspondence.subject }}
+                    </h2>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'lawyers:correspondence-edit' correspondence.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-1"></i>
+                        Редактировать
+                    </a>
+                    <a href="{% url 'lawyers:correspondence-delete' correspondence.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i>
+                        Удалить
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Основная информация -->
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Основная информация
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-5">Тема:</dt>
+                                        <dd class="col-sm-7">{{ correspondence.subject }}</dd>
+                                        
+                                        <dt class="col-sm-5">Контрагент:</dt>
+                                        <dd class="col-sm-7">{{ correspondence.counterparty }}</dd>
+                                        
+                                        <dt class="col-sm-5">ИНН контрагента:</dt>
+                                        <dd class="col-sm-7">
+                                            {% if correspondence.counterparty_inn %}
+                                                {{ correspondence.counterparty_inn }}
+                                            {% else %}
+                                                <span class="text-muted">Не указан</span>
+                                            {% endif %}
+                                        </dd>
+                                        
+                                        <dt class="col-sm-5">Дата создания:</dt>
+                                        <dd class="col-sm-7">{{ correspondence.created_at|date:"d.m.Y H:i" }}</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-5">СМР проект:</dt>
+                                        <dd class="col-sm-7">
+                                            {% if correspondence.smr %}
+                                                <a href="#" class="text-decoration-none">
+                                                    <span class="badge bg-secondary">{{ correspondence.smr.name }}</span>
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">Не указан</span>
+                                            {% endif %}
+                                        </dd>
+                                        
+                                        <dt class="col-sm-5">Статус:</dt>
+                                        <dd class="col-sm-7">
+                                            {% if correspondence.status == 'new' %}
+                                                <span class="badge bg-primary">Новая</span>
+                                            {% elif correspondence.status == 'in_progress' %}
+                                                <span class="badge bg-warning">В работе</span>
+                                            {% elif correspondence.status == 'completed' %}
+                                                <span class="badge bg-success">Завершена</span>
+                                            {% elif correspondence.status == 'cancelled' %}
+                                                <span class="badge bg-danger">Отменена</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ correspondence.get_status_display }}</span>
+                                            {% endif %}
+                                        </dd>
+                                        
+                                        <dt class="col-sm-5">Создал:</dt>
+                                        <dd class="col-sm-7">{{ correspondence.created_by.get_full_name|default:correspondence.created_by.username }}</dd>
+                                        
+                                        <dt class="col-sm-5">Обновлен:</dt>
+                                        <dd class="col-sm-7">{{ correspondence.updated_at|date:"d.m.Y H:i" }}</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                            
+                            {% if correspondence.content %}
+                                <hr>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <h6>Содержание:</h6>
+                                        <div class="border rounded p-3 bg-light">
+                                            {{ correspondence.content|linebreaks }}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Вложения -->
+                    {% if correspondence.attachments %}
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-paperclip me-2"></i>
+                                    Вложения
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group">
+                                    {% for attachment in correspondence.attachments.all %}
+                                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-file fa-2x text-primary me-3"></i>
+                                                <div>
+                                                    <h6 class="mb-1">{{ attachment.filename }}</h6>
+                                                    <small class="text-muted">
+                                                        Размер: {{ attachment.file.size|filesizeformat }}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <a href="{{ attachment.file.url }}" class="btn btn-primary btn-sm" target="_blank">
+                                                <i class="fas fa-download me-1"></i>
+                                                Скачать
+                                            </a>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- История изменений -->
+                    {% if correspondence.history %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-history me-2"></i>
+                                    История изменений
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="timeline">
+                                    {% for change in correspondence.history %}
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker"></div>
+                                            <div class="timeline-content">
+                                                <h6 class="mb-1">{{ change.action }}</h6>
+                                                <p class="text-muted mb-1">
+                                                    {{ change.user.get_full_name|default:change.user.username }} - 
+                                                    {{ change.timestamp|date:"d.m.Y H:i" }}
+                                                </p>
+                                                {% if change.changes %}
+                                                    <small class="text-muted">{{ change.changes }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Боковая панель -->
+                <div class="col-lg-4">
+                    <!-- Статус -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-tag me-2"></i>
+                                Статус
+                            </h6>
+                        </div>
+                        <div class="card-body text-center">
+                            {% if correspondence.status == 'new' %}
+                                <span class="badge bg-primary fs-6 px-3 py-2">Новая</span>
+                            {% elif correspondence.status == 'in_progress' %}
+                                <span class="badge bg-warning fs-6 px-3 py-2">В работе</span>
+                            {% elif correspondence.status == 'completed' %}
+                                <span class="badge bg-success fs-6 px-3 py-2">Завершена</span>
+                            {% elif correspondence.status == 'cancelled' %}
+                                <span class="badge bg-danger fs-6 px-3 py-2">Отменена</span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6 px-3 py-2">{{ correspondence.get_status_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Действия -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-cogs me-2"></i>
+                                Быстрые действия
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'lawyers:correspondence-edit' correspondence.pk %}" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit me-1"></i>
+                                    Редактировать
+                                </a>
+                                <a href="{% url 'lawyers:correspondence-delete' correspondence.pk %}" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash me-1"></i>
+                                    Удалить
+                                </a>
+                                <button class="btn btn-success btn-sm" onclick="changeStatus('completed')">
+                                    <i class="fas fa-check me-1"></i>
+                                    Завершить
+                                </button>
+                                <button class="btn btn-info btn-sm" onclick="changeStatus('in_progress')">
+                                    <i class="fas fa-play me-1"></i>
+                                    Взять в работу
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Контактная информация -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-address-card me-2"></i>
+                                Контактная информация
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Контрагент:</dt>
+                                <dd class="col-sm-8">{{ correspondence.counterparty }}</dd>
+                                
+                                {% if correspondence.counterparty_inn %}
+                                    <dt class="col-sm-4">ИНН:</dt>
+                                    <dd class="col-sm-8">{{ correspondence.counterparty_inn }}</dd>
+                                {% endif %}
+                                
+                                {% if correspondence.counterparty_phone %}
+                                    <dt class="col-sm-4">Телефон:</dt>
+                                    <dd class="col-sm-8">
+                                        <a href="tel:{{ correspondence.counterparty_phone }}" class="text-decoration-none">
+                                            {{ correspondence.counterparty_phone }}
+                                        </a>
+                                    </dd>
+                                {% endif %}
+                                
+                                {% if correspondence.counterparty_email %}
+                                    <dt class="col-sm-4">Email:</dt>
+                                    <dd class="col-sm-8">
+                                        <a href="mailto:{{ correspondence.counterparty_email }}" class="text-decoration-none">
+                                            {{ correspondence.counterparty_email }}
+                                        </a>
+                                    </dd>
+                                {% endif %}
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- Связанные документы -->
+                    {% if correspondence.smr %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-link me-2"></i>
+                                    Связанные документы
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-building me-2"></i>
+                                            СМР {{ correspondence.smr.name }}
+                                        </div>
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Стили для timeline -->
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -35px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #007bff;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 3px #007bff;
+}
+
+.timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 12px;
+    width: 2px;
+    height: calc(100% + 8px);
+    background-color: #e9ecef;
+}
+
+.timeline-content {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 3px solid #007bff;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function changeStatus(status) {
+    if (confirm('Вы уверены, что хотите изменить статус переписки?')) {
+        fetch(`/lawyers/api/correspondence/${correspondence.pk}/change-status/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Ошибка при изменении статуса: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при изменении статуса');
+        });
+    }
+}
+</script>
+{% endblock %}

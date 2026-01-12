@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-project-diagram text-primary me-2"></i>
+                {{ title }}
+            </h1>
+            <p class="text-muted">Создание нового проекта-П для управления технической документацией</p>
+        </div>
+        <div class="btn-group" role="group">
+            {% if project %}
+            <a href="{% url 'pto:project_detail' project.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к проекту
+            </a>
+            {% else %}
+            <a href="{% url 'pto:dashboard' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к дашборду
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Форма -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Информация о проекте-П
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Название -->
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag me-1"></i>
+                                {{ form.name.label }}
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Описание -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>
+                                {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.description.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Статус -->
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                <i class="fas fa-info-circle me-1"></i>
+                                {{ form.status.label }}
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.status.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- СМР -->
+                        <div class="mb-3">
+                            <label for="{{ form.smr.id_for_label }}" class="form-label">
+                                <i class="fas fa-building me-1"></i>
+                                {{ form.smr.label }}
+                            </label>
+                            {{ form.smr }}
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Выберите существующий СМР или оставьте пустым для создания нового СМР с тем же названием (дата начала: сегодня, адрес: "Адрес будет указан позже")
+                            </div>
+                            {% if form.smr.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.smr.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="d-flex justify-content-between">
+                            {% if project %}
+                            <a href="{% url 'pto:project_detail' project.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>
+                                Отмена
+                            </a>
+                            {% else %}
+                            <a href="{% url 'pto:dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>
+                                Отмена
+                            </a>
+                            {% endif %}
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>
+                                {% if project %}Обновить{% else %}Создать{% endif %} проект-П
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель с подсказками -->
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Подсказки
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-tag me-1"></i>Название проекта-П</h6>
+                        <p class="mb-0">Укажите краткое и понятное название проекта (например: "Проект-П для жилого дома")</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-align-left me-1"></i>Описание проекта</h6>
+                        <p class="mb-0">Добавьте подробное описание проекта-П и его назначения</p>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-info-circle me-1"></i>Статус проекта</h6>
+                        <p class="mb-0">Выберите текущий статус разработки проекта-П</p>
+                    </div>
+                    
+                    <div class="alert alert-primary">
+                        <h6><i class="fas fa-building me-1"></i>Связь с СМР</h6>
+                        <p class="mb-0">Выберите существующий СМР из списка или оставьте поле пустым - тогда автоматически будет создан новый СМР с тем же названием, датой начала "сегодня" и временным адресом</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статусы проектов -->
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Статусы проектов-П
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-secondary me-2">Черновик</span>
+                                <small class="text-muted">Проект в разработке, документация не готова</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-primary me-2">В разработке</span>
+                                <small class="text-muted">Активная разработка технической документации</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-warning me-2">На рассмотрении</span>
+                                <small class="text-muted">Документация отправлена на проверку</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-success me-2">Утвержден</span>
+                                <small class="text-muted">Проект утвержден и готов к реализации</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-info me-2">Завершен</span>
+                                <small class="text-muted">Проект полностью реализован</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-dark me-2">Архивирован</span>
+                                <small class="text-muted">Проект архивирован</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Примеры проектов -->
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>
+                        Примеры проектов-П
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Проект-П жилого дома</h6>
+                            <small class="text-muted">Техническая документация для строительства жилого дома</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Проект-П торгового центра</h6>
+                            <small class="text-muted">Проектная документация торгового комплекса</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Проект-П моста</h6>
+                            <small class="text-muted">Техническая документация для строительства моста</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,223 @@
+{% extends 'lawyers/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block lawyers_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>
+            <i class="fas fa-file-contract"></i> Дополнительные соглашения
+        </h2>
+        <p class="text-muted mb-0">Управление дополнительными соглашениями к договорам</p>
+    </div>
+    <a href="{% url 'lawyers:supplementary-agreement-create' %}" class="btn btn-success">
+        <i class="fas fa-plus"></i> Добавить ДС
+    </a>
+</div>
+
+<!-- Фильтры и поиск -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="search" class="form-label">Поиск</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       value="{{ search_query }}" placeholder="Номер ДС, название, договор...">
+            </div>
+            <div class="col-md-3">
+                <label for="contract" class="form-label">Договор</label>
+                <select class="form-control" id="contract" name="contract">
+                    <option value="">Все договоры</option>
+                    {% for contract in contracts %}
+                        <option value="{{ contract.id }}" {% if selected_contract == contract.id|stringformat:"s" %}selected{% endif %}>
+                            {{ contract.contract_number }} - {{ contract.title|truncatechars:30 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="status" class="form-label">Статус</label>
+                <select class="form-control" id="status" name="status">
+                    <option value="">Все статусы</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="smr" class="form-label">СМР</label>
+                <select class="form-control" id="smr" name="smr">
+                    <option value="">Все СМР</option>
+                    {% for smr in smr_projects %}
+                        <option value="{{ smr.id }}" {% if selected_smr == smr.id|stringformat:"s" %}selected{% endif %}>
+                            {{ smr.name|truncatechars:20 }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search"></i> Поиск
+                </button>
+                <a href="{% url 'lawyers:supplementary-agreement-list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Список ДС -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-list"></i> Список дополнительных соглашений
+            <span class="badge bg-secondary ms-2">{{ agreements|length }}</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if agreements %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Номер ДС</th>
+                            <th>Договор</th>
+                            <th>Название</th>
+                            <th>Дата вступления</th>
+                            <th>Статус</th>
+                            <th>Изменение суммы</th>
+                            <th>Файл</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for agreement in agreements %}
+                        <tr>
+                            <td>
+                                <strong>{{ agreement.agreement_number }}</strong>
+                            </td>
+                            <td>
+                                <a href="{% url 'lawyers:contract-detail' agreement.contract.pk %}" class="text-decoration-none">
+                                    {{ agreement.contract.contract_number }}
+                                </a>
+                                <br>
+                                <small class="text-muted">{{ agreement.contract.title|truncatechars:30 }}</small>
+                            </td>
+                            <td>{{ agreement.title|truncatechars:40 }}</td>
+                            <td>
+                                {{ agreement.effective_date|date:"d.m.Y" }}
+                                {% if agreement.expiration_date %}
+                                    <br>
+                                    <small class="text-muted">до {{ agreement.expiration_date|date:"d.m.Y" }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if agreement.status == 'active' %}
+                                    <span class="badge bg-success">Действующее</span>
+                                {% elif agreement.status == 'draft' %}
+                                    <span class="badge bg-warning">Черновик</span>
+                                {% elif agreement.status == 'expired' %}
+                                    <span class="badge bg-secondary">Истекло</span>
+                                {% elif agreement.status == 'terminated' %}
+                                    <span class="badge bg-danger">Расторгнуто</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if agreement.amount_change %}
+                                    <span class="{% if agreement.amount_change > 0 %}text-success{% else %}text-danger{% endif %}">
+                                        {{ agreement.get_amount_change_display }}
+                                    </span>
+                                    {% if agreement.new_total_amount %}
+                                        <br>
+                                        <small class="text-muted">Итого: {{ agreement.new_total_amount }}</small>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if agreement.agreement_file %}
+                                    <a href="{{ agreement.agreement_file.url }}" class="btn btn-success btn-sm" target="_blank" title="Скачать файл">
+                                        <i class="fas fa-download"></i>
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'lawyers:supplementary-agreement-detail' agreement.pk %}" 
+                                       class="btn btn-outline-primary btn-sm" title="Просмотр">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'lawyers:supplementary-agreement-edit' agreement.pk %}" 
+                                       class="btn btn-outline-warning btn-sm" title="Редактировать">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'lawyers:supplementary-agreement-delete' agreement.pk %}" 
+                                       class="btn btn-outline-danger btn-sm" title="Удалить">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Пагинация -->
+            {% if is_paginated %}
+            <div class="card-footer">
+                <nav aria-label="Навигация по страницам">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_contract %}&contract={{ selected_contract }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}">
+                                    <i class="fas fa-angle-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_contract %}&contract={{ selected_contract }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}">
+                                    <i class="fas fa-angle-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_contract %}&contract={{ selected_contract }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}">
+                                    <i class="fas fa-angle-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_contract %}&contract={{ selected_contract }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_smr %}&smr={{ selected_smr }}{% endif %}">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Дополнительные соглашения не найдены</h5>
+                <p class="text-muted">Создайте первое дополнительное соглашение или измените параметры поиска</p>
+                <a href="{% url 'lawyers:supplementary-agreement-create' %}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Добавить ДС
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

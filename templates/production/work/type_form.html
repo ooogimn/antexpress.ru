@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-tools text-primary me-2"></i>
+                {{ title }}
+            </h1>
+            <p class="text-muted">Создание нового вида работ для организации структуры проекта</p>
+        </div>
+        <div class="btn-group" role="group">
+            {% if work_type and work_type.get_project %}
+            <a href="{% url 'production:smr_detail' work_type.get_project.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к проекту
+            </a>
+            {% else %}
+            <a href="{% url 'production:smr_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к списку
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Форма -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Информация о виде работ
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Раздел -->
+                        <div class="mb-3">
+                            <label for="{{ form.section.id_for_label }}" class="form-label">
+                                <i class="fas fa-folder me-1"></i>
+                                {{ form.section.label }}
+                            </label>
+                            {{ form.section }}
+                            {% if form.section.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.section.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Название -->
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag me-1"></i>
+                                {{ form.name.label }}
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Описание -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>
+                                {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.description.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Единица измерения -->
+                        <div class="mb-3">
+                            <label for="{{ form.unit.id_for_label }}" class="form-label">
+                                <i class="fas fa-ruler me-1"></i>
+                                {{ form.unit.label }}
+                            </label>
+                            {{ form.unit }}
+                            {% if form.unit.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.unit.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Порядок -->
+                        <div class="mb-3">
+                            <label for="{{ form.order.id_for_label }}" class="form-label">
+                                <i class="fas fa-sort-numeric-up me-1"></i>
+                                {{ form.order.label }}
+                            </label>
+                            {{ form.order }}
+                            {% if form.order.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.order.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Координаты -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="{{ form.axis_from.id_for_label }}" class="form-label">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        {{ form.axis_from.label }}
+                                    </label>
+                                    {{ form.axis_from }}
+                                    {% if form.axis_from.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.axis_from.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="{{ form.axis_to.id_for_label }}" class="form-label">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        {{ form.axis_to.label }}
+                                    </label>
+                                    {{ form.axis_to }}
+                                    {% if form.axis_to.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.axis_to.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="{{ form.elevation.id_for_label }}" class="form-label">
+                                        <i class="fas fa-arrows-alt-v me-1"></i>
+                                        {{ form.elevation.label }}
+                                    </label>
+                                    {{ form.elevation }}
+                                    {% if form.elevation.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.elevation.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки -->
+                                                <div class="d-flex justify-content-between">
+                            {% if work_type and work_type.get_project %}
+                            <a href="{% url 'production:smr_detail' work_type.get_project.pk %}" class="btn btn-secondary">
+                <i class="fas fa-times me-1"></i>
+                Отмена
+            </a>
+                            {% else %}
+                            <a href="{% url 'production:smr_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>
+                                Отмена
+                            </a>
+                            {% endif %}
+                            <div class="d-flex gap-2">
+                                {% if work_type %}
+                                <a href="{% url 'production:work_order_create_from_work_type' work_type.pk %}" class="btn btn-success">
+                                    <i class="fas fa-clipboard-list me-1"></i>
+                                    Создать наряд
+                                </a>
+                                {% endif %}
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i>
+                                    {% if work_type %}Обновить{% else %}Создать{% endif %} вид работ
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель с подсказками -->
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Подсказки
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-tag me-1"></i>Название вида работ</h6>
+                        <p class="mb-0">Укажите конкретный вид работ (например: "Кладка стен", "Устройство фундамента")</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-ruler me-1"></i>Единица измерения</h6>
+                        <p class="mb-0">Укажите единицу измерения: м², м³, шт, п.м., т и т.д.</p>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-map-marker-alt me-1"></i>Координаты</h6>
+                        <p class="mb-0">Укажите оси и отметки для точного позиционирования работ на плане</p>
+                    </div>
+                    
+                    <div class="alert alert-primary">
+                        <h6><i class="fas fa-sort-numeric-up me-1"></i>Порядок</h6>
+                        <p class="mb-0">Укажите порядковый номер для правильной сортировки видов работ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Примеры видов работ -->
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Примеры видов работ
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Кладка стен</h6>
+                            <small class="text-muted">Единица: м² | Координаты: А-1 - Б-5 | Отметка: +2.500</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Устройство фундамента</h6>
+                            <small class="text-muted">Единица: м³ | Координаты: А-1 - Г-10 | Отметка: -1.200</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Монтаж кровли</h6>
+                            <small class="text-muted">Единица: м² | Координаты: А-1 - Д-12 | Отметка: +8.500</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Установка окон</h6>
+                            <small class="text-muted">Единица: шт | Координаты: А-2, Б-3, В-4 | Отметка: +1.200</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Устройство полов</h6>
+                            <small class="text-muted">Единица: м² | Координаты: А-1 - В-8 | Отметка: +0.000</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Единицы измерения -->
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ruler me-2"></i>
+                        Единицы измерения
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">
+                                <strong>Площадь:</strong><br>
+                                м² - квадратные метры<br>
+                                га - гектары<br>
+                                сотка - сотки
+                            </small>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">
+                                <strong>Объем:</strong><br>
+                                м³ - кубические метры<br>
+                                л - литры
+                            </small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">
+                                <strong>Длина:</strong><br>
+                                м - метры<br>
+                                п.м. - погонные метры<br>
+                                км - километры
+                            </small>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">
+                                <strong>Количество:</strong><br>
+                                шт - штуки<br>
+                                т - тонны<br>
+                                кг - килограммы
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

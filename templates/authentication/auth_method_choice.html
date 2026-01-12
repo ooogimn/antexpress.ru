@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Выбор способа входа{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center mb-0">
+                        <i class="bi bi-shield-lock"></i> Вход в систему
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <p class="text-muted">Выберите удобный для вас способ входа в систему</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check border rounded p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="auth_method" value="username" id="username" checked>
+                                    <label class="form-check-label" for="username">
+                                        <i class="bi bi-person-circle text-primary"></i>
+                                        <strong>Логин и пароль</strong>
+                                        <br>
+                                        <small class="text-muted">Классический способ входа</small>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check border rounded p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="auth_method" value="phone" id="phone">
+                                    <label class="form-check-label" for="phone">
+                                        <i class="bi bi-telephone text-success"></i>
+                                        <strong>Телефон</strong>
+                                        <br>
+                                        <small class="text-muted">Вход по SMS-коду</small>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check border rounded p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="auth_method" value="telegram" id="telegram">
+                                    <label class="form-check-label" for="telegram">
+                                        <i class="bi bi-telegram text-info"></i>
+                                        <strong>Telegram</strong>
+                                        <br>
+                                        <small class="text-muted">Быстрый вход через бота</small>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check border rounded p-3 h-100">
+                                    <input class="form-check-input" type="radio" name="auth_method" value="yandex" id="yandex">
+                                    <label class="form-check-label" for="yandex">
+                                        <i class="bi bi-envelope text-warning"></i>
+                                        <strong>Яндекс</strong>
+                                        <br>
+                                        <small class="text-muted">Вход через Яндекс почту</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-arrow-right"></i> Продолжить
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <p class="mb-0">Нет аккаунта? 
+                            <a href="{% url 'authentication:register' %}" class="text-decoration-none">
+                                <i class="bi bi-person-plus"></i> Зарегистрироваться
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-check-input:checked + .form-check-label {
+    background-color: #f8f9fa;
+    border-color: #0d6efd;
+}
+
+.form-check {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.form-check:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.form-check-input:checked + .form-check-label .form-check {
+    background-color: #e3f2fd;
+}
+</style>
+{% endblock %} 

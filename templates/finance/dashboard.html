@@ -1,0 +1,416 @@
+{% extends 'finance/base.html' %}
+
+{% block finance_content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Обзор финансового отдела</h2>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-primary">{{ total_budget_amount|floatformat:0 }} ₽</div>
+            <div class="stats-label">Общий бюджет</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-success">{{ total_spent_amount|floatformat:0 }} ₽</div>
+            <div class="stats-label">Потрачено</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-info">{{ total_remaining_amount|floatformat:0 }} ₽</div>
+            <div class="stats-label">Остаток</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-warning">{{ total_invoices }}</div>
+            <div class="stats-label">Всего счетов</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-secondary">{{ total_budgets }}</div>
+            <div class="stats-label">Всего бюджетов</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-dark">{{ total_payments }}</div>
+            <div class="stats-label">Всего платежей</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-primary">{{ total_expenses }}</div>
+            <div class="stats-label">Всего расходов</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-warning">{{ overdue_invoices }}</div>
+            <div class="stats-label">Просроченных счетов</div>
+        </div>
+    </div>
+</div>
+
+<!-- Быстрые действия -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'finance:budget_create' %}" class="btn btn-finance btn-success w-100">
+                            <i class="fas fa-plus"></i> Новый бюджет
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'finance:invoice_create' %}" class="btn btn-finance btn-warning w-100">
+                            <i class="fas fa-plus"></i> Новый счет
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'finance:payment_create' %}" class="btn btn-finance btn-info w-100">
+                            <i class="fas fa-plus"></i> Новый платеж
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'finance:expense_create' %}" class="btn btn-finance btn-primary w-100">
+                            <i class="fas fa-plus"></i> Новый расход
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'finance:ks_document_create' %}" class="btn btn-finance btn-secondary w-100">
+                            <i class="fas fa-plus"></i> Новый КС
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'finance:debug_export' %}" class="btn btn-finance btn-warning w-100">
+                            <i class="fas fa-bug"></i> Диагностика КС
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние записи -->
+<div class="row">
+    <!-- Последние бюджеты -->
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-calendar"></i> Последние бюджеты
+                    <a href="{% url 'finance:budget_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_budgets %}
+                    <div class="list-group list-group-flush">
+                        {% for budget in recent_budgets %}
+                            <a href="{% url 'finance:budget_detail' budget.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ budget.name|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ budget.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ budget.project.name|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-primary">{{ budget.total_amount|floatformat:0 }} ₽</span>
+                                    <span class="badge bg-info ms-1">{{ budget.spent_percentage|floatformat:1 }}%</span>
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет бюджетов</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние счета -->
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0">
+                    <i class="fas fa-file-invoice"></i> Последние счета
+                    <a href="{% url 'finance:invoice_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_invoices %}
+                    <div class="list-group list-group-flush">
+                        {% for invoice in recent_invoices %}
+                            <a href="{% url 'finance:invoice_detail' invoice.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ invoice.number|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ invoice.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ invoice.organization.name|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if invoice.status == 'paid' %}success{% elif invoice.status == 'overdue' %}danger{% else %}warning{% endif %}">
+                                        {{ invoice.get_status_display }}
+                                    </span>
+                                    <span class="badge bg-primary ms-1">{{ invoice.total_amount|floatformat:0 }} ₽</span>
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет счетов</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние платежи -->
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-credit-card"></i> Последние платежи
+                    <a href="{% url 'finance:payment_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_payments %}
+                    <div class="list-group list-group-flush">
+                        {% for payment in recent_payments %}
+                            <a href="{% url 'finance:payment_detail' payment.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ payment.get_payment_type_display|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ payment.payment_date|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ payment.get_payment_method_display|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if payment.payment_type == 'incoming' %}success{% else %}danger{% endif %}">
+                                        {{ payment.amount|floatformat:0 }} ₽
+                                    </span>
+                                    <span class="badge bg-secondary ms-1">{{ payment.get_payment_type_display }}</span>
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет платежей</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние документы КС -->
+    <div class="col-md-3 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-file-contract"></i> Последние КС
+                    <a href="{% url 'finance:ks_document_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_ks_documents %}
+                    <div class="list-group list-group-flush">
+                        {% for document in recent_ks_documents %}
+                            <a href="{% url 'finance:ks_document_detail' document.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">
+                                        {% if document.document_type == 'ks2' %}
+                                            <span class="badge bg-primary">КС-2</span>
+                                        {% elif document.document_type == 'ks3' %}
+                                            <span class="badge bg-info">КС-3</span>
+                                        {% elif document.document_type == 'ks6' %}
+                                            <span class="badge bg-warning">КС-6</span>
+                                        {% endif %}
+                                        {{ document.number|truncatechars:20 }}
+                                    </h6>
+                                    <small class="text-muted">{{ document.preparation_date|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ document.project.name|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if document.status == 'approved' %}success{% elif document.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                                        {{ document.get_status_display }}
+                                    </span>
+                                    <span class="badge bg-primary ms-1">{{ document.completed_amount|floatformat:0 }} ₽</span>
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет документов КС</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомления и важная информация -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="fas fa-bell"></i> Уведомления</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning"><i class="fas fa-exclamation-circle"></i> Требуют внимания:</h6>
+                        <ul class="list-unstyled">
+                            {% if overdue_invoices > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ overdue_invoices }} просроченных счетов</li>
+                            {% endif %}
+                            {% if pending_ks_documents > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ pending_ks_documents }} документов КС на рассмотрении</li>
+                            {% endif %}
+                            {% if total_remaining_amount < total_budget_amount|floatformat:0|add:0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> Низкий остаток бюджета</li>
+                            {% endif %}
+                            {% if avg_budget_usage > 90 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> Высокое использование бюджета</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success"><i class="fas fa-check-circle"></i> Статистика:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_budgets }} всего бюджетов</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_payments }} всего платежей</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_expenses }} всего расходов</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_ks_documents }} всего документов КС</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Дополнительная статистика -->
+<div class="row">
+    <!-- Использование бюджета -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-pie"></i> Использование бюджета
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-sm">Общий бюджет</span>
+                        <span class="text-sm font-weight-bold">{{ total_budget_amount|floatformat:0 }} ₽</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 20px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: 100%"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-sm">Потрачено</span>
+                        <span class="text-sm font-weight-bold">{{ total_spent_amount|floatformat:0 }} ₽</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 20px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {% if total_budget_amount > 0 %}{{ avg_budget_usage }}{% else %}0{% endif %}%"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-sm">Остаток</span>
+                        <span class="text-sm font-weight-bold">{{ total_remaining_amount|floatformat:0 }} ₽</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 20px;">
+                        <div class="progress-bar bg-info" role="progressbar" 
+                             style="width: {% if total_budget_amount > 0 %}{{ remaining_percentage|default:0 }}{% else %}0{% endif %}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика платежей -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-credit-card"></i> Статистика платежей
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <div class="h4 text-success">{{ incoming_payments|default:0 }}</div>
+                            <div class="text-sm text-muted">Входящие</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="h4 text-danger">{{ outgoing_payments|default:0 }}</div>
+                        <div class="text-sm text-muted">Исходящие</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <div class="h5 text-primary">{{ total_payment_amount|default:0|floatformat:0 }} ₽</div>
+                    <div class="text-sm text-muted">Общая сумма платежей</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика документов КС -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-file-contract"></i> Статистика документов КС
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <div class="h4 text-success">{{ approved_ks_documents|default:0 }}</div>
+                            <div class="text-sm text-muted">Утверждены</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="h4 text-warning">{{ pending_ks_documents|default:0 }}</div>
+                        <div class="text-sm text-muted">На рассмотрении</div>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <div class="h5 text-primary">{{ total_ks_contract_amount|default:0|floatformat:0 }} ₽</div>
+                    <div class="text-sm text-muted">Общая сумма по договорам</div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <div class="h5 text-success">{{ total_ks_completed_amount|default:0|floatformat:0 }} ₽</div>
+                    <div class="text-sm text-muted">Выполнено работ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

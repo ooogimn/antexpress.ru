@@ -1,0 +1,225 @@
+{% extends 'finance/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title">
+                        {% if payment %}
+                            <i class="fas fa-edit text-primary"></i>
+                        {% else %}
+                            <i class="fas fa-plus-circle text-success"></i>
+                        {% endif %}
+                        {{ title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="payment_type" class="form-label">
+                                        Тип платежа <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="payment_type" name="payment_type" required>
+                                        <option value="">Выберите тип платежа</option>
+                                        {% for value, label in payment_types %}
+                                            <option value="{{ value }}" 
+                                                    {% if payment and payment.payment_type == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="invalid-feedback">
+                                        Пожалуйста, выберите тип платежа
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="payment_method" class="form-label">
+                                        Способ оплаты <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="payment_method" name="payment_method" required>
+                                        <option value="">Выберите способ оплаты</option>
+                                        {% for value, label in payment_methods %}
+                                            <option value="{{ value }}" 
+                                                    {% if payment and payment.payment_method == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="invalid-feedback">
+                                        Пожалуйста, выберите способ оплаты
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="amount" class="form-label">
+                                        Сумма <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" 
+                                               class="form-control" 
+                                               id="amount" 
+                                               name="amount" 
+                                               value="{% if payment %}{{ payment.amount }}{% endif %}"
+                                               step="0.01" 
+                                               min="0.01" 
+                                               required 
+                                               placeholder="0.00">
+                                        <span class="input-group-text">₽</span>
+                                    </div>
+                                    <div class="invalid-feedback">
+                                        Пожалуйста, введите корректную сумму
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="payment_date" class="form-label">
+                                        Дата платежа <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" 
+                                           class="form-control" 
+                                           id="payment_date" 
+                                           name="payment_date" 
+                                           value="{% if payment %}{{ payment.payment_date|date:'Y-m-d' }}{% endif %}"
+                                           required>
+                                    <div class="invalid-feedback">
+                                        Пожалуйста, выберите дату платежа
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="invoice" class="form-label">Счет (необязательно)</label>
+                                    <select class="form-select" id="invoice" name="invoice">
+                                        <option value="">Выберите счет</option>
+                                        {% for inv in invoices %}
+                                            <option value="{{ inv.id }}" 
+                                                    {% if payment and payment.invoice_id == inv.id %}selected{% endif %}>
+                                                {{ inv.number }} - {{ inv.organization.name }} ({{ inv.total_amount }} ₽)
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="reference_number" class="form-label">Номер документа</label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="reference_number" 
+                                           name="reference_number" 
+                                           value="{% if payment %}{{ payment.reference_number }}{% endif %}"
+                                           placeholder="Номер платежного поручения, чека и т.д.">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group mb-3">
+                                    <label for="description" class="form-label">
+                                        Описание <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control" 
+                                              id="description" 
+                                              name="description" 
+                                              rows="4" 
+                                              required 
+                                              placeholder="Опишите назначение платежа">{% if payment %}{{ payment.description }}{% endif %}</textarea>
+                                    <div class="invalid-feedback">
+                                        Пожалуйста, введите описание
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group mb-3">
+                                    <label for="notes" class="form-label">Примечания</label>
+                                    <textarea class="form-control" 
+                                              id="notes" 
+                                              name="notes" 
+                                              rows="3" 
+                                              placeholder="Дополнительные примечания (необязательно)">{% if payment %}{{ payment.notes }}{% endif %}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between">
+                                    {% if payment %}
+                                        <a href="{% url 'finance:payment_detail' payment.pk %}" class="btn btn-secondary">
+                                            <i class="fas fa-arrow-left"></i> Назад к платежу
+                                        </a>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Обновить платеж
+                                        </button>
+                                    {% else %}
+                                        <a href="{% url 'finance:payment_list' %}" class="btn btn-secondary">
+                                            <i class="fas fa-arrow-left"></i> Назад к списку
+                                        </a>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save"></i> Создать платеж
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Валидация формы
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+
+// Автоматическое заполнение описания при выборе счета
+document.getElementById('invoice').addEventListener('change', function() {
+    var selectedOption = this.options[this.selectedIndex];
+    if (selectedOption.value) {
+        var description = selectedOption.text;
+        document.getElementById('description').value = 'Оплата по счету: ' + description;
+    }
+});
+</script>
+{% endblock %}

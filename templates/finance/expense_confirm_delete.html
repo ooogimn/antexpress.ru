@@ -1,0 +1,46 @@
+{% extends 'finance/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h4 class="card-title"><i class="fas fa-exclamation-triangle"></i> Подтверждение удаления</h4>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <p>Вы собираетесь удалить расход на сумму <strong>{{ expense.amount }} ₽</strong>.</p>
+                <p><strong>Детали расхода:</strong><br>
+                    Категория: {% for value, label in expense_categories %}{% if expense.category == value %}{{ label }}{% endif %}{% endfor %}<br>
+                    Описание: {{ expense.description }}<br>
+                    Дата: {{ expense.expense_date|date:"d.m.Y" }}<br>
+                    {% if expense.project %}Проект: {{ expense.project.name }}<br>{% endif %}
+                    {% if expense.work_order %}Наряд: {{ expense.work_order.name }}<br>{% endif %}
+                    {% if expense.receipt_number %}Номер чека: {{ expense.receipt_number }}<br>{% endif %}
+                    {% if expense.notes %}Примечания: {{ expense.notes }}{% endif %}
+                </p>
+            </div>
+            
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-info-circle"></i> Это действие нельзя отменить!</h6>
+                <p class="mb-0">После удаления все данные о расходе будут безвозвратно потеряны.</p>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Удалить расход
+                    </button>
+                    
+                    <a href="{% url 'finance:expense_detail' expense.pk %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

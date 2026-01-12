@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок страницы -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-clipboard-check text-warning me-2"></i>
+                {{ inspection.title }}
+            </h1>
+            <p class="text-muted">Детальная информация о проверке качества</p>
+        </div>
+        <div>
+            <a href="{% url 'pto:quality_control_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>К списку
+            </a>
+            {% if inspection.report_file %}
+            <a href="{{ inspection.report_file.url }}" class="btn btn-success" target="_blank">
+                <i class="fas fa-download me-1"></i>Скачать отчет
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Основная информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold">Название:</td>
+                                    <td>{{ inspection.title }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Тип проверки:</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ inspection.get_inspection_type_display }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Статус:</td>
+                                    <td>
+                                        <span class="badge bg-{% if inspection.status == 'completed' %}success{% elif inspection.status == 'in_progress' %}warning{% elif inspection.status == 'failed' %}danger{% elif inspection.status == 'cancelled' %}secondary{% else %}light{% endif %}">
+                                            {{ inspection.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Результат:</td>
+                                    <td>
+                                        {% if inspection.result == 'passed' %}
+                                        <span class="badge bg-success">Пройдена</span>
+                                        {% elif inspection.result == 'failed' %}
+                                        <span class="badge bg-danger">Не пройдена</span>
+                                        {% elif inspection.result == 'conditional' %}
+                                        <span class="badge bg-warning">Условно пройдена</span>
+                                        {% else %}
+                                        <span class="text-muted">Не определен</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold">Проект:</td>
+                                    <td>
+                                                                <a href="{% url 'production:smr_detail' inspection.project.pk %}" class="text-decoration-none">
+                            {{ inspection.project.name }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% if inspection.work_order %}
+                                <tr>
+                                    <td class="fw-bold">Наряд на работу:</td>
+                                    <td>
+                                        <a href="{% url 'production:work_order_detail' inspection.work_order.pk %}" class="text-decoration-none">
+                                            {{ inspection.work_order.title }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td class="fw-bold">Дата проверки:</td>
+                                    <td>{{ inspection.inspection_date|date:"d.m.Y" }}</td>
+                                </tr>
+                                {% if inspection.inspection_time %}
+                                <tr>
+                                    <td class="fw-bold">Время проверки:</td>
+                                    <td>{{ inspection.inspection_time|time:"H:i" }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td class="fw-bold">Инспектор:</td>
+                                    <td>{{ inspection.inspector.get_full_name|default:inspection.inspector.username }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if inspection.description %}
+                    <div class="mt-4">
+                        <h6 class="text-gray-600">Описание:</h6>
+                        <p class="text-muted">{{ inspection.description|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if inspection.notes %}
+                    <div class="mt-4">
+                        <h6 class="text-gray-600">Примечания:</h6>
+                        <p class="text-muted">{{ inspection.notes|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Результаты проверки -->
+            {% if inspection.result %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-clipboard-list me-2"></i>Результаты проверки
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="text-center p-3">
+                                {% if inspection.result == 'passed' %}
+                                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                                <h5 class="text-success">Проверка пройдена</h5>
+                                {% elif inspection.result == 'failed' %}
+                                <i class="fas fa-times-circle fa-3x text-danger mb-3"></i>
+                                <h5 class="text-danger">Проверка не пройдена</h5>
+                                {% elif inspection.result == 'conditional' %}
+                                <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                                <h5 class="text-warning">Проверка пройдена условно</h5>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            {% if inspection.score %}
+                            <div class="text-center">
+                                <h4 class="text-primary mb-2">{{ inspection.score }}/100</h4>
+                                <p class="text-muted mb-0">Общий балл</p>
+                                <div class="progress mt-2" style="height: 10px;">
+                                    <div class="progress-bar bg-{% if inspection.score >= 80 %}success{% elif inspection.score >= 60 %}warning{% else %}danger{% endif %}" 
+                                         role="progressbar" style="width: {{ inspection.score }}%"></div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if inspection.findings %}
+                    <div class="mt-4">
+                        <h6 class="text-gray-600">Найденные проблемы:</h6>
+                        <div class="alert alert-warning">
+                            {{ inspection.findings|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if inspection.recommendations %}
+                    <div class="mt-4">
+                        <h6 class="text-gray-600">Рекомендации:</h6>
+                        <div class="alert alert-info">
+                            {{ inspection.recommendations|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Файл отчета -->
+            {% if inspection.report_file %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-file me-2"></i>Отчет о проверке
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-clipboard-check fa-2x text-warning me-3"></i>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ inspection.report_file.name|split:'/'|last }}</h6>
+                            <small class="text-muted">
+                                Размер: {{ inspection.report_file.size|filesizeformat }} | 
+                                Загружен: {{ inspection.created_at|date:"d.m.Y H:i" }}
+                            </small>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <a href="{{ inspection.report_file.url }}" class="btn btn-primary" target="_blank">
+                                <i class="fas fa-eye me-1"></i>Просмотр
+                            </a>
+                            <a href="{{ inspection.report_file.url }}" class="btn btn-success" download>
+                                <i class="fas fa-download me-1"></i>Скачать
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Правая колонка -->
+        <div class="col-lg-4">
+            <!-- Информация о проекте -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-project-diagram me-2"></i>Проект
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-2">{{ inspection.project.name }}</h6>
+                    <p class="text-muted mb-3">{{ inspection.project.description|truncatechars:100 }}</p>
+                    <div class="d-grid">
+                                            <a href="{% url 'production:smr_detail' inspection.project.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>Просмотр СМР
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика проверок проекта -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-bar me-2"></i>Проверки проекта
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h4 class="text-primary mb-2">{{ inspection.project.qualityinspection_set.count }}</h4>
+                        <p class="text-muted mb-0">Всего проверок в проекте</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-cogs me-2"></i>Действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'pto:quality_control_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-1"></i>Все проверки
+                        </a>
+                        <a href="{% url 'pto:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-1"></i>Дашборд ПТО
+                        </a>
+                        <a href="{% url 'production:project_detail' inspection.project.pk %}" class="btn btn-outline-info">
+                            <i class="fas fa-project-diagram me-1"></i>Проект
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,209 @@
+{% extends 'supply/base.html' %}
+
+{% block title %}Событие: {{ activity.title }} - Система управления строительством{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-info-circle me-2"></i>
+            Детали события
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'supply:notifications:activity_log_list' %}" class="btn btn-sm btn-outline-secondary me-2">
+                <i class="fas fa-arrow-left me-1"></i>
+                К списку
+            </a>
+            <a href="{% url 'home' %}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-home me-1"></i>
+                Главная
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info me-2"></i>
+                        Информация о событии
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Заголовок:</strong>
+                            <p class="mb-0">{{ activity.title }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Тип события:</strong>
+                            <p class="mb-0">
+                                <span class="badge bg-info">{{ activity.get_event_type_display }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    {% if activity.description %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Описание:</strong>
+                            <p class="mb-0">{{ activity.description }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Приоритет:</strong>
+                            <p class="mb-0">
+                                {% if activity.priority == 'urgent' %}
+                                <span class="badge bg-danger">{{ activity.get_priority_display }}</span>
+                                {% elif activity.priority == 'high' %}
+                                <span class="badge bg-warning">{{ activity.get_priority_display }}</span>
+                                {% elif activity.priority == 'normal' %}
+                                <span class="badge bg-primary">{{ activity.get_priority_display }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ activity.get_priority_display }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Дата создания:</strong>
+                            <p class="mb-0">{{ activity.created_at|date:"d.m.Y H:i:s" }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if activity.user %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Пользователь:</strong>
+                            <p class="mb-0">
+                                <span class="text-primary">{{ activity.user.username }}</span>
+                                {% if activity.user.email %}
+                                <br><small class="text-muted">{{ activity.user.email }}</small>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Время назад:</strong>
+                            <p class="mb-0">{{ activity.get_time_ago }}</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Пользователь:</strong>
+                            <p class="mb-0"><span class="text-muted">Система</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Время назад:</strong>
+                            <p class="mb-0">{{ activity.get_time_ago }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Связанный объект -->
+            {% if related_object %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-link me-2"></i>
+                        Связанный объект
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Тип объекта:</strong>
+                            <p class="mb-0">{{ activity.content_type.model|title }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>ID объекта:</strong>
+                            <p class="mb-0">{{ activity.object_id }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <strong>Детали объекта:</strong>
+                        <div class="card mt-2">
+                            <div class="card-body">
+                                <pre class="mb-0"><code>{{ related_object|pprint }}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Метаданные -->
+            {% if activity.metadata %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-database me-2"></i>
+                        Метаданные
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <pre class="mb-0"><code>{{ activity.metadata|pprint }}</code></pre>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Действия -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>
+                        Действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'supply:notifications:activity_log_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list me-1"></i>
+                            К списку событий
+                        </a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-home me-1"></i>
+                            На главную
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Статистика
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-primary mb-0">{{ activity.id }}</h4>
+                                <small class="text-muted">ID события</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info mb-0">{{ activity.content_type.model|default:"-"|title }}</h4>
+                            <small class="text-muted">Тип объекта</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

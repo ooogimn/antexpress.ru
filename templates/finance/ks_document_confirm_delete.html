@@ -1,0 +1,49 @@
+{% extends 'finance/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h4 class="card-title"><i class="fas fa-exclamation-triangle"></i> Подтверждение удаления</h4>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <p>Вы собираетесь удалить документ <strong>{{ document.get_document_type_display }} №{{ document.number }}</strong>.</p>
+                <p><strong>Детали документа:</strong><br>
+                    Тип: {% for value, label in document_types %}{% if document.document_type == value %}{{ label }}{% endif %}{% endfor %}<br>
+                    СМР: {{ document.project.name }}<br>
+                    Подрядчик: {{ document.organization.name }}<br>
+                    {% if document.contract %}Договор: {{ document.contract.contract_number }} - {{ document.contract.title }}<br>{% endif %}
+                    Сумма по договору: {{ document.contract_amount|floatformat:0 }} ₽<br>
+                    Выполнено: {{ document.completed_amount|floatformat:0 }} ₽<br>
+                    Статус: {% for value, label in status_choices %}{% if document.status == value %}{{ label }}{% endif %}{% endfor %}<br>
+                    Дата составления: {{ document.preparation_date|date:"d.m.Y" }}<br>
+                    {% if document.work_order %}Наряд: {{ document.work_order.name }}<br>{% endif %}
+                    {% if document.description %}Описание: {{ document.description|truncatechars:100 }}{% endif %}
+                </p>
+            </div>
+            
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-info-circle"></i> Это действие нельзя отменить!</h6>
+                <p class="mb-0">После удаления все данные о документе КС будут безвозвратно потеряны.</p>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Удалить документ КС
+                    </button>
+                    
+                    <a href="{% url 'finance:ks_document_detail' document.pk %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Отмена
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

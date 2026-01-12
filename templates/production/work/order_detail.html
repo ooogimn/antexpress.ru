@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ work_order.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-clipboard-check text-success"></i>
+                {{ work_order.title }}
+            </h1>
+            <p class="text-muted mb-0">{{ work_order.project.name }} - {{ work_order.contractor.name }}</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'production:work_order_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Назад к списку
+            </a>
+            <a href="{% url 'production:create_material_request_from_work_order' work_order.pk %}" class="btn btn-warning">
+                <i class="bi bi-box-seam"></i> Заявка на материалы
+            </a>
+            <a href="{% url 'production:work_order_edit' work_order.pk %}" class="btn btn-success">
+                <i class="bi bi-pencil"></i> Редактировать
+            </a>
+        </div>
+    </div>
+
+    <!-- Информация о наряде -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Заявки на материалы -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-box-seam"></i> Заявки на материалы
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if material_requests %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Материал</th>
+                                        <th>Количество</th>
+                                        <th>Склад</th>
+                                        <th>Статус</th>
+                                        <th>Запросил</th>
+                                        <th>Дата запроса</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for request in material_requests %}
+                                    <tr>
+                                        <td><strong>{{ request.material.name }}</strong></td>
+                                        <td>{{ request.quantity }} {{ request.material.unit }}</td>
+                                        <td>{{ request.warehouse.name }}</td>
+                                        <td>
+                                            {% if request.status == 'new' %}
+                                                <span class="badge bg-secondary">Новая</span>
+                                            {% elif request.status == 'approved' %}
+                                                <span class="badge bg-success">Одобрена</span>
+                                            {% elif request.status == 'in_progress' %}
+                                                <span class="badge bg-warning">В обработке</span>
+                                            {% elif request.status == 'completed' %}
+                                                <span class="badge bg-primary">Выполнена</span>
+                                            {% elif request.status == 'cancelled' %}
+                                                <span class="badge bg-danger">Отменена</span>
+                                            {% else %}
+                                                <span class="badge bg-info">{{ request.get_status_display }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{% if request.requested_by %}{{ request.requested_by.get_full_name|default:request.requested_by.username }}{% else %}Не указан{% endif %}</td>
+                                        <td>{{ request.requested_at|date:"d.m.Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-box-seam fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">Заявки на материалы не найдены</h6>
+                            <p class="text-muted">Для этого наряда пока не создано заявок на материалы</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Расходы материалов -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-graph-down"></i> Расходы материалов
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if material_consumption %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Материал</th>
+                                        <th>Количество</th>
+                                        <th>Расходовал</th>
+                                        <th>Дата расхода</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for consumption in material_consumption %}
+                                    <tr>
+                                        <td><strong>{{ consumption.material.name }}</strong></td>
+                                        <td>{{ consumption.quantity }} {{ consumption.material.unit }}</td>
+                                        <td>{% if consumption.consumed_by %}{{ consumption.consumed_by.get_full_name|default:consumption.consumed_by.username }}{% else %}Не указан{% endif %}</td>
+                                        <td>{{ consumption.consumed_at|date:"d.m.Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-graph-down fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">Расходы материалов не найдены</h6>
+                            <p class="text-muted">Для этого наряда пока нет записей о расходе материалов</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Детали наряда -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-info-circle"></i> Детали наряда
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Название:</dt>
+                        <dd class="col-sm-8">{{ work_order.title }}</dd>
+                        
+                        <dt class="col-sm-4">Проект:</dt>
+                        <dd class="col-sm-8">{{ work_order.project.name }}</dd>
+                        
+                        <dt class="col-sm-4">Контрагент:</dt>
+                        <dd class="col-sm-8">{{ work_order.contractor.name }}</dd>
+                        
+                        <dt class="col-sm-4">Статус:</dt>
+                        <dd class="col-sm-8">
+                            {% if work_order.status == 'new' %}
+                                <span class="badge bg-secondary">Новый</span>
+                            {% elif work_order.status == 'in_progress' %}
+                                <span class="badge bg-success">В работе</span>
+                            {% elif work_order.status == 'completed' %}
+                                <span class="badge bg-primary">Завершен</span>
+                            {% elif work_order.status == 'cancelled' %}
+                                <span class="badge bg-danger">Отменен</span>
+                            {% else %}
+                                <span class="badge bg-info">{{ work_order.get_status_display }}</span>
+                            {% endif %}
+                        </dd>
+                        
+                        <dt class="col-sm-4">Прогресс:</dt>
+                        <dd class="col-sm-8">
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar" role="progressbar" 
+                                     style="width: {{ work_order.progress }}%;" 
+                                     aria-valuenow="{{ work_order.progress }}" 
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    {{ work_order.progress }}%
+                                </div>
+                            </div>
+                        </dd>
+                        
+                        <dt class="col-sm-4">Планируемые даты:</dt>
+                        <dd class="col-sm-8">
+                            {{ work_order.planned_start|date:"d.m.Y" }} - {{ work_order.planned_end|date:"d.m.Y" }}
+                        </dd>
+                        
+                        <dt class="col-sm-4">Фактические даты:</dt>
+                        <dd class="col-sm-8">
+                            {% if work_order.actual_start %}
+                                {{ work_order.actual_start|date:"d.m.Y" }} - {{ work_order.actual_end|date:"d.m.Y"|default:"В процессе" }}
+                            {% else %}
+                                Не начат
+                            {% endif %}
+                        </dd>
+                        
+                        <dt class="col-sm-4">Создан:</dt>
+                        <dd class="col-sm-8">{{ work_order.created_at|date:"d.m.Y H:i" }}</dd>
+                    </dl>
+                    
+                    {% if work_order.description %}
+                    <hr>
+                    <h6>Описание работ:</h6>
+                    <p class="text-muted">{{ work_order.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-lightning"></i> Быстрые действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'production:create_material_request_from_work_order' work_order.pk %}" class="btn btn-outline-warning">
+                            <i class="bi bi-box-seam"></i> Заявка на материалы
+                        </a>
+                        <a href="#" class="btn btn-outline-info">
+                            <i class="bi bi-graph-down"></i> Расход материалов
+                        </a>
+                        <a href="#" class="btn btn-outline-primary">
+                            <i class="bi bi-graph-up"></i> Отчет о прогрессе
+                        </a>
+                        <a href="{% url 'production:work_order_edit' work_order.pk %}" class="btn btn-outline-success">
+                            <i class="bi bi-pencil"></i> Редактировать наряд
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

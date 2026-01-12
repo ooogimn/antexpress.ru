@@ -1,0 +1,253 @@
+{% extends 'lawyers/base.html' %}
+
+{% block lawyers_content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Обзор юридического отдела</h2>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-primary">{{ total_contracts }}</div>
+            <div class="stats-label">Всего договоров</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-success">{{ active_contracts }}</div>
+            <div class="stats-label">Активных договоров</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-warning">{{ open_claims }}</div>
+            <div class="stats-label">Открытых претензий</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-info">{{ open_cases }}</div>
+            <div class="stats-label">Открытых дел</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-secondary">{{ total_claims }}</div>
+            <div class="stats-label">Всего претензий</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-dark">{{ total_cases }}</div>
+            <div class="stats-label">Всего дел</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-primary">{{ total_correspondence }}</div>
+            <div class="stats-label">Всего переписки</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-warning">{{ new_correspondence }}</div>
+            <div class="stats-label">Новой переписки</div>
+        </div>
+    </div>
+</div>
+
+<!-- Быстрые действия -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'lawyers:contract-create' %}" class="btn btn-lawyers btn-success w-100">
+                            <i class="fas fa-plus"></i> Новый договор
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'lawyers:claim-create' %}" class="btn btn-lawyers btn-warning w-100">
+                            <i class="fas fa-plus"></i> Новая претензия
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'lawyers:legal-case-create' %}" class="btn btn-lawyers btn-info w-100">
+                            <i class="fas fa-plus"></i> Новое дело
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'lawyers:correspondence-create' %}" class="btn btn-lawyers btn-primary w-100">
+                            <i class="fas fa-plus"></i> Новая переписка
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние записи -->
+<div class="row">
+    <!-- Последние договоры -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-file-contract"></i> Последние договоры
+                    <a href="{% url 'lawyers:contract-list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_contracts %}
+                    <div class="list-group list-group-flush">
+                        {% for contract in recent_contracts %}
+                            <a href="{% url 'lawyers:contract-detail' contract.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ contract.title|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ contract.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ contract.counterparty|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if contract.status == 'active' %}success{% elif contract.status == 'draft' %}secondary{% else %}warning{% endif %}">
+                                        {{ contract.get_status_display }}
+                                    </span>
+                                    {% if contract.smr %}
+                                        <span class="badge bg-info ms-1">{{ contract.smr.name|truncatechars:15 }}</span>
+                                    {% endif %}
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет договоров</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние претензии -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Последние претензии
+                    <a href="{% url 'lawyers:claim-list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_claims %}
+                    <div class="list-group list-group-flush">
+                        {% for claim in recent_claims %}
+                            <a href="{% url 'lawyers:claim-detail' claim.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ claim.title|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ claim.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ claim.counterparty|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if claim.status == 'resolved' %}success{% elif claim.status == 'draft' %}secondary{% else %}warning{% endif %}">
+                                        {{ claim.get_status_display }}
+                                    </span>
+                                    {% if claim.smr %}
+                                        <span class="badge bg-info ms-1">{{ claim.smr.name|truncatechars:15 }}</span>
+                                    {% endif %}
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет претензий</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние дела -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-gavel"></i> Последние дела
+                    <a href="{% url 'lawyers:legal-case-list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_cases %}
+                    <div class="list-group list-group-flush">
+                        {% for case in recent_cases %}
+                            <a href="{% url 'lawyers:legal-case-detail' case.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ case.title|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ case.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ case.counterparty|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if case.status == 'closed' %}success{% elif case.status == 'open' %}warning{% else %}info{% endif %}">
+                                        {{ case.get_status_display }}
+                                    </span>
+                                    {% if case.smr %}
+                                        <span class="badge bg-secondary ms-1">{{ case.smr.name|truncatechars:15 }}</span>
+                                    {% endif %}
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет дел</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомления и важная информация -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="fas fa-bell"></i> Уведомления</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning"><i class="fas fa-exclamation-circle"></i> Требуют внимания:</h6>
+                        <ul class="list-unstyled">
+                            {% if open_claims > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ open_claims }} открытых претензий</li>
+                            {% endif %}
+                            {% if new_correspondence > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ new_correspondence }} новых сообщений</li>
+                            {% endif %}
+                            {% if open_cases > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ open_cases }} открытых дел</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success"><i class="fas fa-check-circle"></i> Статистика:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ active_contracts }} активных договоров</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_contracts }} всего договоров</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_cases }} всего дел</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

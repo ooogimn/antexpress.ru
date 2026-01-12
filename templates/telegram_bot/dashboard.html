@@ -1,0 +1,473 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Telegram Bot - Дашборд{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-robot text-primary"></i>
+                    Telegram Bot - Дашборд
+                </h1>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary" onclick="location.reload()">
+                        <i class="bi bi-arrow-clockwise"></i> Обновить
+                    </button>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#sendNotificationModal">
+                        <i class="bi bi-send"></i> Отправить уведомление
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Всего пользователей
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalUsers">
+                                <i class="bi bi-hourglass-split"></i> Загрузка...
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-people-fill fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Активные пользователи
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="activeUsers">
+                                <i class="bi bi-hourglass-split"></i> Загрузка...
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-person-check-fill fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Отправлено уведомлений
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="sentNotifications">
+                                <i class="bi bi-hourglass-split"></i> Загрузка...
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-envelope-check-fill fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Активные сессии
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="activeSessions">
+                                <i class="bi bi-hourglass-split"></i> Загрузка...
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-activity fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="row">
+        <!-- Последняя активность -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-clock-history"></i> Последняя активность
+                    </h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in" aria-labelledby="dropdownMenuLink">
+                            <div class="dropdown-header">Действия:</div>
+                            <a class="dropdown-item" href="#" onclick="refreshActivity()">
+                                <i class="bi bi-arrow-clockwise"></i> Обновить
+                            </a>
+                            <a class="dropdown-item" href="{% url 'telegram_bot:bot_users' %}">
+                                <i class="bi bi-people"></i> Все пользователи
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="recentActivity">
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Загрузка...</span>
+                            </div>
+                            <p class="mt-2">Загрузка последней активности...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Быстрые действия -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-lightning"></i> Быстрые действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'telegram_bot:bot_users' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-people"></i> Управление пользователями
+                        </a>
+                        <a href="{% url 'telegram_bot:bot_notifications' %}" class="btn btn-outline-info">
+                            <i class="bi bi-envelope"></i> Уведомления
+                        </a>
+                        <a href="{% url 'telegram_bot:bot_sessions' %}" class="btn btn-outline-warning">
+                            <i class="bi bi-activity"></i> Активные сессии
+                        </a>
+                        <a href="{% url 'telegram_bot:bot_settings' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-gear"></i> Настройки бота
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статус бота -->
+            <div class="card shadow mt-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-robot"></i> Статус бота
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="status-indicator bg-success me-2"></div>
+                        <span class="fw-bold">Бот активен</span>
+                    </div>
+                    <div class="small text-muted">
+                        <div><i class="bi bi-clock"></i> Последняя проверка: <span id="lastCheck">сейчас</span></div>
+                        <div><i class="bi bi-cpu"></i> Версия: 1.0.0</div>
+                        <div><i class="bi bi-wifi"></i> Webhook: активен</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно отправки уведомления -->
+<div class="modal fade" id="sendNotificationModal" tabindex="-1" aria-labelledby="sendNotificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sendNotificationModalLabel">
+                    <i class="bi bi-send"></i> Отправить уведомление
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="notificationForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="notificationType" class="form-label">Тип уведомления</label>
+                                <select class="form-select" id="notificationType" name="notification_type" required>
+                                    <option value="">Выберите тип</option>
+                                    <option value="work_order_update">Обновление наряда</option>
+                                    <option value="material_request">Новая заявка на материалы</option>
+                                    <option value="material_consumption">Расход материалов</option>
+                                    <option value="work_progress">Прогресс работ</option>
+                                    <option value="low_stock">Низкий запас материалов</option>
+                                    <option value="system">Системное уведомление</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="notificationTitle" class="form-label">Заголовок</label>
+                                <input type="text" class="form-control" id="notificationTitle" name="title" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notificationMessage" class="form-label">Сообщение</label>
+                        <textarea class="form-control" id="notificationMessage" name="message" rows="4" required></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="notificationUsers" class="form-label">Получатели</label>
+                                <select class="form-select" id="notificationUsers" name="users" multiple>
+                                    <option value="all">Все пользователи</option>
+                                </select>
+                                <div class="form-text">Выберите пользователей или оставьте пустым для отправки всем</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="notificationPriority" class="form-label">Приоритет</label>
+                                <select class="form-select" id="notificationPriority" name="priority">
+                                    <option value="normal">Обычный</option>
+                                    <option value="high">Высокий</option>
+                                    <option value="urgent">Срочный</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i> Отправить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
+</style>
+
+<script>
+// Загрузка статистики
+function loadStats() {
+    fetch('{% url "telegram_bot:api_users" %}')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('totalUsers').textContent = data.total_users;
+            document.getElementById('activeUsers').textContent = data.active_users;
+        })
+        .catch(error => {
+            console.error('Ошибка загрузки статистики пользователей:', error);
+            document.getElementById('totalUsers').textContent = 'Ошибка';
+            document.getElementById('activeUsers').textContent = 'Ошибка';
+        });
+
+    fetch('{% url "telegram_bot:api_notifications_stats" %}')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('sentNotifications').textContent = data.sent_notifications;
+            document.getElementById('activeSessions').textContent = data.active_sessions;
+        })
+        .catch(error => {
+            console.error('Ошибка загрузки статистики уведомлений:', error);
+            document.getElementById('sentNotifications').textContent = 'Ошибка';
+            document.getElementById('activeSessions').textContent = 'Ошибка';
+        });
+}
+
+// Загрузка последней активности
+function loadRecentActivity() {
+    fetch('{% url "telegram_bot:api_recent_activity" %}')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('recentActivity');
+            if (data.activities && data.activities.length > 0) {
+                let html = '<div class="timeline">';
+                data.activities.forEach(activity => {
+                    html += `
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">${activity.title}</h6>
+                                <p class="timeline-text">${activity.description}</p>
+                                <small class="text-muted">${activity.timestamp}</small>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<p class="text-muted text-center">Нет активности</p>';
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка загрузки активности:', error);
+            document.getElementById('recentActivity').innerHTML = '<p class="text-danger text-center">Ошибка загрузки</p>';
+        });
+}
+
+// Обновление активности
+function refreshActivity() {
+    loadRecentActivity();
+}
+
+// Отправка уведомления
+document.getElementById('notificationForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+    
+    fetch('{% url "telegram_bot:send_notification" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Уведомление отправлено успешно!');
+            bootstrap.Modal.getInstance(document.getElementById('sendNotificationModal')).hide();
+            this.reset();
+        } else {
+            alert('Ошибка отправки: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка:', error);
+        alert('Ошибка отправки уведомления');
+    });
+});
+
+// Загрузка пользователей для выбора
+function loadUsers() {
+    fetch('{% url "telegram_bot:api_users" %}')
+        .then(response => response.json())
+        .then(data => {
+            const select = document.getElementById('notificationUsers');
+            if (data.users) {
+                data.users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = user.name;
+                    select.appendChild(option);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка загрузки пользователей:', error);
+        });
+}
+
+// Инициализация при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    loadStats();
+    loadRecentActivity();
+    loadUsers();
+    
+    // Обновление каждые 30 секунд
+    setInterval(loadStats, 30000);
+    setInterval(loadRecentActivity, 30000);
+});
+</script>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -35px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #4e73df;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #4e73df;
+}
+
+.timeline-content {
+    background-color: #f8f9fc;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 3px solid #4e73df;
+}
+
+.timeline-title {
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #4e73df;
+}
+
+.timeline-text {
+    margin-bottom: 5px;
+    color: #5a5c69;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #e3e6f0;
+}
+</style>
+{% endblock %} 

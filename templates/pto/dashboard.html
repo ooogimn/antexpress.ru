@@ -1,0 +1,253 @@
+{% extends 'pto/base.html' %}
+
+{% block pto_content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-tachometer-alt"></i> Обзор проектно-технического отдела</h2>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-primary">{{ total_projects|default:"0" }}</div>
+            <div class="stats-label">Всего проектов-П</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-success">{{ total_documents|default:"0" }}</div>
+            <div class="stats-label">Всего документов</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-warning">{{ total_drawings|default:"0" }}</div>
+            <div class="stats-label">Всего чертежей</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-info">{{ total_specifications|default:"0" }}</div>
+            <div class="stats-label">Всего спецификаций</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-secondary">{{ approved_documents|default:"0" }}</div>
+            <div class="stats-label">Утвержденных документов</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-dark">{{ pending_documents|default:"0" }}</div>
+            <div class="stats-label">На рассмотрении</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-primary">{{ total_qc|default:"0" }}</div>
+            <div class="stats-label">Проверок качества</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stats-card">
+            <div class="stats-number text-warning">{{ qc_success_rate|default:"0" }}%</div>
+            <div class="stats-label">Успешных проверок</div>
+        </div>
+    </div>
+</div>
+
+<!-- Быстрые действия -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Быстрые действия</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'pto:project_create' %}" class="btn btn-pto btn-danger w-100">
+                            <i class="fas fa-plus"></i> Новый проект-П
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'pto:project_list' %}" class="btn btn-pto btn-primary w-100">
+                            <i class="fas fa-list"></i> Все проекты
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'pto:technical_document_list' %}" class="btn btn-pto btn-success w-100">
+                            <i class="fas fa-file-alt"></i> Все документы
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'pto:quality_control_list' %}" class="btn btn-pto btn-warning w-100">
+                            <i class="fas fa-clipboard-check"></i> Контроль качества
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Последние записи -->
+<div class="row">
+    <!-- Последние документы -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-file-alt"></i> Последние документы
+                    <a href="{% url 'pto:technical_document_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_documents %}
+                    <div class="list-group list-group-flush">
+                        {% for document in recent_documents %}
+                            <a href="{% url 'pto:technical_document_detail' document.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ document.title|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ document.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ document.get_document_type_display|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if document.status == 'approved' %}success{% elif document.status == 'review' %}warning{% elif document.status == 'draft' %}secondary{% else %}info{% endif %}">
+                                        {{ document.get_status_display }}
+                                    </span>
+                                    {% if document.project %}
+                                        <span class="badge bg-info ms-1">{{ document.project.name|truncatechars:15 }}</span>
+                                    {% endif %}
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет документов</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние чертежи -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0">
+                    <i class="fas fa-drafting-compass"></i> Последние чертежи
+                    <a href="{% url 'pto:drawing_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_drawings %}
+                    <div class="list-group list-group-flush">
+                        {% for drawing in recent_drawings %}
+                            <a href="{% url 'pto:drawing_detail' drawing.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ drawing.title|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ drawing.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ drawing.get_drawing_type_display|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if drawing.status == 'approved' %}success{% elif drawing.status == 'review' %}warning{% elif drawing.status == 'draft' %}secondary{% else %}info{% endif %}">
+                                        {{ drawing.get_status_display }}
+                                    </span>
+                                    {% if drawing.project %}
+                                        <span class="badge bg-secondary ms-1">{{ drawing.project.name|truncatechars:15 }}</span>
+                                    {% endif %}
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет чертежей</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние проверки качества -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-clipboard-check"></i> Контроль качества
+                    <a href="{% url 'pto:quality_control_list' %}" class="btn btn-sm btn-light float-end">Все</a>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_qc %}
+                    <div class="list-group list-group-flush">
+                        {% for qc in recent_qc %}
+                            <a href="{% url 'pto:quality_control_detail' qc.pk %}" 
+                               class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ qc.title|truncatechars:30 }}</h6>
+                                    <small class="text-muted">{{ qc.created_at|date:"d.m.Y" }}</small>
+                                </div>
+                                <p class="mb-1">{{ qc.get_qc_type_display|truncatechars:25 }}</p>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if qc.status == 'passed' %}success{% elif qc.status == 'in_progress' %}warning{% elif qc.status == 'pending' %}secondary{% elif qc.status == 'failed' %}danger{% else %}info{% endif %}">
+                                        {{ qc.get_status_display }}
+                                    </span>
+                                    {% if qc.project %}
+                                        <span class="badge bg-primary ms-1">{{ qc.project.name|truncatechars:15 }}</span>
+                                    {% endif %}
+                                </small>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Нет проверок качества</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомления и важная информация -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="fas fa-bell"></i> Уведомления</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-warning"><i class="fas fa-exclamation-circle"></i> Требуют внимания:</h6>
+                        <ul class="list-unstyled">
+                            {% if pending_documents > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ pending_documents }} документов на рассмотрении</li>
+                            {% endif %}
+                            {% if pending_qc > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ pending_qc }} проверок качества в ожидании</li>
+                            {% endif %}
+                            {% if in_progress_qc > 0 %}
+                                <li><i class="fas fa-arrow-right text-warning"></i> {{ in_progress_qc }} проверок качества в процессе</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-success"><i class="fas fa-check-circle"></i> Статистика:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ approved_documents }} утвержденных документов</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ total_drawings }} всего чертежей</li>
+                            <li><i class="fas fa-arrow-right text-success"></i> {{ qc_success_rate|default:0 }}% успешных проверок качества</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

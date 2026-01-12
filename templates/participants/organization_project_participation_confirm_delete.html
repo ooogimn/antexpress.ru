@@ -1,0 +1,118 @@
+{% extends 'participants/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0 text-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Подтверждение удаления
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Внимание!
+                        </h6>
+                        <p class="mb-0">
+                            Вы собираетесь удалить участие организации 
+                            <strong>{{ participation.organization.name }}</strong> 
+                            в проекте <strong>{{ participation.smr_project.name }}</strong>.
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Информация об участии:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Организация:</strong> {{ participation.organization.name }}</li>
+                                <li><strong>Проект:</strong> {{ participation.smr_project.name }}</li>
+                                <li><strong>Роль:</strong> {{ participation.get_role_display }}</li>
+                                <li><strong>Номер договора:</strong> 
+                                    {{ participation.contract_number|default:"Не указано" }}
+                                </li>
+                                <li><strong>Дата договора:</strong> 
+                                    {% if participation.contract_date %}
+                                        {{ participation.contract_date|date:"d.m.Y" }}
+                                    {% else %}
+                                        Не указано
+                                    {% endif %}
+                                </li>
+                                <li><strong>Сумма договора:</strong> 
+                                    {% if participation.contract_amount %}
+                                        {{ participation.contract_amount|floatformat:2 }} ₽
+                                    {% else %}
+                                        Не указано
+                                    {% endif %}
+                                </li>
+                                <li><strong>Дата начала работ:</strong> 
+                                    {% if participation.start_date %}
+                                        {{ participation.start_date|date:"d.m.Y" }}
+                                    {% else %}
+                                        Не указано
+                                    {% endif %}
+                                </li>
+                                <li><strong>Дата окончания работ:</strong> 
+                                    {% if participation.end_date %}
+                                        {{ participation.end_date|date:"d.m.Y" }}
+                                    {% else %}
+                                        Не указано
+                                    {% endif %}
+                                </li>
+                                <li><strong>Статус:</strong> 
+                                    {% if participation.is_active %}
+                                        <span class="badge bg-success">Активно</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Неактивно</span>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Информация об организации:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Название:</strong> {{ participation.organization.name }}</li>
+                                <li><strong>Тип:</strong> {{ participation.organization.get_organization_type_display }}</li>
+                                <li><strong>Статус:</strong> 
+                                    <span class="badge bg-{% if participation.organization.status == 'active' %}success{% elif participation.organization.status == 'inactive' %}secondary{% elif participation.organization.status == 'suspended' %}warning{% else %}danger{% endif %}">
+                                        {{ participation.organization.get_status_display }}
+                                    </span>
+                                </li>
+                                <li><strong>ИНН:</strong> {{ participation.organization.inn|default:"Не указано" }}</li>
+                                <li><strong>Телефон:</strong> {{ participation.organization.phone|default:"Не указано" }}</li>
+                                <li><strong>Email:</strong> {{ participation.organization.email|default:"Не указано" }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Важно:</strong> Это действие нельзя отменить. Все данные об участии организации в проекте будут безвозвратно удалены.
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'participants:organization_project_participation_list' participation.organization.id %}" 
+                               class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>
+                                Удалить участие
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

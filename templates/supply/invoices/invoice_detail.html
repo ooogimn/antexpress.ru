@@ -1,0 +1,316 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .invoice-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .invoice-status {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-draft { background-color: #e9ecef; color: #495057; }
+    .status-sent { background-color: #fff3cd; color: #856404; }
+    .status-paid { background-color: #d4edda; color: #155724; }
+    .status-overdue { background-color: #f8d7da; color: #721c24; }
+    .status-cancelled { background-color: #f5c6cb; color: #721c24; }
+    
+    .amount-display {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #28a745;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        border-top: none;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .amount-cell {
+        text-align: right;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .info-card {
+        border-left: 4px solid #007bff;
+        background-color: #f8f9fa;
+    }
+    
+    .payment-card {
+        border-left: 4px solid #28a745;
+        background-color: #f8f9fa;
+    }
+</style>
+{% endblock extra_css %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок счета -->
+    <div class="invoice-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h2 mb-2">
+                    <i class="bi bi-receipt"></i> Счет {{ invoice.number }}
+                </h1>
+                <p class="mb-0 opacity-75">
+                    Создан {{ invoice.created_at|date:"d.m.Y в H:i" }} пользователем {{ invoice.created_by.get_full_name|default:invoice.created_by.username }}
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="invoice-status status-{{ invoice.status }}">
+                    {{ invoice.get_status_display }}
+                </span>
+                <div class="mt-2">
+                    <a href="{% url 'supply:invoices:invoice_edit' invoice.pk %}" class="btn btn-light me-2">
+                        <i class="bi bi-pencil"></i> Редактировать
+                    </a>
+                    <a href="{% url 'supply:invoices:invoice_list' %}" class="btn btn-outline-light">
+                        <i class="bi bi-arrow-left"></i> Назад
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <!-- Информация о счете -->
+            <div class="card info-card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Информация о счете
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5">Номер счета:</dt>
+                                <dd class="col-sm-7"><strong>{{ invoice.number }}</strong></dd>
+                                
+                                <dt class="col-sm-5">Дата счета:</dt>
+                                <dd class="col-sm-7">{{ invoice.invoice_date|date:"d.m.Y" }}</dd>
+                                
+                                <dt class="col-sm-5">Срок оплаты:</dt>
+                                <dd class="col-sm-7">
+                                    {% if invoice.due_date %}
+                                        <span class="{% if invoice.due_date < today %}text-danger{% endif %}">
+                                            {{ invoice.due_date|date:"d.m.Y" }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">Не указан</span>
+                                    {% endif %}
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5">Поставщик:</dt>
+                                <dd class="col-sm-7">{{ invoice.contractor.name }}</dd>
+                                
+                                <dt class="col-sm-5">Проект СМР:</dt>
+                                <dd class="col-sm-7">
+                                    {% if invoice.smr %}
+                                        <span class="badge bg-info">{{ invoice.smr.name }}</span>
+                                    {% else %}
+                                        <span class="text-muted">Не привязан</span>
+                                    {% endif %}
+                                </dd>
+                                
+                                <dt class="col-sm-5">Статус:</dt>
+                                <dd class="col-sm-7">
+                                    <span class="invoice-status status-{{ invoice.status }}">
+                                        {{ invoice.get_status_display }}
+                                    </span>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                    
+                    {% if invoice.notes %}
+                        <div class="mt-3">
+                            <strong>Примечания:</strong>
+                            <p class="mb-0">{{ invoice.notes }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Позиции счета -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list-ul"></i> Позиции счета
+                    </h5>
+                    <span class="badge bg-primary fs-6">{{ items.count }} позиций</span>
+                </div>
+                <div class="card-body">
+                    {% if items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ТМЦ</th>
+                                        <th>Количество</th>
+                                        <th>Цена за ед.</th>
+                                        <th>Сумма</th>
+                                        <th>Примечания</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.tmc.name }}</strong>
+                                            {% if item.tmc.category %}
+                                                <br><small class="text-muted">{{ item.tmc.category.name }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.quantity }} {{ item.tmc.unit|default:"шт" }}</td>
+                                        <td class="amount-cell">{{ item.unit_price|floatformat:2 }} ₽</td>
+                                        <td class="amount-cell">{{ item.total_amount|floatformat:2 }} ₽</td>
+                                        <td>
+                                            {% if item.notes %}
+                                                <small class="text-muted">{{ item.notes }}</small>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-exclamation-triangle text-muted fs-1"></i>
+                            <p class="text-muted">Позиции счета не найдены</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Суммы -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-calculator"></i> Суммы
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Сумма без НДС:</span>
+                        <strong>{{ invoice.subtotal|floatformat:2 }} ₽</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>НДС (20%):</span>
+                        <strong>{{ invoice.vat_amount|floatformat:2 }} ₽</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span class="fs-5">Итого к оплате:</span>
+                        <span class="amount-display">{{ invoice.total_amount|floatformat:2 }} ₽</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Платежи -->
+            <div class="card payment-card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-credit-card"></i> Платежи
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if payments %}
+                        {% for payment in payments %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <small class="text-muted">{{ payment.payment_date|date:"d.m.Y" }}</small>
+                                    <br>
+                                    <span class="badge bg-success">{{ payment.get_payment_type_display }}</span>
+                                </div>
+                                <strong>{{ payment.amount|floatformat:2 }} ₽</strong>
+                            </div>
+                            {% if not forloop.last %}<hr class="my-2">{% endif %}
+                        {% endfor %}
+                        
+                        {% if invoice.total_amount > payments_total %}
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <span>Остаток к оплате:</span>
+                                <strong class="text-danger">{{ invoice.total_amount|add:payments_total|floatformat:2 }} ₽</strong>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted mb-0">Платежи не найдены</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Файлы -->
+            {% if invoice.file %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-file-earmark"></i> Файлы
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="{{ invoice.file.url }}" class="btn btn-outline-primary w-100" target="_blank">
+                            <i class="bi bi-download"></i> Скачать счет
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Действия -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> Действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'supply:invoices:payment_create' %}?invoice={{ invoice.pk }}" 
+                           class="btn btn-success">
+                            <i class="bi bi-plus-circle"></i> Добавить платеж
+                        </a>
+                        <a href="{% url 'supply:invoices:invoice_edit' invoice.pk %}" 
+                           class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Редактировать
+                        </a>
+                        {% if invoice.status == 'draft' %}
+                            <a href="{% url 'supply:invoices:invoice_delete' invoice.pk %}" 
+                               class="btn btn-danger"
+                               onclick="return confirm('Вы уверены, что хотите удалить этот счет?')">
+                                <i class="bi bi-trash"></i> Удалить
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}
+

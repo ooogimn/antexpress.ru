@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="text-center mb-0">
+                        <i class="bi bi-person-plus"></i> Регистрация в системе
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <p class="text-muted">Заполните форму для создания нового аккаунта</p>
+                    </div>
+                    
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Основная информация -->
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-person"></i> Основная информация
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    {{ form.username|crispy }}
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        {{ form.last_name|crispy }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form.first_name|crispy }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{ form.middle_name|crispy }}
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    {{ form.email|crispy }}
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        {{ form.position|crispy }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {{ form.department|crispy }}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Способы аутентификации -->
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-shield-lock"></i> Способы аутентификации
+                                </h5>
+                                
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i>
+                                    <strong>Важно:</strong> Укажите хотя бы один способ аутентификации для входа в систему
+                                </div>
+                                
+                                <div class="mb-3">
+                                    {{ form.phone|crispy }}
+                                    <small class="text-muted">
+                                        <i class="bi bi-telephone"></i> Формат: +7XXXXXXXXXX
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    {{ form.telegram_id|crispy }}
+                                    <small class="text-muted">
+                                        <i class="bi bi-telegram"></i> Ваш Telegram ID (можно узнать у @userinfobot)
+                                    </small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    {{ form.yandex_email|crispy }}
+                                    <small class="text-muted">
+                                        <i class="bi bi-envelope"></i> Яндекс почта для получения кодов подтверждения
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- Пароль -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-key"></i> Пароль
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    {{ form.password1|crispy }}
+                                </div>
+                                
+                                <div class="mb-3">
+                                    {{ form.password2|crispy }}
+                                </div>
+                                
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    <strong>Требования к паролю:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Минимум 8 символов</li>
+                                        <li>Не должен быть слишком простым</li>
+                                        <li>Не должен состоять только из цифр</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="bi bi-lightbulb"></i> Советы по безопасности
+                                        </h6>
+                                        <ul class="card-text">
+                                            <li>Используйте сложный пароль</li>
+                                            <li>Не делитесь учетными данными</li>
+                                            <li>Регулярно меняйте пароль</li>
+                                            <li>Используйте разные пароли для разных сервисов</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Зарегистрироваться
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <p class="mb-0">Уже есть аккаунт? 
+                            <a href="{% url 'authentication:auth_method_choice' %}" class="text-decoration-none">
+                                <i class="bi bi-arrow-left"></i> Вернуться к входу
+                            </a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.alert {
+    border-radius: 8px;
+}
+
+.card {
+    border-radius: 12px;
+    border: none;
+}
+
+.form-control:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+}
+
+.btn-success {
+    border-radius: 8px;
+}
+</style>
+{% endblock %} 

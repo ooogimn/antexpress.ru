@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок страницы -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-list-alt text-info me-2"></i>
+                {{ specification.title }}
+            </h1>
+            <p class="text-muted">Детальная информация о спецификации</p>
+        </div>
+        <div>
+            <a href="{% url 'pto:specification_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>К списку
+            </a>
+            {% if specification.file %}
+            <a href="{{ specification.file.url }}" class="btn btn-success" target="_blank">
+                <i class="fas fa-download me-1"></i>Скачать
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Основная информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold">Название:</td>
+                                    <td>{{ specification.title }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Тип спецификации:</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ specification.get_specification_type_display }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Проект:</td>
+                                    <td>
+                                                                <a href="{% url 'production:smr_detail' specification.project.pk %}" class="text-decoration-none">
+                            {{ specification.project.name }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% if specification.work_order %}
+                                <tr>
+                                    <td class="fw-bold">Наряд на работу:</td>
+                                    <td>
+                                        <a href="{% url 'production:work_order_detail' specification.work_order.pk %}" class="text-decoration-none">
+                                            {{ specification.work_order.title }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold">Количество позиций:</td>
+                                    <td><span class="badge bg-secondary">{{ items.count }}</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Общая стоимость:</td>
+                                    <td><strong class="text-success">{{ total_cost|floatformat:2 }} ₽</strong></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Создан:</td>
+                                    <td>{{ specification.created_at|date:"d.m.Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Автор:</td>
+                                    <td>{{ specification.created_by.get_full_name|default:specification.created_by.username }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if specification.description %}
+                    <div class="mt-4">
+                        <h6 class="text-gray-600">Описание:</h6>
+                        <p class="text-muted">{{ specification.description|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Позиции спецификации -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-list me-2"></i>Позиции спецификации
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>№</th>
+                                    <th>Наименование</th>
+                                    <th>Ед. изм.</th>
+                                    <th>Количество</th>
+                                    <th>Цена</th>
+                                    <th>Сумма</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ item.name }}</strong>
+                                            {% if item.description %}
+                                            <br><small class="text-muted">{{ item.description|truncatechars:50 }}</small>
+                                            {% endif %}
+                                            {% if item.material %}
+                                            <br><small class="text-info">Материал: {{ item.material.name }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>{{ item.unit }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>
+                                        {% if item.price %}
+                                        {{ item.price|floatformat:2 }} ₽
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if item.total_price %}
+                                        <strong>{{ item.total_price|floatformat:2 }} ₽</strong>
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-active">
+                                    <td colspan="5" class="text-end fw-bold">Итого:</td>
+                                    <td class="fw-bold text-success">{{ total_cost|floatformat:2 }} ₽</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-list fa-2x text-gray-300 mb-3"></i>
+                        <h6 class="text-gray-500">Позиции не добавлены</h6>
+                        <p class="text-muted">В данной спецификации пока нет позиций</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Файл спецификации -->
+            {% if specification.file %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-file me-2"></i>Файл спецификации
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-list-alt fa-2x text-info me-3"></i>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ specification.file.name|split:'/'|last }}</h6>
+                            <small class="text-muted">
+                                Размер: {{ specification.file.size|filesizeformat }} | 
+                                Загружен: {{ specification.created_at|date:"d.m.Y H:i" }}
+                            </small>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <a href="{{ specification.file.url }}" class="btn btn-primary" target="_blank">
+                                <i class="fas fa-eye me-1"></i>Просмотр
+                            </a>
+                            <a href="{{ specification.file.url }}" class="btn btn-success" download>
+                                <i class="fas fa-download me-1"></i>Скачать
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Правая колонка -->
+        <div class="col-lg-4">
+            <!-- Информация о проекте -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-project-diagram me-2"></i>Проект
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-2">{{ specification.project.name }}</h6>
+                    <p class="text-muted mb-3">{{ specification.project.description|truncatechars:100 }}</p>
+                    <div class="d-grid">
+                                            <a href="{% url 'production:smr_detail' specification.project.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>Просмотр СМР
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика спецификаций проекта -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-bar me-2"></i>Спецификации проекта
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h4 class="text-primary mb-2">{{ specification.project.specification_set.count }}</h4>
+                        <p class="text-muted mb-0">Всего спецификаций в проекте</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-cogs me-2"></i>Действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'pto:specification_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-1"></i>Все спецификации
+                        </a>
+                        <a href="{% url 'pto:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-1"></i>Дашборд ПТО
+                        </a>
+                        <a href="{% url 'production:project_detail' specification.project.pk %}" class="btn btn-outline-info">
+                            <i class="fas fa-project-diagram me-1"></i>Проект
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

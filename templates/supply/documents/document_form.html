@@ -1,0 +1,247 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-section h5 {
+        color: #495057;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .help-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock extra_css %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-file-earmark-text text-primary"></i>
+            {% if action == 'create' %}
+                Создание документа
+            {% else %}
+                Редактирование документа
+            {% endif %}
+        </h1>
+        <a href="{% url 'supply:documents:document_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-pencil-square"></i>
+                        {% if action == 'create' %}
+                            Создание нового документа
+                        {% else %}
+                            Редактирование документа: {{ document.number }}
+                        {% endif %}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="documentForm" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Основная информация -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-info-circle"></i> Основная информация</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.number.id_for_label }}" class="form-label">
+                                            Номер документа <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.number }}
+                                        {% if form.number.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.number.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Уникальный номер документа</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.document_type.id_for_label }}" class="form-label">
+                                            Тип документа <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.document_type }}
+                                        {% if form.document_type.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.document_type.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Категория документа</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.date.id_for_label }}" class="form-label">
+                                            Дата <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.date }}
+                                        {% if form.date.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.date.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Дата составления документа</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.status.id_for_label }}" class="form-label">
+                                            Статус
+                                        </label>
+                                        {{ form.status }}
+                                        {% if form.status.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.status.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Текущий статус документа</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Контрагент и сотрудник -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-people"></i> Участники</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.contractor.id_for_label }}" class="form-label">
+                                            Контрагент
+                                        </label>
+                                        {{ form.contractor }}
+                                        {% if form.contractor.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.contractor.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Поставщик или покупатель</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.employee.id_for_label }}" class="form-label">
+                                            Сотрудник
+                                        </label>
+                                        {{ form.employee }}
+                                        {% if form.employee.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.employee.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Ответственный сотрудник</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Описание и файлы -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-file-text"></i> Дополнительная информация</h5>
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    Описание
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.description.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">Дополнительная информация о документе</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.contract_file.id_for_label }}" class="form-label">
+                                    Файл контракта
+                                </label>
+                                {{ form.contract_file }}
+                                {% if form.contract_file.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.contract_file.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">Прикрепите файл контракта (PDF, DOC, DOCX)</div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'supply:documents:document_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 
+                                {% if action == 'create' %}
+                                    Создать документ
+                                {% else %}
+                                    Сохранить изменения
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    document.getElementById('documentForm').addEventListener('submit', function(e) {
+        const number = document.getElementById('{{ form.number.id_for_label }}').value.trim();
+        const documentType = document.getElementById('{{ form.document_type.id_for_label }}').value;
+        const date = document.getElementById('{{ form.date.id_for_label }}').value;
+        
+        if (!number || !documentType || !date) {
+            e.preventDefault();
+            alert('Заполните все обязательные поля');
+            return false;
+        }
+        
+        // Проверка длины номера
+        if (number.length > 50) {
+            e.preventDefault();
+            alert('Номер документа не должен превышать 50 символов');
+            return false;
+        }
+    });
+    
+    // Автоматическое преобразование номера в верхний регистр
+    const numberInput = document.getElementById('{{ form.number.id_for_label }}');
+    if (numberInput) {
+        numberInput.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+    }
+});
+</script>
+{% endblock extra_js %}

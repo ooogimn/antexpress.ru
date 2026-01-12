@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="fas fa-graph-down text-info"></i>
+            {{ title }}
+        </h1>
+        <a href="{% url 'production:material_consumption_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Назад к списку
+        </a>
+    </div>
+
+    <!-- Форма -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        {% if material_consumption %}Редактирование расхода{% else %}Создание нового расхода{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.work_order|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.material|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.quantity|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.warehouse|as_crispy_field }}
+                            </div>
+                        </div>
+                        {{ form.notes|as_crispy_field }}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'production:material_consumption_list' %}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-times me-2"></i>Отмена
+                            </a>
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-save me-2"></i>
+                                {% if material_consumption %}Сохранить изменения{% else %}Создать расход{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Информационная панель -->
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-lightbulb me-2"></i>Советы по заполнению:</h6>
+                        <ul class="mb-0">
+                            <li>Выберите наряд на работу</li>
+                            <li>Укажите израсходованный материал</li>
+                            <li>Введите точное количество расхода</li>
+                            <li>Выберите склад списания</li>
+                            <li>Добавьте примечания при необходимости</li>
+                        </ul>
+                    </div>
+                    
+                    {% if material_consumption %}
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Внимание:</h6>
+                        <p class="mb-0">Изменение расхода может повлиять на учет материалов.</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle me-2"></i>Важно:</h6>
+                        <p class="mb-0">Расход материалов автоматически фиксирует дату и ответственного.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

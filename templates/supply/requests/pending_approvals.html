@@ -1,0 +1,280 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-clock-history text-warning"></i>
+            {{ title }}
+        </h1>
+        <div class="btn-group">
+            <a href="{% url 'supply:requests:request_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-list"></i> Все заявки
+            </a>
+            <a href="{% url 'supply:requests:my_requests' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-person-badge"></i> Мои заявки
+            </a>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="priority" class="form-label">Приоритет</label>
+                    <select class="form-select" id="priority" name="priority">
+                        <option value="">Все приоритеты</option>
+                        <option value="urgent" {% if request.GET.priority == 'urgent' %}selected{% endif %}>Срочный</option>
+                        <option value="high" {% if request.GET.priority == 'high' %}selected{% endif %}>Высокий</option>
+                        <option value="medium" {% if request.GET.priority == 'medium' %}selected{% endif %}>Средний</option>
+                        <option value="low" {% if request.GET.priority == 'low' %}selected{% endif %}>Низкий</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="requester" class="form-label">Заявитель</label>
+                    <input type="text" class="form-control" id="requester" name="requester" 
+                           value="{{ request.GET.requester }}" placeholder="ID заявителя">
+                </div>
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Поиск</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ request.GET.search }}" placeholder="Номер или название заявки">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-search"></i>
+                        </button>
+                        <a href="{% url 'supply:requests:pending_approvals' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise"></i>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    {% if page_obj %}
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <i class="bi bi-clock-history display-6 text-warning"></i>
+                    <h4 class="card-title text-warning">{{ page_obj.paginator.count }}</h4>
+                    <p class="card-text">Ожидают рассмотрения</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-danger">
+                <div class="card-body">
+                    <i class="bi bi-exclamation-triangle display-6 text-danger"></i>
+                    <h4 class="card-title text-danger">
+                        {% widthratio page_obj.object_list|length 1 1 as urgent_count %}
+                        {% for item in page_obj.object_list %}
+                            {% if item.priority == 'urgent' %}{{ forloop.counter0|add:urgent_count }}{% endif %}
+                        {% endfor %}
+                    </h4>
+                    <p class="card-text">Срочные заявки</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    <i class="bi bi-calendar-week display-6 text-info"></i>
+                    <h4 class="card-title text-info">
+                        {% now "j" as today %}
+                        {% for item in page_obj.object_list %}
+                            {% if item.required_date|date:"j" <= today %}{{ forloop.counter0|add:1 }}{% endif %}
+                        {% endfor %}
+                    </h4>
+                    <p class="card-text">Просроченные</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <i class="bi bi-currency-dollar display-6 text-success"></i>
+                    <h4 class="card-title text-success">
+                        {% for item in page_obj.object_list %}
+                            {{ item.total_amount|add:0 }}
+                        {% endfor %} ₽
+                    </h4>
+                    <p class="card-text">Общая сумма</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Список заявок -->
+    {% if page_obj %}
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-list-ul"></i> 
+                    Заявки на утверждение: {{ page_obj.paginator.count }}
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Номер</th>
+                                <th>Название</th>
+                                <th>Заявитель</th>
+                                <th>Приоритет</th>
+                                <th>Дата заявки</th>
+                                <th>Требуемая дата</th>
+                                <th>Сумма</th>
+                                <th class="text-center">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request_item in page_obj %}
+                            <tr {% if request_item.priority == 'urgent' %}class="table-warning"{% elif request_item.required_date|date:"Y-m-d" < today %}class="table-danger"{% endif %}>
+                                <td>
+                                    <a href="{% url 'supply:requests:request_detail' request_item.pk %}" 
+                                       class="text-decoration-none fw-bold">
+                                        {{ request_item.number }}
+                                    </a>
+                                    {% if request_item.priority == 'urgent' %}
+                                        <i class="bi bi-exclamation-triangle text-danger ms-1" title="Срочная заявка"></i>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="text-truncate" style="max-width: 200px;" title="{{ request_item.title }}">
+                                        {{ request_item.title }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div>
+                                            {% if request_item.requester %}
+                                                <div class="fw-bold">{{ request_item.requester.full_name|default:request_item.requester.last_name }}</div>
+                                                <small class="text-muted">{{ request_item.requester.email|default:"-" }}</small>
+                                            {% else %}
+                                                <div class="fw-bold text-muted">Не указан</div>
+                                                <small class="text-muted">-</small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if request_item.priority == 'urgent' %}
+                                        <span class="badge bg-danger">Срочный</span>
+                                    {% elif request_item.priority == 'high' %}
+                                        <span class="badge bg-warning">Высокий</span>
+                                    {% elif request_item.priority == 'medium' %}
+                                        <span class="badge bg-info">Средний</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Низкий</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ request_item.requested_date|date:"d.m.Y" }}<br>
+                                    <small class="text-muted">{{ request_item.requested_date|timesince }} назад</small>
+                                </td>
+                                <td>
+                                    {{ request_item.required_date|date:"d.m.Y" }}
+                                    {% now "Y-m-d" as today %}
+                                    {% if request_item.required_date|date:"Y-m-d" < today %}
+                                        <br><small class="text-danger"><i class="bi bi-exclamation-triangle"></i> Просрочена</small>
+                                    {% elif request_item.required_date|timeuntil|slice:":7" == "0 дней" %}
+                                        <br><small class="text-warning"><i class="bi bi-clock"></i> Сегодня!</small>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <span class="fw-bold text-success">{{ request_item.total_amount|default:"0.00" }} ₽</span>
+                                    {% if request_item.items.count %}
+                                        <br><small class="text-muted">{{ request_item.items.count }} поз.</small>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'supply:requests:request_detail' request_item.pk %}" 
+                                           class="btn btn-outline-primary" title="Просмотр">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        {% if perms.supply.can_approve_requests %}
+                                            <a href="{% url 'supply:requests:request_approve' request_item.pk %}" 
+                                               class="btn btn-outline-success" title="Утвердить">
+                                                <i class="bi bi-check-circle"></i>
+                                            </a>
+                                            <a href="{% url 'supply:requests:request_reject' request_item.pk %}" 
+                                               class="btn btn-outline-danger" title="Отклонить">
+                                                <i class="bi bi-x-circle"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Пагинация -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Навигация по страницам" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.requester %}&requester={{ request.GET.requester }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.requester %}&requester={{ request.GET.requester }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+                <li class="page-item active">
+                    <span class="page-link">
+                        Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                    </span>
+                </li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.requester %}&requester={{ request.GET.requester }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.requester %}&requester={{ request.GET.requester }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+    {% else %}
+        <!-- Пустое состояние -->
+        <div class="text-center py-5">
+            <i class="bi bi-check-circle display-2 text-success"></i>
+            <h4 class="text-muted mt-3">Нет заявок на рассмотрение</h4>
+            <p class="text-muted">Все поданные заявки уже рассмотрены</p>
+            <a href="{% url 'supply:requests:request_list' %}" class="btn btn-primary mt-3">
+                <i class="bi bi-list"></i> Посмотреть все заявки
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock supply_content %}

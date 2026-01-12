@@ -1,0 +1,825 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-clipboard-plus text-primary"></i>
+            {{ title }}
+        </h1>
+        <a href="{% url 'supply:requests:request_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> К списку заявок
+        </a>
+    </div>
+
+    <!-- Основная форма -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-clipboard-data"></i> Информация о заявке
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Основная информация -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.number.id_for_label }}" class="form-label">
+                                    {{ form.number.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.number }}
+                                {% if form.number.errors %}
+                                    <div class="text-danger small">{{ form.number.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.priority.id_for_label }}" class="form-label">
+                                    {{ form.priority.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.priority }}
+                                {% if form.priority.errors %}
+                                    <div class="text-danger small">{{ form.priority.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                {{ form.title.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Участники -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.requester.id_for_label }}" class="form-label">
+                                    {{ form.requester.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.requester }}
+                                {% if form.requester.errors %}
+                                    <div class="text-danger small">{{ form.requester.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.contractor.id_for_label }}" class="form-label">
+                                    {{ form.contractor.label }}
+                                </label>
+                                {{ form.contractor }}
+                                {% if form.contractor.errors %}
+                                    <div class="text-danger small">{{ form.contractor.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Сроки -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.requested_date.id_for_label }}" class="form-label">
+                                    {{ form.requested_date.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.requested_date }}
+                                {% if form.requested_date.errors %}
+                                    <div class="text-danger small">{{ form.requested_date.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.required_date.id_for_label }}" class="form-label">
+                                    {{ form.required_date.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.required_date }}
+                                {% if form.required_date.errors %}
+                                    <div class="text-danger small">{{ form.required_date.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Статус (только для редактирования) -->
+                        {% if form.instance.pk and form.status %}
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                {{ form.status.label }}
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small">{{ form.status.errors }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Примечания -->
+                        <div class="mb-3">
+                            <label for="{{ form.notes.id_for_label }}" class="form-label">
+                                {{ form.notes.label }}
+                            </label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <div class="text-danger small">{{ form.notes.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Позиции ТМЦ -->
+                        <div class="mt-4">
+                            <h5 class="mb-3">
+                                <i class="bi bi-list-ul"></i> Позиции ТМЦ
+                            </h5>
+                            
+                            <!-- Существующие позиции -->
+                            <div id="existing-items">
+                                {% if form.instance.pk and existing_items %}
+                                    {% for item in existing_items %}
+                                    <div class="card mb-2 item-row" data-item-id="{{ item.id }}">
+                                        <div class="card-body py-2">
+                                            <div class="row align-items-center">
+                                                <div class="col-md-4">
+                                                    <strong>{{ item.tmc.name }}</strong><br>
+                                                    <small class="text-muted">{{ item.tmc.code }}</small>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <span class="badge bg-info">{{ item.quantity }} {{ item.tmc.unit }}</span>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <span class="text-success">{{ item.estimated_price }} ₽</span>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <strong>{{ item.total_amount }} ₽</strong>
+                                                </div>
+                                                <div class="col-md-2">
+                                                    <button type="button" class="btn btn-sm btn-outline-primary edit-item-btn" 
+                                                            data-item-id="{{ item.id }}">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger delete-item-btn" 
+                                                            data-item-id="{{ item.id }}">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle"></i> Позиции ТМЦ пока не добавлены
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Новые позиции (для создания заявки) -->
+                            <div id="new-items-container">
+                                <!-- Динамически добавляемые позиции -->
+                            </div>
+                            
+                            <!-- Кнопка добавления позиции -->
+                            <button type="button" class="btn btn-outline-success" id="add-item-btn">
+                                <i class="bi bi-plus-circle"></i> Добавить позицию ТМЦ
+                            </button>
+                            
+                            <!-- Итого -->
+                            <div class="row mt-3">
+                                <div class="col-md-8"></div>
+                                <div class="col-md-4">
+                                    <div class="card bg-light">
+                                        <div class="card-body py-2">
+                                            <div class="d-flex justify-content-between">
+                                                <strong>Общая сумма:</strong>
+                                                <strong id="total-amount">
+                                                    {% if form.instance.pk %}{{ form.instance.total_amount }}{% else %}0.00{% endif %} ₽
+                                                </strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки управления -->
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i>
+                                    {% if form.instance.pk %}Обновить заявку{% else %}Создать заявку{% endif %}
+                                </button>
+                                <a href="{% url 'supply:requests:request_list' %}" class="btn btn-outline-secondary ms-2">
+                                    <i class="bi bi-x-circle"></i> Отмена
+                                </a>
+                            </div>
+                            
+                            {% if form.instance.pk %}
+                                {% if form.instance.status == 'draft' or form.instance.status == 'submitted' or form.instance.status == 'cancelled' %}
+                                    {% if form.instance.created_by == request.user or request.user.is_staff %}
+                            <div>
+                                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteRequestModal">
+                                    <i class="bi bi-trash"></i> Удалить заявку
+                                </button>
+                            </div>
+                                    {% endif %}
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель с подсказками -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Справка
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6>Приоритеты заявок:</h6>
+                    <ul class="list-unstyled">
+                        <li><span class="badge bg-danger me-2">Срочный</span> - требует немедленного выполнения</li>
+                        <li><span class="badge bg-warning me-2">Высокий</span> - важная заявка</li>
+                        <li><span class="badge bg-info me-2">Средний</span> - обычная заявка</li>
+                        <li><span class="badge bg-secondary me-2">Низкий</span> - не критичная</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Статусы заявок:</h6>
+                    <ul class="list-unstyled">
+                        <li><span class="badge bg-secondary me-2">Черновик</span> - заявка в разработке</li>
+                        <li><span class="badge bg-primary me-2">Подана</span> - ожидает рассмотрения</li>
+                        <li><span class="badge bg-success me-2">Утверждена</span> - готова к выполнению</li>
+                        <li><span class="badge bg-warning me-2">В работе</span> - выполняется</li>
+                        <li><span class="badge bg-success me-2">Выполнена</span> - завершена</li>
+                        <li><span class="badge bg-danger me-2">Отменена</span> - отклонена</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для добавления/редактирования позиции ТМЦ -->
+<div class="modal fade" id="itemModal" tabindex="-1" aria-labelledby="itemModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="itemModalLabel">Добавить позицию ТМЦ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="itemForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="item_tmc" class="form-label">ТМЦ</label>
+                        <div class="input-group">
+                            <select class="form-control" id="item_tmc" name="tmc" required>
+                                <option value="">Выберите ТМЦ</option>
+                            </select>
+                            <button type="button" class="btn btn-outline-success" id="createTMCBtn" title="Создать новый ТМЦ">
+                                <i class="bi bi-plus-circle"></i> Создать
+                            </button>
+                        </div>
+                        <small class="form-text text-muted">
+                            Не нашли нужный ТМЦ? Нажмите кнопку "Создать" для быстрого добавления нового ТМЦ
+                        </small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="item_quantity" class="form-label">Количество</label>
+                        <input type="number" class="form-control" id="item_quantity" name="quantity" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="item_estimated_price" class="form-label">Ориентировочная цена за единицу</label>
+                        <input type="number" class="form-control" id="item_estimated_price" name="estimated_price" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="item_notes" class="form-label">Примечания</label>
+                        <textarea class="form-control" id="item_notes" name="notes" rows="2"></textarea>
+                    </div>
+                    <input type="hidden" id="item_id" name="item_id">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="saveItemBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для создания ТМЦ -->
+<div class="modal fade" id="createTMCModal" tabindex="-1" aria-labelledby="createTMCModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createTMCModalLabel">Создать новый ТМЦ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="tmcForm">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tmc_subcategory" class="form-label">Подкатегория <span class="text-danger">*</span></label>
+                                <select class="form-control" id="tmc_subcategory" name="subcategory" required>
+                                    <option value="">Выберите подкатегорию</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tmc_code" class="form-label">Код ТМЦ <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="tmc_code" name="code" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="tmc_name" class="form-label">Наименование <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="tmc_name" name="name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="tmc_unit" class="form-label">Единица измерения <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="tmc_unit" name="unit" placeholder="шт, кг, м" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="tmc_purchase_price" class="form-label">Цена закупки <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="tmc_purchase_price" name="purchase_price" step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="tmc_sale_price" class="form-label">Цена продажи <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="tmc_sale_price" name="sale_price" step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label for="tmc_own_price" class="form-label">Собственная цена <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="tmc_own_price" name="own_price" step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="tmc_description" class="form-label">Описание</label>
+                        <textarea class="form-control" id="tmc_description" name="description" rows="2" placeholder="Краткое описание ТМЦ"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-success" id="saveTMCBtn">
+                    <i class="bi bi-check-circle"></i> Создать ТМЦ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения удаления -->
+{% if form.instance.pk %}
+    {% if form.instance.status == 'draft' or form.instance.status == 'submitted' or form.instance.status == 'cancelled' %}
+        {% if form.instance.created_by == request.user or request.user.is_staff %}
+<div class="modal fade" id="deleteRequestModal" tabindex="-1" aria-labelledby="deleteRequestModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteRequestModalLabel">
+                    <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3 mb-3">Вы уверены, что хотите удалить заявку?</h5>
+                    <div class="bg-light p-3 rounded mb-3">
+                        <strong>{{ form.instance.number }}</strong> - {{ form.instance.title }}
+                        <br>
+                        <small class="text-muted">
+                            Статус: {{ form.instance.get_status_display }}
+                            {% if form.instance.items.count > 0 %}
+                            <br>Позиций ТМЦ: {{ form.instance.items.count }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Внимание!</strong> Это действие нельзя отменить. 
+                        Все связанные данные также будут удалены.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Отмена
+                </button>
+                <form method="post" action="{% url 'supply:requests:request_delete' form.instance.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Да, удалить заявку
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+        {% endif %}
+    {% endif %}
+{% endif %}
+{% endblock supply_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let itemCounter = 0;
+    let newItems = [];
+
+    // Получение списка ТМЦ для выпадающего списка
+    function loadTMCOptions() {
+        fetch('{% url "supply:core:api_tmc_list" %}')
+            .then(response => response.json())
+            .then(data => {
+                const select = document.getElementById('item_tmc');
+                select.innerHTML = '<option value="">Выберите ТМЦ</option>';
+                
+                data.tmc_list.forEach(tmc => {
+                    const option = document.createElement('option');
+                    option.value = tmc.id;
+                    option.textContent = `${tmc.name} (${tmc.code})`;
+                    option.dataset.code = tmc.code;
+                    option.dataset.unit = tmc.unit;
+                    option.dataset.purchasePrice = tmc.purchase_price;
+                    option.dataset.salePrice = tmc.sale_price;
+                    option.dataset.ownPrice = tmc.own_price;
+                    select.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error loading TMC:', error));
+    }
+
+    // Добавление новой позиции
+    document.getElementById('add-item-btn').addEventListener('click', function() {
+        showItemModal();
+    });
+
+    // Показать модальное окно
+    function showItemModal(itemData = null) {
+        const modal = new bootstrap.Modal(document.getElementById('itemModal'));
+        const form = document.getElementById('itemForm');
+        
+        if (itemData) {
+            // Редактирование существующей позиции
+            document.getElementById('itemModalLabel').textContent = 'Редактировать позицию ТМЦ';
+            document.getElementById('item_id').value = itemData.id;
+            document.getElementById('item_tmc').value = itemData.tmc_id;
+            document.getElementById('item_quantity').value = itemData.quantity;
+            document.getElementById('item_estimated_price').value = itemData.estimated_price;
+            document.getElementById('item_notes').value = itemData.notes || '';
+        } else {
+            // Добавление новой позиции
+            document.getElementById('itemModalLabel').textContent = 'Добавить позицию ТМЦ';
+            form.reset();
+            document.getElementById('item_id').value = '';
+        }
+        
+        modal.show();
+    }
+
+    // Сохранение позиции
+    document.getElementById('saveItemBtn').addEventListener('click', function() {
+        const form = document.getElementById('itemForm');
+        const formData = new FormData(form);
+        
+        const tmcSelect = document.getElementById('item_tmc');
+        const tmcOption = tmcSelect.options[tmcSelect.selectedIndex];
+        const quantity = parseFloat(document.getElementById('item_quantity').value);
+        const estimatedPrice = parseFloat(document.getElementById('item_estimated_price').value);
+        const notes = document.getElementById('item_notes').value;
+        const itemId = document.getElementById('item_id').value;
+        
+        if (!tmcSelect.value || !quantity || !estimatedPrice) {
+            alert('Пожалуйста, заполните все обязательные поля');
+            return;
+        }
+        
+        const item = {
+            id: itemId || `new_${itemCounter++}`,
+            tmc_id: tmcSelect.value,
+            tmc_name: tmcOption.text,
+            tmc_code: tmcOption.dataset.code || '',
+            tmc_unit: tmcOption.dataset.unit || 'шт',
+            quantity: quantity,
+            estimated_price: estimatedPrice,
+            total_amount: quantity * estimatedPrice,
+            notes: notes,
+            is_new: !itemId
+        };
+        
+        if (item.is_new) {
+            newItems.push(item);
+            addItemToDOM(item);
+        } else {
+            // Обновление существующей позиции через AJAX
+            updateExistingItem(item);
+        }
+        
+        updateTotalAmount();
+        
+        const modal = bootstrap.Modal.getInstance(document.getElementById('itemModal'));
+        modal.hide();
+    });
+
+    // Добавление позиции в DOM
+    function addItemToDOM(item) {
+        const container = document.getElementById('new-items-container');
+        const itemHtml = `
+            <div class="card mb-2 item-row" data-item-id="${item.id}">
+                <div class="card-body py-2">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <strong>${item.tmc_name}</strong><br>
+                            <small class="text-muted">${item.tmc_code}</small>
+                        </div>
+                        <div class="col-md-2">
+                            <span class="badge bg-info">${item.quantity} ${item.tmc_unit}</span>
+                        </div>
+                        <div class="col-md-2">
+                            <span class="text-success">${item.estimated_price} ₽</span>
+                        </div>
+                        <div class="col-md-2">
+                            <strong>${item.total_amount.toFixed(2)} ₽</strong>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary edit-new-item-btn" 
+                                    data-item-id="${item.id}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger delete-new-item-btn" 
+                                    data-item-id="${item.id}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Скрытые поля для отправки с формой -->
+                <input type="hidden" name="new_items[${item.id}][tmc_id]" value="${item.tmc_id}">
+                <input type="hidden" name="new_items[${item.id}][quantity]" value="${item.quantity}">
+                <input type="hidden" name="new_items[${item.id}][estimated_price]" value="${item.estimated_price}">
+                <input type="hidden" name="new_items[${item.id}][notes]" value="${item.notes}">
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', itemHtml);
+    }
+
+    // Обновление существующей позиции через AJAX
+    function updateExistingItem(item) {
+        fetch(`{% url 'supply:requests:request_item_edit' 0 %}`.replace('0', item.id), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: new URLSearchParams({
+                'tmc': item.tmc_id,
+                'quantity': item.quantity,
+                'estimated_price': item.estimated_price,
+                'notes': item.notes || ''
+            })
+        })
+        .then(response => {
+            if (response.ok) {
+                // Обновляем отображение позиции в DOM
+                const itemRow = document.querySelector(`#existing-items .item-row[data-item-id="${item.id}"]`);
+                if (itemRow) {
+                    itemRow.querySelector('.col-md-4 strong').textContent = item.tmc_name;
+                    itemRow.querySelector('.col-md-4 small').textContent = item.tmc_code;
+                    itemRow.querySelector('.col-md-2 .badge').textContent = `${item.quantity} ${item.tmc_unit}`;
+                    itemRow.querySelector('.col-md-2:nth-child(3) .text-success').textContent = `${item.estimated_price} ₽`;
+                    itemRow.querySelector('.col-md-2:nth-child(4) strong').textContent = `${item.total_amount.toFixed(2)} ₽`;
+                }
+            } else {
+                alert('Ошибка при обновлении позиции');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating item:', error);
+            alert('Произошла ошибка при обновлении позиции');
+        });
+    }
+
+    // Обработчики для всех позиций
+    document.addEventListener('click', function(e) {
+        // Редактирование новых позиций
+        if (e.target.closest('.edit-new-item-btn')) {
+            const itemId = e.target.closest('.edit-new-item-btn').dataset.itemId;
+            const item = newItems.find(i => i.id === itemId);
+            if (item) {
+                showItemModal(item);
+            }
+        }
+        
+        // Редактирование существующих позиций
+        if (e.target.closest('.edit-item-btn')) {
+            const itemId = e.target.closest('.edit-item-btn').dataset.itemId;
+            const itemRow = e.target.closest('.item-row');
+            
+            // Собираем данные существующей позиции из DOM
+            const itemData = {
+                id: itemId,
+                tmc_name: itemRow.querySelector('.col-md-4 strong').textContent,
+                tmc_code: itemRow.querySelector('.col-md-4 small').textContent,
+                quantity: parseFloat(itemRow.querySelector('.col-md-2 .badge').textContent),
+                estimated_price: parseFloat(itemRow.querySelector('.col-md-2:nth-child(3) .text-success').textContent.replace(/[^\d.-]/g, '')),
+                notes: '',
+                is_new: false
+            };
+            
+            showItemModal(itemData);
+        }
+        
+        if (e.target.closest('.delete-new-item-btn')) {
+            const itemId = e.target.closest('.delete-new-item-btn').dataset.itemId;
+            const itemRow = e.target.closest('.item-row');
+            itemRow.remove();
+            newItems = newItems.filter(i => i.id !== itemId);
+            updateTotalAmount();
+        }
+    });
+
+    // Обновление общей суммы
+    function updateTotalAmount() {
+        let total = 0;
+        
+        // Существующие позиции
+        document.querySelectorAll('#existing-items .item-row').forEach(row => {
+            const amountText = row.querySelector('.col-md-2:nth-child(4) strong').textContent;
+            const amount = parseFloat(amountText.replace(/[^\d.-]/g, ''));
+            if (!isNaN(amount)) {
+                total += amount;
+            }
+        });
+        
+        // Новые позиции
+        newItems.forEach(item => {
+            total += item.total_amount;
+        });
+        
+        document.getElementById('total-amount').textContent = total.toFixed(2) + ' ₽';
+    }
+
+    // Обработчик кнопки создания ТМЦ
+    document.getElementById('createTMCBtn').addEventListener('click', function() {
+        showCreateTMCModal();
+    });
+
+    // Показать модальное окно создания ТМЦ
+    function showCreateTMCModal() {
+        loadSubcategories();
+        generateTMCCode();
+        const modal = new bootstrap.Modal(document.getElementById('createTMCModal'));
+        modal.show();
+    }
+
+    // Загрузка подкатегорий
+    function loadSubcategories() {
+        fetch('{% url "supply:core:api_subcategories_list" %}')
+            .then(response => response.json())
+            .then(data => {
+                const select = document.getElementById('tmc_subcategory');
+                select.innerHTML = '<option value="">Выберите подкатегорию</option>';
+                
+                data.subcategories.forEach(subcategory => {
+                    const option = document.createElement('option');
+                    option.value = subcategory.id;
+                    option.textContent = `${subcategory.category__name} - ${subcategory.name}`;
+                    select.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error loading subcategories:', error));
+    }
+
+    // Генерация кода ТМЦ
+    function generateTMCCode() {
+        const timestamp = Date.now().toString().slice(-6);
+        document.getElementById('tmc_code').value = `TMC${timestamp}`;
+    }
+
+    // Сохранение ТМЦ
+    document.getElementById('saveTMCBtn').addEventListener('click', function() {
+        const form = document.getElementById('tmcForm');
+        const formData = new FormData(form);
+        
+        // Добавляем CSRF токен
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        formData.append('csrfmiddlewaretoken', csrfToken);
+        
+        // Показываем индикатор загрузки
+        const saveBtn = document.getElementById('saveTMCBtn');
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="spinner-border spinner-border-sm"></i> Создание...';
+        saveBtn.disabled = true;
+        
+        fetch('{% url "supply:core:api_quick_tmc_create" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Добавляем новый ТМЦ в список
+                const tmcSelect = document.getElementById('item_tmc');
+                const option = document.createElement('option');
+                option.value = data.tmc.id;
+                option.textContent = `${data.tmc.name} (${data.tmc.code})`;
+                option.dataset.code = data.tmc.code;
+                option.dataset.unit = data.tmc.unit;
+                option.dataset.purchasePrice = data.tmc.purchase_price;
+                option.dataset.salePrice = data.tmc.sale_price;
+                option.dataset.ownPrice = data.tmc.own_price;
+                option.selected = true;
+                
+                tmcSelect.appendChild(option);
+                
+                // Автоматически заполняем цену
+                document.getElementById('item_estimated_price').value = data.tmc.own_price;
+                
+                // Закрываем модальное окно
+                const modal = bootstrap.Modal.getInstance(document.getElementById('createTMCModal'));
+                modal.hide();
+                
+                // Показываем уведомление
+                alert('ТМЦ успешно создан и добавлен в список!');
+                
+                // Очищаем форму
+                form.reset();
+            } else {
+                // Показываем ошибки
+                let errorMessage = 'Ошибки при создании ТМЦ:\n';
+                if (data.errors) {
+                    Object.keys(data.errors).forEach(field => {
+                        errorMessage += `${field}: ${data.errors[field].join(', ')}\n`;
+                    });
+                } else {
+                    errorMessage += data.message;
+                }
+                alert(errorMessage);
+            }
+        })
+        .catch(error => {
+            console.error('Error creating TMC:', error);
+            alert('Произошла ошибка при создании ТМЦ');
+        })
+        .finally(() => {
+            // Восстанавливаем кнопку
+            saveBtn.innerHTML = originalText;
+            saveBtn.disabled = false;
+        });
+    });
+
+    // Автозаполнение цены при выборе ТМЦ
+    document.getElementById('item_tmc').addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (selectedOption.dataset.ownPrice) {
+            document.getElementById('item_estimated_price').value = selectedOption.dataset.ownPrice;
+        }
+    });
+
+    // Загрузка ТМЦ при инициализации
+    loadTMCOptions();
+});
+</script>
+{% endblock %}
+
+
+
+

@@ -1,0 +1,88 @@
+{% extends 'blog/base.html' %}
+{% load static %}
+
+{% block blog_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="blog-header mb-4">
+        <h1><i class="fas fa-newspaper"></i> Новости компании</h1>
+        <p class="text-muted">Последние новости и события компании ANTEXPRESS</p>
+    </div>
+
+    <!-- Список новостей -->
+    {% if news_list %}
+        <div class="row">
+            {% for news in news_list %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 news-card">
+                    {% if news.featured_image %}
+                        <img src="{{ news.featured_image.url }}" class="card-img-top" alt="{{ news.title }}">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-newspaper fa-3x text-muted"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <span class="badge bg-primary">{{ news.category.name }}</span>
+                            <small class="text-muted ms-2">
+                                <i class="fas fa-calendar"></i> {{ news.published_at|date:"d.m.Y" }}
+                            </small>
+                        </div>
+                        
+                                                       <h5 class="card-title">
+                                   {% if news.slug %}
+                                       <a href="{% url 'blog:post_detail' news.slug %}" class="text-decoration-none">
+                                           {{ news.title|truncatechars:60 }}
+                                       </a>
+                                   {% else %}
+                                       <span class="text-muted">{{ news.title|truncatechars:60 }}</span>
+                                   {% endif %}
+                               </h5>
+                        
+                        <p class="card-text">{{ news.excerpt|truncatechars:120 }}</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted small">
+                                <i class="fas fa-user"></i> {{ news.author.get_full_name|default:news.author.username }}
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fas fa-eye"></i> {{ news.views_count }}
+                                <i class="fas fa-comments ms-2"></i> {{ news.comments_count }}
+                                <i class="fas fa-heart ms-2"></i> {{ news.likes_count }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                                                               {% if news.slug %}
+                                       <a href="{% url 'blog:post_detail' news.slug %}" class="btn btn-outline-primary btn-sm">
+                                           Читать далее
+                                       </a>
+                                   {% else %}
+                                       <button class="btn btn-outline-secondary btn-sm" disabled title="Пост недоступен для просмотра">
+                                           Читать далее
+                                       </button>
+                                   {% endif %}
+                            <div class="tags">
+                                {% for tag in news.tags.all %}
+                                    <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">Новости пока не добавлены</h4>
+            <p class="text-muted">Будьте в курсе событий компании - следите за обновлениями!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

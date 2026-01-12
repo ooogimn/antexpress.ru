@@ -1,0 +1,225 @@
+{% extends 'finance/base.html' %}
+
+{% block finance_content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-receipt"></i> Расходы</h2>
+        <p class="text-muted">Учет и управление расходами по проектам</p>
+    </div>
+</div>
+
+    <!-- Фильтры и поиск -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-filter me-2"></i>Фильтры и поиск
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="search" class="form-label">Поиск</label>
+                    <input type="text" class="form-control" id="search" name="search" 
+                           value="{{ request.GET.search }}" placeholder="Описание, номер чека...">
+                </div>
+                <div class="col-md-3">
+                    <label for="category" class="form-label">Категория</label>
+                    <select class="form-select" id="category" name="category">
+                        <option value="">Все категории</option>
+                        <option value="materials" {% if request.GET.category == 'materials' %}selected{% endif %}>Материалы</option>
+                        <option value="equipment" {% if request.GET.category == 'equipment' %}selected{% endif %}>Оборудование</option>
+                        <option value="services" {% if request.GET.category == 'services' %}selected{% endif %}>Услуги</option>
+                        <option value="salary" {% if request.GET.category == 'salary' %}selected{% endif %}>Зарплата</option>
+                        <option value="rent" {% if request.GET.category == 'rent' %}selected{% endif %}>Аренда</option>
+                        <option value="utilities" {% if request.GET.category == 'utilities' %}selected{% endif %}>Коммунальные услуги</option>
+                        <option value="transport" {% if request.GET.category == 'transport' %}selected{% endif %}>Транспорт</option>
+                        <option value="other" {% if request.GET.category == 'other' %}selected{% endif %}>Прочее</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="project" class="form-label">СМР</label>
+                    <select class="form-select" id="project" name="project">
+                        <option value="">Все СМР</option>
+                        <!-- Здесь будут СМР -->
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search me-1"></i>Найти
+                    </button>
+                    <a href="{% url 'finance:expense_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-1"></i>Сбросить
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список расходов -->
+    <div class="card shadow">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-list me-2"></i>Список расходов
+            </h6>
+            <a href="{% url 'finance:expense_create' %}" class="btn btn-success btn-sm">
+                <i class="fas fa-plus me-1"></i>Новый расход
+            </a>
+        </div>
+        <div class="card-body">
+            {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Категория</th>
+                                <th>СМР</th>
+                                <th>Описание</th>
+                                <th>Сумма</th>
+                                <th>Дата расхода</th>
+                                <th>Наряд на работу</th>
+                                <th>Утвердил</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in page_obj %}
+                            <tr>
+                                <td>
+                                    {% if expense.category == 'materials' %}
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-boxes me-1"></i>{{ expense.get_category_display }}
+                                        </span>
+                                    {% elif expense.category == 'equipment' %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-tools me-1"></i>{{ expense.get_category_display }}
+                                        </span>
+                                    {% elif expense.category == 'services' %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-cogs me-1"></i>{{ expense.get_category_display }}
+                                        </span>
+                                    {% elif expense.category == 'salary' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-users me-1"></i>{{ expense.get_category_display }}
+                                        </span>
+                                    {% elif expense.category == 'rent' %}
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-building me-1"></i>{{ expense.get_category_display }}
+                                        </span>
+                                    {% elif expense.category == 'utilities' %}
+                                        <span class="badge bg-dark">
+                                            <i class="fas fa-bolt me-1"></i>{{ expense.get_category_display }}
+                                        </span>
+                                    {% elif expense.category == 'transport' %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-truck me-1"></i>{{ expense.get_category_display }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark">
+                                            <i class="fas fa-ellipsis-h me-1"></i>{{ expense.get_category_display }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ expense.project.name }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ expense.description|truncatechars:50 }}</div>
+                                    {% if expense.receipt_number %}
+                                        <small class="text-muted">Чек: {{ expense.receipt_number }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-danger">{{ expense.amount|floatformat:0 }} ₽</div>
+                                </td>
+                                <td>
+                                    <div>{{ expense.expense_date|date:"d.m.Y" }}</div>
+                                </td>
+                                <td>
+                                    {% if expense.work_order %}
+                                        <small class="text-muted">{{ expense.work_order.title|truncatechars:30 }}</small>
+                                    {% else %}
+                                        <small class="text-muted">-</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if expense.approved_by %}
+                                        <small class="text-muted">{{ expense.approved_by.get_full_name|default:expense.approved_by.username }}</small>
+                                    {% else %}
+                                        <small class="text-muted">Не утвержден</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="{% url 'finance:expense_detail' expense.pk %}" class="btn btn-outline-primary" title="Просмотр">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'finance:expense_update' expense.pk %}" class="btn btn-outline-warning" title="Редактировать">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'finance:expense_delete' expense.pk %}" class="btn btn-outline-danger" title="Удалить">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="Навигация по страницам">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">
+                                    <i class="fas fa-angle-double-left"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">
+                                    <i class="fas fa-angle-left"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">
+                                    <i class="fas fa-angle-right"></i>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.project %}&project={{ request.GET.project }}{% endif %}">
+                                    <i class="fas fa-angle-double-right"></i>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Расходы не найдены</h5>
+                    <p class="text-muted">Попробуйте изменить параметры поиска или создать новый расход</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

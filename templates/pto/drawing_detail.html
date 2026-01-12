@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок страницы -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-drafting-compass text-success me-2"></i>
+                {{ drawing.drawing_number }} - {{ drawing.title }}
+            </h1>
+            <p class="text-muted">Детальная информация о чертеже</p>
+        </div>
+        <div>
+            <a href="{% url 'pto:drawing_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>К списку
+            </a>
+            {% if drawing.file %}
+            <a href="{{ drawing.file.url }}" class="btn btn-success" target="_blank">
+                <i class="fas fa-download me-1"></i>Скачать
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Основная информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold">Номер чертежа:</td>
+                                    <td><strong>{{ drawing.drawing_number }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Название:</td>
+                                    <td>{{ drawing.title }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Тип чертежа:</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ drawing.get_drawing_type_display }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Редакция:</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ drawing.revision }}</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold">Проект:</td>
+                                    <td>
+                                                                <a href="{% url 'production:smr_detail' drawing.project.pk %}" class="text-decoration-none">
+                            {{ drawing.project.name }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% if drawing.work_order %}
+                                <tr>
+                                    <td class="fw-bold">Наряд на работу:</td>
+                                    <td>
+                                        <a href="{% url 'production:work_order_detail' drawing.work_order.pk %}" class="text-decoration-none">
+                                            {{ drawing.work_order.title }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% if drawing.scale %}
+                                <tr>
+                                    <td class="fw-bold">Масштаб:</td>
+                                    <td>{{ drawing.scale }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td class="fw-bold">Создан:</td>
+                                    <td>{{ drawing.created_at|date:"d.m.Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">Автор:</td>
+                                    <td>{{ drawing.created_by.get_full_name|default:drawing.created_by.username }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if drawing.description %}
+                    <div class="mt-4">
+                        <h6 class="text-gray-600">Описание:</h6>
+                        <p class="text-muted">{{ drawing.description|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if drawing.notes %}
+                    <div class="mt-4">
+                        <h6 class="text-gray-600">Примечания:</h6>
+                        <p class="text-muted">{{ drawing.notes|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Файл чертежа -->
+            {% if drawing.file %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-file me-2"></i>Файл чертежа
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-drafting-compass fa-2x text-success me-3"></i>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ drawing.file.name|split:'/'|last }}</h6>
+                            <small class="text-muted">
+                                Размер: {{ drawing.file.size|filesizeformat }} | 
+                                Загружен: {{ drawing.created_at|date:"d.m.Y H:i" }}
+                            </small>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <a href="{{ drawing.file.url }}" class="btn btn-primary" target="_blank">
+                                <i class="fas fa-eye me-1"></i>Просмотр
+                            </a>
+                            <a href="{{ drawing.file.url }}" class="btn btn-success" download>
+                                <i class="fas fa-download me-1"></i>Скачать
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Правая колонка -->
+        <div class="col-lg-4">
+            <!-- Информация о проекте -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-project-diagram me-2"></i>Проект
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-2">{{ drawing.project.name }}</h6>
+                    <p class="text-muted mb-3">{{ drawing.project.description|truncatechars:100 }}</p>
+                    <div class="d-grid">
+                                            <a href="{% url 'production:smr_detail' drawing.project.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>Просмотр СМР
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика чертежей проекта -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-bar me-2"></i>Чертежи проекта
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h4 class="text-primary mb-2">{{ drawing.project.drawing_set.count }}</h4>
+                        <p class="text-muted mb-0">Всего чертежей в проекте</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-cogs me-2"></i>Действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'pto:drawing_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-1"></i>Все чертежи
+                        </a>
+                        <a href="{% url 'pto:dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-tachometer-alt me-1"></i>Дашборд ПТО
+                        </a>
+                        <a href="{% url 'production:project_detail' drawing.project.pk %}" class="btn btn-outline-info">
+                            <i class="fas fa-project-diagram me-1"></i>Проект
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

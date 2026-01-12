@@ -1,0 +1,64 @@
+{% extends 'finance/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="card-title">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Подтверждение удаления
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Внимание!
+                        </h5>
+                        <p>Вы собираетесь удалить платеж на сумму <strong>{{ payment.amount }} ₽</strong>.</p>
+                        <hr>
+                        <p class="mb-0">
+                            <strong>Детали платежа:</strong><br>
+                            Тип: {% for value, label in payment_types %}{% if payment.payment_type == value %}{{ label }}{% endif %}{% endfor %}<br>
+                            Способ: {% for value, label in payment_methods %}{% if payment.payment_method == value %}{{ label }}{% endif %}{% endfor %}<br>
+                            Дата: {{ payment.payment_date }}<br>
+                            {% if payment.invoice %}
+                                Счет: {{ payment.invoice.number }}<br>
+                            {% endif %}
+                            {% if payment.reference_number %}
+                                Номер документа: {{ payment.reference_number }}<br>
+                            {% endif %}
+                            Описание: {{ payment.description }}
+                        </p>
+                    </div>
+                    
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle"></i>
+                            Это действие нельзя отменить!
+                        </h6>
+                        <p>После удаления все данные о платеже будут безвозвратно потеряны.</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'finance:payment_detail' payment.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Удалить платеж
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

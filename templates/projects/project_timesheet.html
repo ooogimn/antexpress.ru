@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .timesheet-table {
+        font-size: 0.85rem;
+    }
+    .timesheet-table th {
+        position: sticky;
+        top: 0;
+        background: white;
+        z-index: 10;
+        min-width: 80px;
+    }
+    .timesheet-table th.employee-header {
+        min-width: 200px;
+        position: sticky;
+        left: 0;
+        background: white;
+        z-index: 20;
+    }
+    .timesheet-table td.employee-cell {
+        position: sticky;
+        left: 0;
+        background: white;
+        z-index: 15;
+    }
+    .day-cell {
+        min-width: 80px;
+        text-align: center;
+    }
+    .weekend {
+        background-color: #f8f9fa;
+    }
+    .time-input {
+        width: 60px;
+        font-size: 0.8rem;
+        text-align: center;
+    }
+    .hours-input {
+        width: 50px;
+        font-size: 0.8rem;
+        text-align: center;
+    }
+    .notes-input {
+        width: 80px;
+        font-size: 0.8rem;
+    }
+    .organization-header {
+        background-color: #e9ecef !important;
+        font-weight: bold;
+    }
+    .employee-row {
+        background-color: #f8f9fa;
+    }
+    .total-row {
+        background-color: #e3f2fd !important;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Навигация -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'projects:projects_list' %}">Проекты</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'projects:project_detail' project.id %}">{{ project.name }}</a></li>
+            <li class="breadcrumb-item active">Табель</li>
+        </ol>
+    </nav>
+
+    <!-- Заголовок табеля -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="fas fa-calendar-check text-success me-2"></i>
+                Табель учета рабочего времени
+            </h1>
+            <p class="text-muted mb-0">
+                Проект: <strong>{{ project.name }}</strong> | 
+                Период: <strong>{{ time_sheet.month_name }} {{ time_sheet.year }}</strong> | 
+                Дней в месяце: <strong>{{ days_in_month }}</strong>
+                <br><small class="text-info"><i class="fas fa-info-circle me-1"></i>Сотрудники проекта автоматически добавляются в табель</small>
+            </p>
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show mt-2" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" form="timesheet-form" class="btn btn-success">
+                <i class="fas fa-save me-2"></i>Сохранить табель
+            </button>
+            <button class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="fas fa-print me-2"></i>Печать
+            </button>
+            <a href="{% url 'projects:project_detail' project.id %}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left me-2"></i>К проекту
+            </a>
+        </div>
+    </div>
+
+    <!-- Форма табеля -->
+    <form method="post" id="timesheet-form">
+        {% csrf_token %}
+        <input type="hidden" name="save_timesheet" value="1">
+        
+                 <!-- Управление табелем -->
+         <div class="card mb-4">
+             <div class="card-header">
+                 <h5 class="mb-0">
+                     <i class="fas fa-cog me-2"></i>
+                     Управление табелем
+                 </h5>
+             </div>
+             <div class="card-body">
+                 <div class="row">
+                     <div class="col-md-3">
+                         <label class="form-label">Статус табеля</label>
+                         <div class="form-check form-switch">
+                             <input class="form-check-input" type="checkbox" id="is_closed" name="is_closed" 
+                                    {% if time_sheet.is_closed %}checked{% endif %}>
+                             <label class="form-check-label" for="is_closed">
+                                 Табель закрыт
+                             </label>
+                         </div>
+                     </div>
+                                                                 {% if employees_by_org %}
+                      <div class="col-md-3">
+                          <label class="form-label">Добавить сотрудника</label>
+                          <select class="form-select" id="new_employee" name="employee">
+                              <option value="">Выберите сотрудника</option>
+                              {% for org_data in employees_by_org.values %}
+                                  <optgroup label="{{ org_data.organization.name }}">
+                                      {% for employee in org_data.employees %}
+                                          {% if employee.id not in added_employee_ids %}
+                                              <option value="{{ employee.id }}" data-org="{{ org_data.organization.id }}">
+                                                  {{ employee.full_name }}
+                                              </option>
+                                          {% endif %}
+                                      {% endfor %}
+                                  </optgroup>
+                              {% endfor %}
+                          </select>
+                      </div>
+                      <div class="col-md-3">
+                          <label class="form-label">Организация</label>
+                          <select class="form-select" id="new_organization" name="organization">
+                              <option value="">Выберите организацию</option>
+                              {% for org_data in employees_by_org.values %}
+                                  <option value="{{ org_data.organization.id }}">{{ org_data.organization.name }}</option>
+                              {% endfor %}
+                          </select>
+                      </div>
+                      <div class="col-md-3 d-flex align-items-end">
+                          <button type="button" class="btn btn-primary" onclick="addEmployeeToTimesheet()">
+                              <i class="fas fa-plus me-2"></i>Добавить
+                          </button>
+                      </div>
+                      {% else %}
+                      <div class="col-md-9">
+                          <div class="alert alert-info mb-0">
+                              <i class="fas fa-check-circle me-2"></i>
+                              Нет сотрудников для добавления в табель
+                          </div>
+                      </div>
+                      {% endif %}
+                 </div>
+             </div>
+         </div>
+
+        <!-- Табель -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-table me-2"></i>
+                    Табель за {{ time_sheet.month_name }} {{ time_sheet.year }}
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if entries_by_org %}
+                <div class="table-responsive">
+                    <table class="table table-bordered timesheet-table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="employee-header">Сотрудник / Организация</th>
+                                {% for day_info in weekdays %}
+                                <th class="day-cell {% if day_info.is_weekend %}weekend{% endif %}">
+                                    <div>{{ day_info.day }}</div>
+                                    <small class="text-muted">{{ day_info.weekday|slice:":3" }}</small>
+                                </th>
+                                {% endfor %}
+                                <th class="day-cell">Итого</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for org_id, org_data in entries_by_org.items %}
+                            <!-- Заголовок организации -->
+                            <tr class="organization-header">
+                                <td colspan="{{ days_in_month|add:2 }}" class="text-center">
+                                    <i class="fas fa-building me-2"></i>
+                                    <strong>{{ org_data.organization.name }}</strong>
+                                </td>
+                            </tr>
+                            
+                            <!-- Сотрудники организации -->
+                            {% for entry in org_data.entries %}
+                            <tr class="employee-row">
+                                <td class="employee-cell">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ entry.employee.full_name }}</strong>
+                                            <br><small class="text-muted">{{ entry.employee.position|default:"Должность не указана" }}</small>
+                                        </div>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-danger btn-sm" 
+                                                    onclick="deleteEntry({{ entry.id }})" title="Удалить">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </td>
+                                
+                                {% for day_info in weekdays %}
+                                <td class="day-cell {% if day_info.is_weekend %}weekend{% endif %}">
+                                    {% with day=day_info.day %}
+                                    {% with day_record=entry.get_day_record|default:"" %}
+                                    <div class="mb-1">
+                                        <input type="time" class="form-control time-input" 
+                                               name="arrival_{{ entry.id }}_{{ day }}"
+                                               value="{{ day_record.arrival|default:'' }}"
+                                               placeholder="Приход">
+                                    </div>
+                                    <div class="mb-1">
+                                        <input type="time" class="form-control time-input" 
+                                               name="departure_{{ entry.id }}_{{ day }}"
+                                               value="{{ day_record.departure|default:'' }}"
+                                               placeholder="Уход">
+                                    </div>
+                                    <div class="mb-1">
+                                        <input type="number" class="form-control hours-input" 
+                                               name="hours_{{ entry.id }}_{{ day }}"
+                                               value="{{ day_record.hours|default:'' }}"
+                                               placeholder="Часы" step="0.5" min="0" max="24">
+                                    </div>
+                                    <div>
+                                        <input type="text" class="form-control notes-input" 
+                                               name="notes_{{ entry.id }}_{{ day }}"
+                                               value="{{ day_record.notes|default:'' }}"
+                                               placeholder="Примечания">
+                                    </div>
+                                    {% endwith %}
+                                    {% endwith %}
+                                </td>
+                                {% endfor %}
+                                
+                                <td class="day-cell total-row">
+                                    <div class="text-center">
+                                        <strong>{{ entry.total_hours|floatformat:1 }}</strong>
+                                        <br><small>часов</small>
+                                    </div>
+                                    <div class="text-center">
+                                        <strong>{{ entry.total_days }}</strong>
+                                        <br><small>дней</small>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            <!-- Итоги по организации -->
+                            <tr class="total-row">
+                                <td class="employee-cell">
+                                    <strong>ИТОГО по {{ org_data.organization.name }}</strong>
+                                </td>
+                                {% for day_info in weekdays %}
+                                <td class="day-cell {% if day_info.is_weekend %}weekend{% endif %}">
+                                    {% with day=day_info.day %}
+                                    {% with total_hours=0 %}
+                                    {% for entry in org_data.entries %}
+                                        {% with day_record=entry.get_day_record|default:"" %}
+                                            {% if day_record.hours %}
+                                                {% with total_hours=total_hours|add:day_record.hours %}{% endwith %}
+                                            {% endif %}
+                                        {% endwith %}
+                                    {% endfor %}
+                                    <strong>{{ total_hours|floatformat:1 }}</strong>
+                                    {% endwith %}
+                                    {% endwith %}
+                                </td>
+                                {% endfor %}
+                                <td class="day-cell">
+                                    {% with total_org_hours=0 total_org_days=0 %}
+                                    {% for entry in org_data.entries %}
+                                        {% with total_org_hours=total_org_hours|add:entry.total_hours total_org_days=total_org_days|add:entry.total_days %}{% endwith %}
+                                    {% endfor %}
+                                    <div class="text-center">
+                                        <strong>{{ total_org_hours|floatformat:1 }}</strong>
+                                        <br><small>часов</small>
+                                    </div>
+                                    <div class="text-center">
+                                        <strong>{{ total_org_days }}</strong>
+                                        <br><small>дней</small>
+                                    </div>
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Табель пуст</h5>
+                    <p class="text-muted mb-0">Добавьте сотрудников для начала работы с табелем</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function addEmployeeToTimesheet() {
+    const employeeSelect = document.getElementById('new_employee');
+    const organizationSelect = document.getElementById('new_organization');
+    
+    if (!employeeSelect.value || !organizationSelect.value) {
+        alert('Пожалуйста, выберите сотрудника и организацию');
+        return;
+    }
+    
+    // Создаем форму для отправки
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '{% url "projects:create_timesheet_entry" project.id time_sheet.id %}';
+    
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = 'csrfmiddlewaretoken';
+    csrfInput.value = csrfToken;
+    
+    const employeeInput = document.createElement('input');
+    employeeInput.type = 'hidden';
+    employeeInput.name = 'employee';
+    employeeInput.value = employeeSelect.value;
+    
+    const organizationInput = document.createElement('input');
+    organizationInput.type = 'hidden';
+    organizationInput.name = 'organization';
+    organizationInput.value = organizationSelect.value;
+    
+    form.appendChild(csrfInput);
+    form.appendChild(employeeInput);
+    form.appendChild(organizationInput);
+    
+    document.body.appendChild(form);
+    form.submit();
+}
+
+function deleteEntry(entryId) {
+    if (confirm('Вы уверены, что хотите удалить этого сотрудника из табеля?')) {
+        window.location.href = '{% url "projects:delete_timesheet_entry" project.id time_sheet.id 0 %}'.replace('0', entryId);
+    }
+}
+
+// Автоматический расчет часов при изменении времени прихода/ухода
+document.addEventListener('DOMContentLoaded', function() {
+    const timeInputs = document.querySelectorAll('input[type="time"]');
+    
+    timeInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            const row = this.closest('tr');
+            const day = this.name.split('_')[2];
+            
+            const arrivalInput = row.querySelector(`input[name="arrival_${day}"]`);
+            const departureInput = row.querySelector(`input[name="departure_${day}"]`);
+            const hoursInput = row.querySelector(`input[name="hours_${day}"]`);
+            
+            if (arrivalInput.value && departureInput.value) {
+                const arrival = new Date(`2000-01-01T${arrivalInput.value}`);
+                const departure = new Date(`2000-01-01T${departureInput.value}`);
+                
+                if (departure > arrival) {
+                    const diffMs = departure - arrival;
+                    const diffHours = diffMs / (1000 * 60 * 60);
+                    hoursInput.value = diffHours.toFixed(1);
+                }
+            }
+        });
+    });
+    
+    // Автоматический выбор организации при выборе сотрудника
+    const employeeSelect = document.getElementById('new_employee');
+    const organizationSelect = document.getElementById('new_organization');
+    
+    if (employeeSelect && organizationSelect) {
+        employeeSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const orgId = selectedOption.getAttribute('data-org');
+            
+            if (orgId) {
+                organizationSelect.value = orgId;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

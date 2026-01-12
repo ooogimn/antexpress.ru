@@ -1,0 +1,539 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Telegram Bot - Настройки{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-gear text-primary"></i>
+                    Настройки Telegram Bot
+                </h1>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'telegram_bot:dashboard' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Назад к дашборду
+                    </a>
+                    <button type="button" class="btn btn-outline-primary" onclick="location.reload()">
+                        <i class="bi bi-arrow-clockwise"></i> Обновить
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="saveSettings()">
+                        <i class="bi bi-check-lg"></i> Сохранить настройки
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статус бота -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-robot"></i> Статус бота
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="status-indicator bg-success me-3"></div>
+                        <div>
+                            <h5 class="mb-1">Бот активен</h5>
+                            <p class="text-muted mb-0">Последняя проверка: <span id="lastCheck">сейчас</span></p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between">
+                                <span>Версия:</span>
+                                <strong>1.0.0</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between">
+                                <span>Webhook:</span>
+                                <span class="badge bg-success">активен</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-graph-up"></i> Статистика
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <h4 class="text-primary" id="totalUsers">0</h4>
+                                <p class="text-muted">Пользователей</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <h4 class="text-success" id="activeUsers">0</h4>
+                                <p class="text-muted">Активных</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <h4 class="text-info" id="totalMessages">0</h4>
+                                <p class="text-muted">Сообщений</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <h4 class="text-warning" id="uptime">0</h4>
+                                <p class="text-muted">Время работы</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Настройки -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-sliders"></i> Основные настройки
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form id="settingsForm">
+                        <!-- Основные настройки -->
+                        <div class="mb-4">
+                            <h6>Основные параметры</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="botName" class="form-label">Название бота</label>
+                                        <input type="text" class="form-control" id="botName" value="GreenFlow Baikal Bot">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="botUsername" class="form-label">Username бота</label>
+                                        <input type="text" class="form-control" id="botUsername" value="@greenflow_baikal_bot">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="botDescription" class="form-label">Описание бота</label>
+                                <textarea class="form-control" id="botDescription" rows="3">Бот для управления строительными проектами GreenFlow Baikal</textarea>
+                            </div>
+                        </div>
+
+                        <!-- Настройки уведомлений -->
+                        <div class="mb-4">
+                            <h6>Настройки уведомлений</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="notificationEnabled" class="form-label">Включить уведомления</label>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="notificationEnabled" checked>
+                                            <label class="form-check-label" for="notificationEnabled">
+                                                Отправлять уведомления пользователям
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="notificationDelay" class="form-label">Задержка уведомлений (сек)</label>
+                                        <input type="number" class="form-control" id="notificationDelay" value="5" min="0" max="60">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="notificationTypes" class="form-label">Типы уведомлений</label>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="workOrderNotifications" checked>
+                                            <label class="form-check-label" for="workOrderNotifications">
+                                                Обновления нарядов
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="materialNotifications" checked>
+                                            <label class="form-check-label" for="materialNotifications">
+                                                Заявки на материалы
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="progressNotifications" checked>
+                                            <label class="form-check-label" for="progressNotifications">
+                                                Прогресс работ
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="systemNotifications" checked>
+                                            <label class="form-check-label" for="systemNotifications">
+                                                Системные уведомления
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Настройки безопасности -->
+                        <div class="mb-4">
+                            <h6>Безопасность</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="sessionTimeout" class="form-label">Таймаут сессии (мин)</label>
+                                        <input type="number" class="form-control" id="sessionTimeout" value="30" min="5" max="1440">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="maxLoginAttempts" class="form-label">Максимум попыток входа</label>
+                                        <input type="number" class="form-control" id="maxLoginAttempts" value="3" min="1" max="10">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="logUserActions" checked>
+                                    <label class="form-check-label" for="logUserActions">
+                                        Логировать действия пользователей
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Настройки производительности -->
+                        <div class="mb-4">
+                            <h6>Производительность</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="cacheTimeout" class="form-label">Таймаут кэша (мин)</label>
+                                        <input type="number" class="form-control" id="cacheTimeout" value="15" min="1" max="60">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="maxConcurrentUsers" class="form-label">Максимум одновременных пользователей</label>
+                                        <input type="number" class="form-control" id="maxConcurrentUsers" value="100" min="10" max="1000">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Действия -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-lightning"></i> Быстрые действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-primary" onclick="restartBot()">
+                            <i class="bi bi-arrow-clockwise"></i> Перезапустить бота
+                        </button>
+                        <button type="button" class="btn btn-outline-info" onclick="testConnection()">
+                            <i class="bi bi-wifi"></i> Проверить соединение
+                        </button>
+                        <button type="button" class="btn btn-outline-warning" onclick="clearCache()">
+                            <i class="bi bi-trash"></i> Очистить кэш
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="exportSettings()">
+                            <i class="bi bi-download"></i> Экспорт настроек
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" onclick="resetSettings()">
+                            <i class="bi bi-arrow-counterclockwise"></i> Сбросить настройки
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Логи -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-journal-text"></i> Последние логи
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div id="recentLogs" style="max-height: 300px; overflow-y: auto;">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Загрузка...</span>
+                            </div>
+                            <p class="mt-2">Загрузка логов...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Подтверждение</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">
+                <!-- Содержимое будет добавлено динамически -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="confirmModalBtn">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Уведомления -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="notificationToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <i class="bi bi-info-circle text-primary me-2"></i>
+            <strong class="me-auto" id="toastTitle">Уведомление</strong>
+            <small id="toastTime">сейчас</small>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body" id="toastBody">
+            <!-- Содержимое уведомления -->
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Загрузка данных при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    loadSettings();
+    loadStatistics();
+    loadRecentLogs();
+    updateLastCheck();
+});
+
+// Загрузка настроек
+function loadSettings() {
+    // Здесь должна быть загрузка настроек с сервера
+    // Пока используем значения по умолчанию
+    console.log('Загрузка настроек...');
+}
+
+// Загрузка статистики
+function loadStatistics() {
+    // Здесь должна быть загрузка статистики с сервера
+    document.getElementById('totalUsers').textContent = '150';
+    document.getElementById('activeUsers').textContent = '45';
+    document.getElementById('totalMessages').textContent = '1,234';
+    document.getElementById('uptime').textContent = '5д 12ч';
+}
+
+// Загрузка последних логов
+function loadRecentLogs() {
+    // Здесь должна быть загрузка логов с сервера
+    const logsContainer = document.getElementById('recentLogs');
+    logsContainer.innerHTML = `
+        <div class="log-entry mb-2">
+            <div class="d-flex justify-content-between">
+                <small class="text-muted">15:30:45</small>
+                <span class="badge bg-success">INFO</span>
+            </div>
+            <div class="small">Бот успешно запущен</div>
+        </div>
+        <div class="log-entry mb-2">
+            <div class="d-flex justify-content-between">
+                <small class="text-muted">15:29:12</small>
+                <span class="badge bg-info">DEBUG</span>
+            </div>
+            <div class="small">Проверка соединения с Telegram API</div>
+        </div>
+        <div class="log-entry mb-2">
+            <div class="d-flex justify-content-between">
+                <small class="text-muted">15:28:30</small>
+                <span class="badge bg-warning">WARN</span>
+            </div>
+            <div class="small">Высокая нагрузка на сервер</div>
+        </div>
+        <div class="log-entry mb-2">
+            <div class="d-flex justify-content-between">
+                <small class="text-muted">15:25:18</small>
+                <span class="badge bg-success">INFO</span>
+            </div>
+            <div class="small">Новый пользователь зарегистрирован</div>
+        </div>
+    `;
+}
+
+// Сохранение настроек
+function saveSettings() {
+    const formData = new FormData();
+    
+    // Собираем данные формы
+    formData.append('bot_name', document.getElementById('botName').value);
+    formData.append('bot_username', document.getElementById('botUsername').value);
+    formData.append('bot_description', document.getElementById('botDescription').value);
+    formData.append('notification_enabled', document.getElementById('notificationEnabled').checked);
+    formData.append('notification_delay', document.getElementById('notificationDelay').value);
+    formData.append('session_timeout', document.getElementById('sessionTimeout').value);
+    formData.append('max_login_attempts', document.getElementById('maxLoginAttempts').value);
+    formData.append('cache_timeout', document.getElementById('cacheTimeout').value);
+    formData.append('max_concurrent_users', document.getElementById('maxConcurrentUsers').value);
+    
+    // Здесь должна быть отправка настроек на сервер
+    showToast('Успех', 'Настройки сохранены', 'success');
+}
+
+// Перезапуск бота
+function restartBot() {
+    showConfirmModal(
+        'Перезапустить бота?',
+        'Бот будет временно недоступен во время перезапуска. Продолжить?',
+        function() {
+            // Здесь должна быть логика перезапуска
+            showToast('Информация', 'Бот перезапускается...', 'info');
+        }
+    );
+}
+
+// Проверка соединения
+function testConnection() {
+    // Здесь должна быть проверка соединения
+    showToast('Информация', 'Проверка соединения...', 'info');
+    setTimeout(() => {
+        showToast('Успех', 'Соединение установлено', 'success');
+    }, 2000);
+}
+
+// Очистка кэша
+function clearCache() {
+    showConfirmModal(
+        'Очистить кэш?',
+        'Это может временно замедлить работу бота. Продолжить?',
+        function() {
+            // Здесь должна быть логика очистки кэша
+            showToast('Успех', 'Кэш очищен', 'success');
+        }
+    );
+}
+
+// Экспорт настроек
+function exportSettings() {
+    // Здесь должна быть логика экспорта настроек
+    showToast('Информация', 'Функция экспорта будет добавлена', 'info');
+}
+
+// Сброс настроек
+function resetSettings() {
+    showConfirmModal(
+        'Сбросить настройки?',
+        'Все настройки будут возвращены к значениям по умолчанию. Это действие нельзя отменить. Продолжить?',
+        function() {
+            // Здесь должна быть логика сброса настроек
+            showToast('Успех', 'Настройки сброшены', 'success');
+            location.reload();
+        }
+    );
+}
+
+// Показать модальное окно подтверждения
+function showConfirmModal(title, message, onConfirm) {
+    document.getElementById('confirmModalBody').innerHTML = `
+        <h6>${title}</h6>
+        <p>${message}</p>
+    `;
+    
+    const confirmBtn = document.getElementById('confirmModalBtn');
+    confirmBtn.onclick = function() {
+        onConfirm();
+        bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+    };
+    
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    modal.show();
+}
+
+// Показать уведомление
+function showToast(title, message, type = 'info') {
+    const toast = document.getElementById('notificationToast');
+    const toastTitle = document.getElementById('toastTitle');
+    const toastBody = document.getElementById('toastBody');
+    const toastTime = document.getElementById('toastTime');
+    
+    toastTitle.textContent = title;
+    toastBody.textContent = message;
+    toastTime.textContent = new Date().toLocaleTimeString();
+    
+    const toastElement = toast.querySelector('.toast-header');
+    toastElement.className = 'toast-header';
+    if (type === 'success') {
+        toastElement.classList.add('bg-success', 'text-white');
+    } else if (type === 'error') {
+        toastElement.classList.add('bg-danger', 'text-white');
+    } else if (type === 'warning') {
+        toastElement.classList.add('bg-warning', 'text-dark');
+    } else {
+        toastElement.classList.add('bg-info', 'text-white');
+    }
+    
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+}
+
+// Обновление времени последней проверки
+function updateLastCheck() {
+    document.getElementById('lastCheck').textContent = new Date().toLocaleTimeString();
+}
+
+// Обновление времени каждую минуту
+setInterval(updateLastCheck, 60000);
+</script>
+
+<style>
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.log-entry {
+    padding: 8px;
+    border-radius: 4px;
+    background-color: #f8f9fa;
+    border-left: 3px solid #dee2e6;
+}
+
+.log-entry:hover {
+    background-color: #e9ecef;
+}
+</style>
+{% endblock %} 

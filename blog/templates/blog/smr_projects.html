@@ -1,0 +1,280 @@
+{% extends 'blog/base.html' %}
+{% load static %}
+
+{% block blog_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="blog-header mb-4">
+        <h1><i class="fas fa-hard-hat"></i> Проекты СМР</h1>
+        <p class="text-muted">Строительно-монтажные работы компании ANTEXPRESS</p>
+    </div>
+
+    <!-- Статистика проектов -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-project-diagram fa-2x mb-2"></i>
+                    <h4>{{ total_projects|default:0 }}</h4>
+                    <p class="mb-0">Всего проектов</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-circle fa-2x mb-2"></i>
+                    <h4>{{ completed_projects|default:0 }}</h4>
+                    <p class="mb-0">Завершено</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <h4>{{ in_progress_projects|default:0 }}</h4>
+                    <p class="mb-0">В работе</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-percentage fa-2x mb-2"></i>
+                    <h4>{{ avg_completion|default:0 }}%</h4>
+                    <p class="mb-0">Средняя готовность</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">Все статусы</option>
+                        <option value="planning" {% if request.GET.status == 'planning' %}selected{% endif %}>Планирование</option>
+                        <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>В работе</option>
+                        <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Завершен</option>
+                        <option value="on_hold" {% if request.GET.status == 'on_hold' %}selected{% endif %}>Приостановлен</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="priority" class="form-select">
+                        <option value="">Все приоритеты</option>
+                        <option value="low" {% if request.GET.priority == 'low' %}selected{% endif %}>Низкий</option>
+                        <option value="medium" {% if request.GET.priority == 'medium' %}selected{% endif %}>Средний</option>
+                        <option value="high" {% if request.GET.priority == 'high' %}selected{% endif %}>Высокий</option>
+                        <option value="critical" {% if request.GET.priority == 'critical' %}selected{% endif %}>Критический</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" placeholder="Поиск по проектам..." 
+                           value="{{ request.GET.search|default:'' }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Поиск
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список проектов -->
+    {% if smr_projects %}
+        <div class="row">
+            {% for project in smr_projects %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 project-card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-hard-hat"></i> {{ project.name|truncatechars:40 }}
+                        </h5>
+                        <span class="badge bg-{% if project.status == 'completed' %}success{% elif project.status == 'in_progress' %}warning{% elif project.status == 'planning' %}info{% else %}secondary{% endif %}">
+                            {{ project.get_status_display }}
+                        </span>
+                    </div>
+                    
+                    <div class="card-body">
+                        <p class="card-text">{{ project.description|truncatechars:120 }}</p>
+                        
+                        <div class="mb-3">
+                            <h6><i class="fas fa-map-marker-alt text-primary"></i> Локация:</h6>
+                            <p class="text-muted">{{ project.location|default:"Не указана" }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6><i class="fas fa-calendar text-primary"></i> Сроки:</h6>
+                            <p class="text-muted">
+                                <small>
+                                    <i class="fas fa-play"></i> {{ project.start_date|date:"d.m.Y"|default:"Не указана" }}<br>
+                                    <i class="fas fa-flag-checkered"></i> {{ project.end_date|date:"d.m.Y"|default:"Не указана" }}
+                                </small>
+                            </p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6><i class="fas fa-percentage text-primary"></i> Готовность:</h6>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar" 
+                                     style="width: {{ project.completion_percentage|default:0 }}%" 
+                                     aria-valuenow="{{ project.completion_percentage|default:0 }}" 
+                                     aria-valuemin="0" aria-valuemax="100">
+                                    {{ project.completion_percentage|default:0 }}%
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6><i class="fas fa-exclamation-triangle text-primary"></i> Приоритет:</h6>
+                            <span class="badge bg-{% if project.priority == 'critical' %}danger{% elif project.priority == 'high' %}warning{% elif project.priority == 'medium' %}info{% else %}secondary{% endif %}">
+                                {{ project.get_priority_display }}
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted small">
+                                <i class="fas fa-user"></i> {{ project.manager.get_full_name|default:project.manager.username }}
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fas fa-eye"></i> {{ project.views_count|default:0 }}
+                                <i class="fas fa-comments ms-2"></i> {{ project.reviews_count|default:0 }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'blog:smr_detail' project.id %}" class="btn btn-primary btn-sm">
+                                Подробнее
+                            </a>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                        data-bs-toggle="tooltip" title="Обновить прогресс">
+                                    <i class="fas fa-chart-line"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" 
+                                        data-bs-toggle="tooltip" title="Добавить отзыв">
+                                    <i class="fas fa-star"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+        <nav aria-label="Навигация по проектам" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            <i class="fas fa-angle-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            <i class="fas fa-angle-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            <i class="fas fa-angle-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                            <i class="fas fa-angle-double-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-hard-hat fa-4x text-muted mb-3"></i>
+            <h4 class="text-muted">Проекты СМР пока не добавлены</h4>
+            <p class="text-muted">Здесь будут отображаться все строительно-монтажные работы компании</p>
+            {% if user.is_staff %}
+                <a href="{% url 'admin:production_projectprogress_add' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Добавить прогресс проекта
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .project-card {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    
+    .project-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .progress {
+        height: 20px;
+        border-radius: 10px;
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+        font-size: 12px;
+        line-height: 20px;
+    }
+    
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+    
+    .btn-group .btn {
+        border-radius: 0.375rem;
+    }
+    
+    .btn-group .btn:not(:last-child) {
+        margin-right: 0.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Инициализация tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}
+
+

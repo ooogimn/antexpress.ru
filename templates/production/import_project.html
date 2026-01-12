@@ -1,0 +1,244 @@
+{% extends "production/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block production_content %}
+<div class="container-fluid">
+    
+    <!-- Заголовок страницы -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="bi bi-upload text-info"></i> Импорт проекта из Excel
+        </h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'production:smr_dashboard' %}">Производство</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'production:smr_list' %}">СМР</a></li>
+                <li class="breadcrumb-item active">Импорт из Excel</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row">
+        <!-- Основная форма импорта -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-file-earmark-excel"></i> Загрузка Excel файла
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="importForm">
+                        {% csrf_token %}
+                        
+                        <!-- Выбор файла -->
+                        <div class="mb-4">
+                            <label for="excel_file" class="form-label fw-bold">Выберите Excel файл:</label>
+                            <input type="file" class="form-control" id="excel_file" name="excel_file" 
+                                   accept=".xlsx,.xls" required>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle text-info"></i> 
+                                Поддерживаются файлы формата .xlsx и .xls
+                            </div>
+                        </div>
+
+                        <!-- Предварительный просмотр -->
+                        <div id="filePreview" class="mb-4" style="display: none;">
+                            <div class="alert alert-info">
+                                <i class="bi bi-file-earmark-excel text-primary"></i>
+                                <strong>Выбранный файл:</strong> <span id="fileName"></span>
+                                <br>
+                                <small>Размер: <span id="fileSize"></span></small>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'production:smr_list' %}" class="btn btn-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-success" id="importBtn" disabled>
+                                <i class="bi bi-upload"></i> Импортировать проект
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Инструкции и помощь -->
+        <div class="col-xl-4 col-lg-5">
+            <!-- Скачать шаблон -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-download"></i> Шаблон для импорта
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        Если у вас нет готового файла, скачайте шаблон с примерами и инструкциями:
+                    </p>
+                    <div class="d-grid">
+                        <a href="{% url 'production:download_import_template' %}" class="btn btn-success">
+                            <i class="bi bi-download"></i> Скачать шаблон Excel
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Инструкции -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-book"></i> Инструкция по подготовке файла
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="small">
+                        <h6 class="text-primary">📋 Структура файла:</h6>
+                        <ul class="mb-3">
+                            <li><strong>Лист "Проект"</strong> - основная информация</li>
+                            <li><strong>Лист "Структура"</strong> - иерархия разделов и видов работ</li>
+                            <li><strong>Лист "Работы"</strong> - детальная информация о работах</li>
+                            <li><strong>Лист "Материалы"</strong> - информация о материалах</li>
+                        </ul>
+
+                        <h6 class="text-primary">🏗️ Иерархия структуры:</h6>
+                        <ul class="mb-3">
+                            <li><strong>Уровень 1:</strong> Разделы</li>
+                            <li><strong>Уровень 2:</strong> Подразделы или Виды работ</li>
+                            <li><strong>Уровень 3:</strong> Виды работ (если есть подразделы)</li>
+                            <li><strong>Уровень 4:</strong> Подвиды работ</li>
+                        </ul>
+
+                        <h6 class="text-danger">⚠️ Важные правила:</h6>
+                        <ul class="mb-0">
+                            <li>Не изменяйте названия листов</li>
+                            <li>Не удаляйте заголовки колонок</li>
+                            <li>Уровни должны идти по порядку</li>
+                            <li>Цены указывайте в рублях</li>
+                            <li>Используйте точку для десятичных дробей</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Примеры -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-lightbulb"></i> Примеры структуры
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="small">
+                        <div class="mb-3">
+                            <strong class="text-success">✅ Правильно:</strong>
+                            <div class="bg-light p-2 rounded mt-1">
+                                1 | Раздел | Земляные работы<br>
+                                2 | Подраздел | Котлован<br>
+                                3 | Вид работ | Разработка грунта<br>
+                                4 | Подвид работ | Экскаватором
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong class="text-success">✅ Альтернативно:</strong>
+                            <div class="bg-light p-2 rounded mt-1">
+                                1 | Раздел | Бетонные работы<br>
+                                2 | Вид работ | Устройство фундамента<br>
+                                3 | Подвид работ | Заливка бетона
+                            </div>
+                        </div>
+
+                        <div>
+                            <strong class="text-danger">❌ Неправильно:</strong>
+                            <div class="bg-light p-2 rounded mt-1">
+                                1 | Раздел | Земляные работы<br>
+                                3 | Вид работ | Разработка грунта<br>
+                                <small class="text-danger">Пропущен уровень 2</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript для обработки формы -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('excel_file');
+    const filePreview = document.getElementById('filePreview');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const importBtn = document.getElementById('importBtn');
+    const importForm = document.getElementById('importForm');
+
+    // Обработка выбора файла
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        
+        if (file) {
+            // Проверка типа файла
+            const allowedTypes = [
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
+                'application/vnd.ms-excel' // .xls
+            ];
+            
+            if (!allowedTypes.includes(file.type) && !file.name.toLowerCase().endsWith('.xlsx') && !file.name.toLowerCase().endsWith('.xls')) {
+                alert('Пожалуйста, выберите файл Excel (.xlsx или .xls)');
+                fileInput.value = '';
+                filePreview.style.display = 'none';
+                importBtn.disabled = true;
+                return;
+            }
+
+            // Проверка размера файла (максимум 10MB)
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            if (file.size > maxSize) {
+                alert('Файл слишком большой. Максимальный размер: 10MB');
+                fileInput.value = '';
+                filePreview.style.display = 'none';
+                importBtn.disabled = true;
+                return;
+            }
+
+            // Показываем информацию о файле
+            fileName.textContent = file.name;
+            fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+            filePreview.style.display = 'block';
+            importBtn.disabled = false;
+        } else {
+            filePreview.style.display = 'none';
+            importBtn.disabled = true;
+        }
+    });
+
+    // Обработка отправки формы
+    importForm.addEventListener('submit', function(e) {
+        importBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Импортирование...';
+        importBtn.disabled = true;
+        
+        // Показываем индикатор загрузки
+        const loadingAlert = document.createElement('div');
+        loadingAlert.className = 'alert alert-info mt-3';
+        loadingAlert.innerHTML = `
+            <div class="d-flex align-items-center">
+                <div class="spinner-border spinner-border-sm me-2" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+                <div>
+                    <strong>Импортирование проекта...</strong><br>
+                    <small>Пожалуйста, подождите. Это может занять некоторое время.</small>
+                </div>
+            </div>
+        `;
+        importForm.appendChild(loadingAlert);
+    });
+});
+</script>
+{% endblock %} 

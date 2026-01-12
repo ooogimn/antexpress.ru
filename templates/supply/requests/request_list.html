@@ -1,0 +1,351 @@
+{% extends 'supply/base.html' %}
+
+
+{% block title %}{{ title }}{% endblock %}
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-clipboard-check text-primary"></i>
+                Заявки на поставку
+            </h1>
+            {% if page_obj %}
+                <p class="text-muted mb-0">
+                    Всего заявок: {{ page_obj.paginator.count }} | 
+                    Показано: {{ page_obj.start_index }}-{{ page_obj.end_index }} 
+                    {% if page_obj.has_other_pages %}из {{ page_obj.paginator.count }}{% endif %}
+                </p>
+            {% endif %}
+        </div>
+        <div class="d-flex gap-2">
+            <div class="btn-group" role="group">
+                <a href="{% url 'supply:requests:request_list_export_excel' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" 
+                   class="btn btn-outline-success" title="Экспорт списка в Excel">
+                    <i class="bi bi-file-earmark-excel"></i> Экспорт Excel
+                </a>
+                <a href="{% url 'supply:requests:request_list_export_pdf' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" 
+                   class="btn btn-outline-danger" title="Экспорт списка в PDF">
+                    <i class="bi bi-file-earmark-pdf"></i> Экспорт PDF
+                </a>
+            </div>
+            <a href="{% url 'supply:requests:archive' %}" class="btn btn-outline-secondary" title="Архив экспортированных файлов">
+                <i class="bi bi-archive"></i> Архив
+            </a>
+            <a href="{% url 'supply:requests:request_create' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Создать заявку
+            </a>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    {{ form.priority.label_tag }}
+                    {{ form.priority }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.status.label_tag }}
+                    {{ form.status }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.category.label_tag }}
+                    {{ form.category }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.subcategory.label_tag }}
+                    {{ form.subcategory }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.requested_date_from.label_tag }}
+                    {{ form.requested_date_from }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.requested_date_to.label_tag }}
+                    {{ form.requested_date_to }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.required_date_from.label_tag }}
+                    {{ form.required_date_from }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.required_date_to.label_tag }}
+                    {{ form.required_date_to }}
+                </div>
+                <div class="col-md-2">
+                    {{ form.ordering.label_tag }}
+                    {{ form.ordering }}
+                </div>
+                <div class="col-md-3">
+                    {{ form.search.label_tag }}
+                    {{ form.search }}
+                </div>
+                <div class="col-md-1">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Фильтр
+                    </button>
+                </div>
+                <div class="col-md-1">
+                    <label>&nbsp;</label>
+                    <a href="{% url 'supply:requests:request_list' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-circle"></i> Сброс
+                    </a>
+                </div>
+                <div class="col-md-1">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Список заявок -->
+    <div class="card">
+        <div class="card-body">
+            {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Номер</th>
+                                <th>Название</th>
+                                <th>Заявитель</th>
+                                <th>Позиций</th>
+                                <th>Категории ТМЦ</th>
+                                <th>Приоритет</th>
+                                <th>Статус</th>
+                                <th>Дата заявки</th>
+                                <th>Сумма</th>
+                                <th class="text-center">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in page_obj %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'supply:requests:request_detail' request.pk %}" 
+                                           class="text-decoration-none">
+                                            <strong>{{ request.number }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'supply:requests:request_detail' request.pk %}" 
+                                           class="text-decoration-none text-primary">
+                                           <strong>{{ request.title }}</strong>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if request.requester %}
+                                            {{ request.requester.full_name|default:request.requester.last_name }}
+                                        {% else %}
+                                            <span class="text-muted">Не указан</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ request.items_count|default:0 }}</span>
+                                    </td>
+                                    <td>
+                                        {% if request.items.all %}
+                                            {% regroup request.items.all by tmc.subcategory.category as grouped_categories %}
+                                            {% for category in grouped_categories %}
+                                                <span class="badge bg-light text-dark me-1">{{ category.grouper.name }}</span>
+                                            {% endfor %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if request.priority == 'urgent' %}
+                                            <span class="badge bg-danger">Срочный</span>
+                                        {% elif request.priority == 'high' %}
+                                            <span class="badge bg-warning">Высокий</span>
+                                        {% elif request.priority == 'medium' %}
+                                            <span class="badge bg-info">Средний</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Низкий</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if request.status == 'draft' %}
+                                            <span class="badge bg-secondary">Черновик</span>
+                                        {% elif request.status == 'submitted' %}
+                                            <span class="badge bg-primary">Подана</span>
+                                        {% elif request.status == 'approved' %}
+                                            <span class="badge bg-success">Утверждена</span>
+                                        {% elif request.status == 'in_progress' %}
+                                            <span class="badge bg-warning">В работе</span>
+                                        {% elif request.status == 'completed' %}
+                                            <span class="badge bg-success">Выполнена</span>
+                                        {% elif request.status == 'cancelled' %}
+                                            <span class="badge bg-danger">Отменена</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ request.requested_date|date:"d.m.Y" }}<br>
+                                        <small class="text-muted">треб: {{ request.required_date|date:"d.m.Y" }}</small>
+                                    </td>
+                                    <td>{{ request.total_amount|default:"-" }} ₽</td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            {% if request.status == 'draft' %}
+                                                <a href="{% url 'supply:requests:request_edit' request.pk %}" 
+                                                   class="btn btn-outline-warning" title="Редактировать">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            {% endif %}
+                                            <a href="{% url 'supply:requests:request_detail' request.pk %}" 
+                                               class="btn btn-outline-info" title="Просмотр">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-outline-secondary dropdown-toggle" 
+                                                        data-bs-toggle="dropdown" aria-expanded="false" title="Экспорт">
+                                                    <i class="bi bi-download"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a class="dropdown-item" href="{% url 'supply:requests:request_export_excel' request.pk %}">
+                                                            <i class="bi bi-file-earmark-excel text-success"></i> Excel
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="dropdown-item" href="{% url 'supply:requests:request_export_pdf' request.pk %}">
+                                                            <i class="bi bi-file-earmark-pdf text-danger"></i> PDF
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Пагинация -->
+                {% if page_obj.has_other_pages %}
+                    <nav aria-label="Пагинация">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-clipboard-check display-1 text-muted"></i>
+                    <h4 class="text-muted mt-3">Заявки не найдены</h4>
+                    <p class="text-muted">Создайте первую заявку на поставку</p>
+                    <a href="{% url 'supply:requests:request_create' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Создать заявку
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.getElementById('id_category');
+    const subcategorySelect = document.getElementById('id_subcategory');
+    const orderingSelect = document.getElementById('id_ordering');
+    const form = document.querySelector('form');
+    
+    // Функция для загрузки подкатегорий
+    function loadSubcategories(categoryId) {
+        if (!categoryId) {
+            subcategorySelect.innerHTML = '<option value="">Все подкатегории ТМЦ</option>';
+            return;
+        }
+        
+        fetch(`{% url 'supply:core:api_subcategories_list' %}?category_id=${categoryId}`)
+            .then(response => response.json())
+            .then(data => {
+                subcategorySelect.innerHTML = '<option value="">Все подкатегории ТМЦ</option>';
+                
+                data.subcategories.forEach(subcategory => {
+                    const option = document.createElement('option');
+                    option.value = subcategory.id;
+                    option.textContent = `${subcategory.category__name} - ${subcategory.name}`;
+                    subcategorySelect.appendChild(option);
+                });
+                
+                // Восстанавливаем выбранное значение, если оно было
+                const urlParams = new URLSearchParams(window.location.search);
+                const selectedSubcategory = urlParams.get('subcategory');
+                if (selectedSubcategory) {
+                    subcategorySelect.value = selectedSubcategory;
+                }
+            })
+            .catch(error => console.error('Error loading subcategories:', error));
+    }
+    
+    // Обработчик изменения категории
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            loadSubcategories(this.value);
+        });
+        
+        // Загружаем подкатегории при инициализации, если категория уже выбрана
+        if (categorySelect.value) {
+            loadSubcategories(categorySelect.value);
+        }
+    }
+    
+    // Автоотправка формы при изменении сортировки
+    if (orderingSelect) {
+        orderingSelect.addEventListener('change', function() {
+            form.submit();
+        });
+    }
+    
+    // Сохранение параметров пагинации при отправке формы
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentPage = urlParams.get('page');
+    
+    if (form && currentPage && currentPage !== '1') {
+        // Если мы не на первой странице, добавляем скрытое поле
+        const pageInput = document.createElement('input');
+        pageInput.type = 'hidden';
+        pageInput.name = 'page';
+        pageInput.value = '1'; // Сбрасываем на первую страницу при фильтрации
+        form.appendChild(pageInput);
+    }
+});
+</script>
+{% endblock %}
+
+
+
+

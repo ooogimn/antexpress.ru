@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-project-diagram text-primary me-2"></i>
+                {{ project.name }}
+            </h1>
+            <p class="text-muted">Детальная информация о проекте-П</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'pto:project_edit' project.pk %}" class="btn btn-outline-primary">
+                <i class="fas fa-edit me-1"></i>
+                Редактировать
+            </a>
+            <a href="{% url 'pto:project_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к списку
+            </a>
+            <button class="btn btn-outline-info" disabled title="Функция временно недоступна">
+                <i class="fas fa-sitemap me-1"></i>
+                Управление структурой
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Информация о проекте
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Название:</dt>
+                                <dd class="col-sm-8">{{ project.name }}</dd>
+                                
+                                <dt class="col-sm-4">Статус:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-{% if project.status == 'draft' %}secondary{% elif project.status == 'in_progress' %}primary{% elif project.status == 'review' %}warning{% elif project.status == 'approved' %}success{% elif project.status == 'completed' %}info{% else %}dark{% endif %}">
+                                        {{ project.get_status_display }}
+                                    </span>
+                                </dd>
+                                
+                                <dt class="col-sm-4">Создан:</dt>
+                                <dd class="col-sm-8">{{ project.created_at|date:"d.m.Y H:i" }}</dd>
+                                
+                                <dt class="col-sm-4">Создал:</dt>
+                                <dd class="col-sm-8">{{ project.created_by.get_full_name|default:project.created_by.username }}</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">СМР:</dt>
+                                <dd class="col-sm-8">
+                                    {% if project.smr %}
+                                    <a href="{% url 'production:smr_detail' project.smr.pk %}" class="text-decoration-none">
+                                        {{ project.smr.name }}
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">Не указан</span>
+                                    {% endif %}
+                                </dd>
+                                
+                                <dt class="col-sm-4">Обновлен:</dt>
+                                <dd class="col-sm-8">{{ project.updated_at|date:"d.m.Y H:i" }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                    
+                    {% if project.description %}
+                    <div class="mt-3">
+                        <h6>Описание:</h6>
+                        <p class="text-muted">{{ project.description }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Структура проекта-П -->
+            <div class="card shadow mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-sitemap me-2"></i>
+                        Структура проекта-П
+                    </h5>
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-sm btn-outline-primary" disabled title="Функция временно недоступна">
+                            <i class="fas fa-plus me-1"></i>
+                            Добавить раздел
+                        </button>
+                        <button class="btn btn-sm btn-outline-info" disabled title="Функция временно недоступна">
+                            <i class="fas fa-cog me-1"></i>
+                            Управление структурой
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if sections %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Раздел проекта-П</th>
+                                    <th>Конструктивный элемент</th>
+                                    <th>Категория</th>
+                                    <th>В осях</th>
+                                    <th>Вертикальная отметка</th>
+                                    <th>Материалы</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for section in sections %}
+                                    {% for element in section.structural_elements.all %}
+                                        <tr>
+                                            {% if forloop.first %}
+                                            <td rowspan="{{ section.structural_elements.count }}" class="align-middle">
+                                                <strong>{{ section.name }}</strong>
+                                                {% if section.description %}
+                                                <br><small class="text-muted">{{ section.description }}</small>
+                                                {% endif %}
+                                            </td>
+                                            {% endif %}
+                                            <td>
+                                                <strong>{{ element.name }}</strong>
+                                                {% if element.description %}
+                                                <br><small class="text-muted">{{ element.description }}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ element.category }}</td>
+                                            <td>
+                                                {% if element.axis_info != "Не указано" %}
+                                                <span class="badge bg-info">{{ element.axis_info }}</span>
+                                                {% else %}
+                                                <span class="text-muted">Не указано</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if element.elevation_info != "Не указано" %}
+                                                <span class="badge bg-warning">{{ element.elevation_info }}</span>
+                                                {% else %}
+                                                <span class="text-muted">Не указано</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if element.materials.all %}
+                                                <div class="list-group list-group-flush">
+                                                    {% for material in element.materials.all %}
+                                                    <div class="list-group-item p-1">
+                                                        <div class="d-flex justify-content-between align-items-center">
+                                                            <span class="fw-bold">{{ material.name }}</span>
+                                                            <span class="badge bg-primary">{{ material.quantity }} {{ material.unit }}</span>
+                                                        </div>
+                                                        {% if material.description %}
+                                                        <small class="text-muted">{{ material.description }}</small>
+                                                        {% endif %}
+                                                    </div>
+                                                    {% endfor %}
+                                                </div>
+                                                {% else %}
+                                                <span class="text-muted">Материалы не указаны</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">
+                                                В разделе "{{ section.name }}" нет конструктивных элементов
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-sitemap fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Структура проекта-П не создана</h5>
+                        <p class="text-muted">Добавьте проектные разделы и конструктивные элементы для отображения структуры проекта-П</p>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Схема структуры проекта-П:</strong><br>
+                            <strong>Проект-П</strong> → <strong>Проектные разделы</strong> → <strong>Конструктивные элементы</strong> → <strong>Материалы</strong>
+                        </div>
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-1"></i>
+                            <strong>Примечание:</strong> Функция структуры проекта временно недоступна. Примените миграцию базы данных для активации.
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Документация -->
+            <div class="row">
+                <!-- Технические документы -->
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-file-alt me-2"></i>
+                                Технические документы ({{ documents.count }})
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if documents %}
+                            <div class="list-group list-group-flush">
+                                {% for doc in documents %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ doc.title }}</h6>
+                                            <small class="text-muted">{{ doc.get_document_type_display }}</small>
+                                        </div>
+                                        <span class="badge bg-{% if doc.status == 'approved' %}success{% elif doc.status == 'review' %}warning{% else %}secondary{% endif %}">
+                                            {{ doc.get_status_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-muted">Технические документы не добавлены</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Чертежи -->
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-drafting-compass me-2"></i>
+                                Чертежи ({{ drawings.count }})
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if drawings %}
+                            <div class="list-group list-group-flush">
+                                {% for drawing in drawings %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ drawing.drawing_number }}</h6>
+                                            <small class="text-muted">{{ drawing.title }}</small>
+                                        </div>
+                                        <small class="text-muted">{{ drawing.get_drawing_type_display }}</small>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-muted">Чертежи не добавлены</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Спецификации и контроль качества -->
+            <div class="row">
+                <!-- Спецификации -->
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-list-alt me-2"></i>
+                                Спецификации ({{ specifications.count }})
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if specifications %}
+                            <div class="list-group list-group-flush">
+                                {% for spec in specifications %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ spec.title }}</h6>
+                                            <small class="text-muted">{{ spec.get_specification_type_display }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-muted">Спецификации не добавлены</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Контроль качества -->
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-clipboard-check me-2"></i>
+                                Контроль качества ({{ quality_controls.count }})
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            {% if quality_controls %}
+                            <div class="list-group list-group-flush">
+                                {% for qc in quality_controls %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ qc.title }}</h6>
+                                            <small class="text-muted">{{ qc.get_qc_type_display }}</small>
+                                        </div>
+                                        <span class="badge bg-{% if qc.status == 'passed' %}success{% elif qc.status == 'failed' %}danger{% elif qc.status == 'in_progress' %}info{% else %}secondary{% endif %}">
+                                            {{ qc.get_status_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-muted">Контроль качества не добавлен</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Быстрые действия -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Быстрые действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'pto:technical_document_list' %}?project={{ project.pk }}" class="btn btn-outline-primary">
+                            <i class="fas fa-file-alt me-1"></i>
+                            Добавить документ
+                        </a>
+                        <a href="{% url 'pto:drawing_list' %}?project={{ project.pk }}" class="btn btn-outline-success">
+                            <i class="fas fa-drafting-compass me-1"></i>
+                            Добавить чертеж
+                        </a>
+                        <a href="{% url 'pto:specification_list' %}?project={{ project.pk }}" class="btn btn-outline-info">
+                            <i class="fas fa-list-alt me-1"></i>
+                            Добавить спецификацию
+                        </a>
+                        <a href="{% url 'pto:quality_control_list' %}?project={{ project.pk }}" class="btn btn-outline-warning">
+                            <i class="fas fa-clipboard-check me-1"></i>
+                            Добавить контроль качества
+                        </a>
+                        <hr>
+                        <a href="#" class="btn btn-outline-secondary">
+                            <i class="fas fa-sitemap me-1"></i>
+                            Управление структурой
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Статистика проекта
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase">Документы</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ documents.count }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-xs font-weight-bold text-success text-uppercase">Чертежи</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ drawings.count }}</div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="text-xs font-weight-bold text-info text-uppercase">Спецификации</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ specifications.count }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase">Контроль</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ quality_controls.count }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

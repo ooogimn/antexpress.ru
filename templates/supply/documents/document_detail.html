@@ -1,0 +1,240 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-file-earmark-text text-primary"></i>
+            Документ: {{ document.number }}
+        </h1>
+        <div class="btn-group">
+            <a href="{% url 'supply:documents:document_edit' document.pk %}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Редактировать
+            </a>
+            <a href="{% url 'supply:documents:document_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Назад к списку
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle"></i> Основная информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Номер документа</label>
+                                <p class="mb-0">{{ document.number }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Тип документа</label>
+                                <p class="mb-0">
+                                    <span class="badge bg-info">{{ document.document_type.name }}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Дата</label>
+                                <p class="mb-0">{{ document.date|date:"d.m.Y" }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Статус</label>
+                                <p class="mb-0">
+                                    {% if document.status == 'draft' %}
+                                        <span class="badge bg-secondary">Черновик</span>
+                                    {% elif document.status == 'pending' %}
+                                        <span class="badge bg-warning">На согласовании</span>
+                                    {% elif document.status == 'approved' %}
+                                        <span class="badge bg-success">Утвержден</span>
+                                    {% elif document.status == 'rejected' %}
+                                        <span class="badge bg-danger">Отклонен</span>
+                                    {% elif document.status == 'completed' %}
+                                        <span class="badge bg-primary">Выполнен</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ document.get_status_display }}</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Контрагент</label>
+                                <p class="mb-0">
+                                    {% if document.contractor %}
+                                        {{ document.contractor.name }}
+                                    {% else %}
+                                        <span class="text-muted">Не указан</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Сотрудник</label>
+                                <p class="mb-0">
+                                    {% if document.employee %}
+                                        {{ document.employee.get_full_name|default:document.employee.username }}
+                                    {% else %}
+                                        <span class="text-muted">Не указан</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if document.description %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Описание</label>
+                            <p class="mb-0">{{ document.description }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Позиции документа -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-list-ul"></i> Позиции документа
+                        <span class="badge bg-secondary ms-2">{{ total_items }}</span>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if items %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ТМЦ</th>
+                                        <th>Количество</th>
+                                        <th>Единица</th>
+                                        <th>Цена</th>
+                                        <th>Сумма</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ item.tmc.name }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ item.tmc.code }}</small>
+                                            </td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>{{ item.tmc.unit }}</td>
+                                            <td>{{ item.unit_price }} ₽</td>
+                                            <td>
+                                                <strong class="text-primary">{{ item.total_amount }} ₽</strong>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">Позиции не добавлены</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Статистика -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-calculator"></i> Статистика
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <div class="h4 text-primary mb-1">{{ total_items }}</div>
+                                <small class="text-muted">Позиций</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="h4 text-success mb-1">{{ total_amount }} ₽</div>
+                            <small class="text-muted">Общая сумма</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Действия -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-gear"></i> Действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if document.status == 'draft' %}
+                            <a href="{% url 'supply:documents:document_approve' document.pk %}" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Утвердить
+                            </a>
+                            <a href="{% url 'supply:documents:document_delete' document.pk %}" class="btn btn-danger">
+                                <i class="bi bi-trash"></i> Удалить
+                            </a>
+                        {% elif document.status == 'pending' %}
+                            <a href="{% url 'supply:documents:document_approve' document.pk %}" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Утвердить
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация о создании -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-clock"></i> История
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Создан</label>
+                        <p class="mb-0">{{ document.created_at|date:"d.m.Y H:i" }}</p>
+                    </div>
+                    {% if document.approved_by %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Утвержден</label>
+                            <p class="mb-0">
+                                {{ document.approved_by.get_full_name|default:document.approved_by.username }}
+                                <br>
+                                <small class="text-muted">{{ document.approved_at|date:"d.m.Y H:i" }}</small>
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}

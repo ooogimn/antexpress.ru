@@ -1,0 +1,323 @@
+{% extends 'lawyers/base.html' %}
+{% load static %}
+
+{% block title %}{% if object %}Редактирование документа{% else %}Новый документ{% endif %} - Юридический отдел{% endblock %}
+
+{% block content %}
+<div class="lawyers-content">
+    <div class="lawyers-header">
+        <h1>{% if object %}Редактирование документа{% else %}Новый документ{% endif %}</h1>
+        <p>{% if object %}Внесите изменения в юридический документ{% else %}Создайте новый юридический документ или шаблон{% endif %}</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- Название -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label fw-bold">
+                                    {{ form.title.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.title.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Введите краткое и понятное название документа</small>
+                            </div>
+
+                            <!-- Категория и Версия -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label fw-bold">
+                                    {{ form.category.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.category.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.version.id_for_label }}" class="form-label fw-bold">
+                                    {{ form.version.label }}
+                                </label>
+                                {{ form.version }}
+                                {% if form.version.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.version.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Формат: 1.0, 2.1, etc.</small>
+                            </div>
+
+                            <!-- Описание -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label fw-bold">
+                                    {{ form.description.label }}
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.description.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Краткое описание назначения и содержания документа</small>
+                            </div>
+
+                            <!-- Файл -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.file.id_for_label }}" class="form-label fw-bold">
+                                    {{ form.file.label }} {% if not object %}<span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {% if object and object.file %}
+                                    <div class="current-file mb-2">
+                                        <div class="alert alert-info">
+                                            <i class="fas fa-file me-2"></i>
+                                            <strong>Текущий файл:</strong> {{ object.file.name|slice:"-50:" }}
+                                            <a href="{{ object.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary ms-2">
+                                                <i class="fas fa-eye me-1"></i>Просмотр
+                                            </a>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                {{ form.file }}
+                                {% if form.file.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.file.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">
+                                    Поддерживаемые форматы: PDF, DOC, DOCX, XLS, XLSX. Максимальный размер: 10 МБ
+                                </small>
+                            </div>
+
+                            <!-- Теги -->
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.tags.id_for_label }}" class="form-label fw-bold">
+                                    {{ form.tags.label }}
+                                </label>
+                                {{ form.tags }}
+                                {% if form.tags.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.tags.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Разделяйте теги запятыми для удобного поиска</small>
+                            </div>
+
+                            <!-- Проект СМР -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.smr.id_for_label }}" class="form-label fw-bold">
+                                    {{ form.smr.label }}
+                                </label>
+                                {{ form.smr }}
+                                {% if form.smr.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.smr.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <small class="form-text text-muted">Выберите связанный проект СМР, если необходимо</small>
+                            </div>
+
+                            <!-- Флаги -->
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mb-2">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                        {{ form.is_active.label }}
+                                    </label>
+                                    {% if form.is_active.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.is_active.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="form-check">
+                                    {{ form.is_template }}
+                                    <label class="form-check-label" for="{{ form.is_template.id_for_label }}">
+                                        {{ form.is_template.label }}
+                                    </label>
+                                    {% if form.is_template.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.is_template.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <small class="form-text text-muted d-block mt-2">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Шаблоны используются как основа для создания новых документов
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <a href="{% url 'lawyers:legal-document-list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Назад к списку
+                            </a>
+                            
+                            <div>
+                                {% if object %}
+                                    <a href="{% url 'lawyers:legal-document-detail' object.pk %}" class="btn btn-outline-info me-2">
+                                        <i class="fas fa-eye me-2"></i>Просмотр
+                                    </a>
+                                {% endif %}
+                                
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>
+                                    {% if object %}Сохранить изменения{% else %}Создать документ{% endif %}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Подсказки -->
+            <div class="card mt-4 border-info">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Полезные советы
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-info">Для документов:</h6>
+                            <ul class="small text-muted">
+                                <li>Используйте понятные названия</li>
+                                <li>Добавляйте теги для поиска</li>
+                                <li>Указывайте актуальную версию</li>
+                                <li>Связывайте с проектами СМР</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-info">Для шаблонов:</h6>
+                            <ul class="small text-muted">
+                                <li>Отмечайте флажок "Шаблон"</li>
+                                <li>Используйте общие названия</li>
+                                <li>Добавляйте подробное описание</li>
+                                <li>Применяйте систематические теги</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+.form-label {
+    color: #2c3e50;
+    margin-bottom: 8px;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: #3498db;
+    border-color: #3498db;
+}
+
+.current-file .alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.invalid-feedback {
+    font-size: 0.875rem;
+    color: #dc3545;
+}
+
+.form-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.card-header {
+    border-radius: 12px 12px 0 0;
+    border: none;
+}
+</style>
+
+<script>
+// Автоматическое заполнение версии при создании нового документа
+{% if not object %}
+document.addEventListener('DOMContentLoaded', function() {
+    const versionField = document.getElementById('{{ form.version.id_for_label }}');
+    if (versionField && !versionField.value) {
+        versionField.value = '1.0';
+    }
+});
+{% endif %}
+
+// Предварительный просмотр названия файла
+document.getElementById('{{ form.file.id_for_label }}').addEventListener('change', function() {
+    const fileName = this.files[0]?.name;
+    if (fileName) {
+        const titleField = document.getElementById('{{ form.title.id_for_label }}');
+        if (!titleField.value) {
+            // Убираем расширение файла и делаем первое слово заглавным
+            const nameWithoutExt = fileName.replace(/\.[^/.]+$/, '');
+            titleField.value = nameWithoutExt.charAt(0).toUpperCase() + nameWithoutExt.slice(1);
+        }
+    }
+});
+</script>
+{% endblock %}

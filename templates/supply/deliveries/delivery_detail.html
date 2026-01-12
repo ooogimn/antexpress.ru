@@ -1,0 +1,357 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delivery-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .delivery-status {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-planned { background-color: #fff3cd; color: #856404; }
+    .status-in_transit { background-color: #cce5ff; color: #004085; }
+    .status-delivered { background-color: #d4edda; color: #155724; }
+    .status-cancelled { background-color: #f8d7da; color: #721c24; }
+    
+    .delivery-type {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .type-incoming { background-color: #d1ecf1; color: #0c5460; }
+    .type-outgoing { background-color: #f8d7da; color: #721c24; }
+    
+    .amount-display {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #28a745;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        border-top: none;
+        font-weight: 600;
+        color: #495057;
+    }
+    
+    .amount-cell {
+        text-align: right;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .info-card {
+        border-left: 4px solid #007bff;
+        background-color: #f8f9fa;
+    }
+    
+    .transport-card {
+        border-left: 4px solid #28a745;
+        background-color: #f8f9fa;
+    }
+    
+    .warehouse-info {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock extra_css %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок доставки -->
+    <div class="delivery-header">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h2 mb-2">
+                    <i class="bi bi-truck"></i> Доставка {{ delivery.number }}
+                </h1>
+                <p class="mb-0 opacity-75">
+                    Создана {{ delivery.created_at|date:"d.m.Y в H:i" }} пользователем {{ delivery.created_by.get_full_name|default:delivery.created_by.username }}
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <span class="delivery-status status-{{ delivery.status }}">
+                    {{ delivery.get_status_display }}
+                </span>
+                <br>
+                <span class="delivery-type type-{{ delivery.delivery_type }} mt-2">
+                    {{ delivery.get_delivery_type_display }}
+                </span>
+                <div class="mt-3">
+                    <a href="{% url 'supply:deliveries:delivery_edit' delivery.pk %}" class="btn btn-light me-2">
+                        <i class="bi bi-pencil"></i> Редактировать
+                    </a>
+                    <a href="{% url 'supply:deliveries:delivery_list' %}" class="btn btn-outline-light">
+                        <i class="bi bi-arrow-left"></i> Назад
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <!-- Информация о доставке -->
+            <div class="card info-card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Информация о доставке
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5">Номер:</dt>
+                                <dd class="col-sm-7"><strong>{{ delivery.number }}</strong></dd>
+                                
+                                <dt class="col-sm-5">Тип доставки:</dt>
+                                <dd class="col-sm-7">
+                                    <span class="delivery-type type-{{ delivery.delivery_type }}">
+                                        {{ delivery.get_delivery_type_display }}
+                                    </span>
+                                </dd>
+                                
+                                <dt class="col-sm-5">Контрагент:</dt>
+                                <dd class="col-sm-7">{{ delivery.contractor.name }}</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5">Планируемая дата:</dt>
+                                <dd class="col-sm-7">{{ delivery.planned_date|date:"d.m.Y" }}</dd>
+                                
+                                <dt class="col-sm-5">Фактическая дата:</dt>
+                                <dd class="col-sm-7">
+                                    {% if delivery.actual_date %}
+                                        {{ delivery.actual_date|date:"d.m.Y" }}
+                                    {% else %}
+                                        <span class="text-muted">Не указана</span>
+                                    {% endif %}
+                                </dd>
+                                
+                                <dt class="col-sm-5">Проект СМР:</dt>
+                                <dd class="col-sm-7">
+                                    {% if delivery.smr %}
+                                        <span class="badge bg-info">{{ delivery.smr.name }}</span>
+                                    {% else %}
+                                        <span class="text-muted">Не привязан</span>
+                                    {% endif %}
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                    
+                    {% if delivery.notes %}
+                        <div class="mt-3">
+                            <strong>Примечания:</strong>
+                            <p class="mb-0">{{ delivery.notes }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Информация о складах -->
+            {% if delivery.warehouse_from or delivery.warehouse_to %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-building"></i> Информация о складах
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% if delivery.warehouse_from %}
+                                <div class="col-md-6">
+                                    <div class="warehouse-info">
+                                        <h6 class="text-danger">
+                                            <i class="bi bi-arrow-up-right"></i> Склад отправитель
+                                        </h6>
+                                        <p class="mb-0">{{ delivery.warehouse_from.name }}</p>
+                                        {% if delivery.warehouse_from.address %}
+                                            <small class="text-muted">{{ delivery.warehouse_from.address }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {% if delivery.warehouse_to %}
+                                <div class="col-md-6">
+                                    <div class="warehouse-info">
+                                        <h6 class="text-success">
+                                            <i class="bi bi-arrow-down-left"></i> Склад получатель
+                                        </h6>
+                                        <p class="mb-0">{{ delivery.warehouse_to.name }}</p>
+                                        {% if delivery.warehouse_to.address %}
+                                            <small class="text-muted">{{ delivery.warehouse_to.address }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Позиции доставки -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list-ul"></i> Позиции доставки
+                    </h5>
+                    <span class="badge bg-primary fs-6">{{ items.count }} позиций</span>
+                </div>
+                <div class="card-body">
+                    {% if items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ТМЦ</th>
+                                        <th>Количество</th>
+                                        <th>Цена за ед.</th>
+                                        <th>Сумма</th>
+                                        <th>Примечания</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ item.tmc.name }}</strong>
+                                            {% if item.tmc.subcategory.category %}
+                                                <br><small class="text-muted">{{ item.tmc.subcategory.category.name }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.quantity }} {{ item.tmc.unit|default:"шт" }}</td>
+                                        <td class="amount-cell">{{ item.unit_price|floatformat:2 }} ₽</td>
+                                        <td class="amount-cell">{{ item.total_amount|floatformat:2 }} ₽</td>
+                                        <td>
+                                            {% if item.notes %}
+                                                <small class="text-muted">{{ item.notes }}</small>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-exclamation-triangle text-muted fs-1"></i>
+                            <p class="text-muted">Позиции доставки не найдены</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Общая сумма -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-calculator"></i> Общая сумма
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="amount-display">{{ delivery.total_amount|floatformat:2 }} ₽</div>
+                </div>
+            </div>
+
+            <!-- Транспорт -->
+            {% if delivery.vehicle_info or delivery.driver_info %}
+                <div class="card transport-card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-truck"></i> Транспорт
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if delivery.vehicle_info %}
+                            <div class="mb-2">
+                                <strong>Транспорт:</strong>
+                                <p class="mb-0">{{ delivery.vehicle_info }}</p>
+                            </div>
+                        {% endif %}
+                        {% if delivery.driver_info %}
+                            <div class="mb-0">
+                                <strong>Водитель:</strong>
+                                <p class="mb-0">{{ delivery.driver_info }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Действия -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> Действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'supply:deliveries:delivery_edit' delivery.pk %}" 
+                           class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Редактировать
+                        </a>
+                        
+                        {% if delivery.status == 'planned' %}
+                            <form method="post" action="{% url 'supply:deliveries:delivery_edit' delivery.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="in_transit">
+                                <button type="submit" class="btn btn-info w-100">
+                                    <i class="bi bi-truck"></i> Отправить в путь
+                                </button>
+                            </form>
+                        {% endif %}
+                        
+                        {% if delivery.status == 'in_transit' %}
+                            <form method="post" action="{% url 'supply:deliveries:delivery_edit' delivery.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="delivered">
+                                <input type="hidden" name="actual_date" value="{% now 'Y-m-d' %}">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="bi bi-check-circle"></i> Отметить доставленной
+                                </button>
+                            </form>
+                        {% endif %}
+                        
+                        {% if delivery.status == 'planned' %}
+                            <a href="{% url 'supply:deliveries:delivery_delete' delivery.pk %}" 
+                               class="btn btn-danger"
+                               onclick="return confirm('Вы уверены, что хотите удалить эту доставку?')">
+                                <i class="bi bi-trash"></i> Удалить
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}
+

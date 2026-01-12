@@ -1,0 +1,131 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "admin/css/changelists.css" %}">
+  <style>
+    .redirect-message {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .redirect-message h2 {
+      margin: 0 0 15px 0;
+      font-size: 24px;
+    }
+    .redirect-message p {
+      margin: 0 0 20px 0;
+      font-size: 16px;
+      opacity: 0.9;
+    }
+    .redirect-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #5a6268;
+      transform: translateY(-2px);
+    }
+    .features-list {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      text-align: left;
+    }
+    .features-list h3 {
+      margin: 0 0 15px 0;
+      font-size: 18px;
+    }
+    .features-list ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .features-list li {
+      margin: 8px 0;
+      opacity: 0.9;
+    }
+    .icon {
+      margin-right: 8px;
+      font-size: 16px;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="redirect-message">
+  <h2>
+    <i class="icon">👥</i>
+    Управление сотрудниками
+  </h2>
+  <p>
+    Для удобной работы с сотрудниками используйте новый интерфейс с красивыми карточками
+  </p>
+  
+  <div class="features-list">
+    <h3>Возможности нового интерфейса:</h3>
+    <ul>
+      <li><i class="icon">📋</i> Красивые карточки сотрудников с фото и полной информацией</li>
+      <li><i class="icon">➕</i> Удобные формы создания и редактирования сотрудников</li>
+      <li><i class="icon">🔍</i> Детальная информация о сотруднике в одном месте</li>
+      <li><i class="icon">📱</i> Адаптивный дизайн для всех устройств</li>
+      <li><i class="icon">📊</i> Статистика и аналитика по сотрудникам</li>
+      <li><i class="icon">🖼️</i> Загрузка и отображение фотографий сотрудников</li>
+      <li><i class="icon">📄</i> Управление паспортными данными и документами</li>
+      <li><i class="icon">📞</i> Контактная информация (личная и рабочая)</li>
+    </ul>
+  </div>
+  
+  <div class="redirect-buttons">
+    <a href="{% url 'participants:employee_list' %}" class="btn btn-primary">
+      <i class="icon">👥</i>
+      Перейти к списку сотрудников
+    </a>
+    <a href="{% url 'participants:employee_create' %}" class="btn btn-primary">
+      <i class="icon">➕</i>
+      Добавить сотрудника
+    </a>
+    <a href="?standard=1" class="btn btn-secondary">
+      <i class="icon">⚙️</i>
+      Стандартный список
+    </a>
+  </div>
+</div>
+
+<div style="text-align: center; margin-top: 30px; color: #666;">
+  <p>
+    <i class="icon">💡</i>
+    <strong>Совет:</strong> Используйте новый интерфейс для более удобной работы с сотрудниками.
+    Стандартный список доступен по кнопке "Стандартный список".
+  </p>
+</div>
+{% endblock %} 

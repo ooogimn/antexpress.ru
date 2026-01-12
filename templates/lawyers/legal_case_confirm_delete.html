@@ -1,0 +1,199 @@
+{% extends 'lawyers/base.html' %}
+
+{% block lawyers_content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Подтверждение удаления
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-gavel fa-4x text-danger mb-3"></i>
+                    <h4 class="text-danger">Внимание!</h4>
+                    <p class="lead">Вы собираетесь удалить юридическое дело:</p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h5 class="alert-heading">{{ legal_case.title }}</h5>
+                    <hr>
+                    <div class="row text-start">
+                        <div class="col-md-6">
+                            <strong>Номер дела:</strong><br>
+                            {% if legal_case.case_number %}
+                                {{ legal_case.case_number }}
+                            {% else %}
+                                <span class="text-muted">Не указан</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Тип дела:</strong><br>
+                            {{ legal_case.get_case_type_display }}
+                        </div>
+                    </div>
+                    <div class="row text-start mt-2">
+                        <div class="col-md-6">
+                            <strong>Контрагент:</strong><br>
+                            {{ legal_case.counterparty }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Статус:</strong><br>
+                            {% if legal_case.status == 'open' %}
+                                <span class="badge bg-success">Открыто</span>
+                            {% elif legal_case.status == 'in_progress' %}
+                                <span class="badge bg-warning">В процессе</span>
+                            {% elif legal_case.status == 'pending' %}
+                                <span class="badge bg-secondary">Приостановлено</span>
+                            {% elif legal_case.status == 'resolved' %}
+                                <span class="badge bg-info">Разрешено</span>
+                            {% elif legal_case.status == 'closed' %}
+                                <span class="badge bg-dark">Закрыто</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row text-start mt-2">
+                        <div class="col-md-6">
+                            <strong>Дата начала:</strong><br>
+                            {{ legal_case.start_date|date:"d.m.Y" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Дата окончания:</strong><br>
+                            {% if legal_case.end_date %}
+                                {{ legal_case.end_date|date:"d.m.Y" }}
+                            {% else %}
+                                <span class="text-muted">Не указана</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if legal_case.description %}
+                        <div class="mt-2 text-start">
+                            <strong>Описание:</strong><br>
+                            <small class="text-muted">{{ legal_case.description|truncatechars:100 }}</small>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="alert alert-danger">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-exclamation-circle"></i> Это действие нельзя отменить!
+                    </h6>
+                    <p class="mb-0">
+                        После удаления все данные о юридическом деле будут безвозвратно утеряны.
+                        Убедитесь, что вы действительно хотите удалить это дело.
+                    </p>
+                </div>
+                
+                <!-- Связанные объекты -->
+                {% if legal_case.contract or legal_case.claim or legal_case.smr %}
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle"></i> Связанные объекты
+                        </h6>
+                        <div class="text-start">
+                            {% if legal_case.contract %}
+                                <div class="mb-1">
+                                    <strong>Договор:</strong> 
+                                    <a href="{% url 'lawyers:contract-detail' legal_case.contract.pk %}" 
+                                       class="text-decoration-none">
+                                        {{ legal_case.contract.contract_number }} - {{ legal_case.contract.title|truncatechars:40 }}
+                                    </a>
+                                </div>
+                            {% endif %}
+                            {% if legal_case.claim %}
+                                <div class="mb-1">
+                                    <strong>Претензия:</strong> 
+                                    <a href="{% url 'lawyers:claim-detail' legal_case.claim.pk %}" 
+                                       class="text-decoration-none">
+                                        {{ legal_case.claim.title|truncatechars:40 }}
+                                    </a>
+                                </div>
+                            {% endif %}
+                            {% if legal_case.smr %}
+                                <div class="mb-1">
+                                    <strong>Проект СМР:</strong> 
+                                    <span class="badge bg-secondary">{{ legal_case.smr.name }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <hr>
+                        <p class="mb-0 small">
+                            <i class="fas fa-lightbulb"></i> 
+                            <strong>Совет:</strong> Удаление юридического дела не повлияет на связанные договоры, 
+                            претензии или проекты СМР. Связи будут просто разорваны.
+                        </p>
+                    </div>
+                {% endif %}
+                
+                <!-- Форма удаления -->
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex gap-3 justify-content-center">
+                        <a href="{% url 'lawyers:legal-case-detail' legal_case.pk %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-arrow-left"></i> Отмена
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash"></i> Да, удалить дело
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Дополнительные действия -->
+                <div class="mt-4">
+                    <p class="text-muted small">
+                        Если вы хотите сохранить информацию о деле, но изменить его статус, 
+                        рассмотрите возможность изменения статуса на "Закрыто" вместо удаления.
+                    </p>
+                    <a href="{% url 'lawyers:legal-case-update' legal_case.pk %}" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-edit"></i> Редактировать вместо удаления
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Альтернативные действия -->
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb"></i> Альтернативные действия
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-archive fa-2x text-secondary mb-2"></i>
+                        <h6>Архивировать</h6>
+                        <p class="small text-muted">
+                            Измените статус на "Закрыто" для архивирования дела
+                        </p>
+                        <a href="{% url 'lawyers:legal-case-update' legal_case.pk %}" class="btn btn-outline-secondary btn-sm">
+                            Архивировать
+                        </a>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-copy fa-2x text-info mb-2"></i>
+                        <h6>Создать копию</h6>
+                        <p class="small text-muted">
+                            Создайте новое дело на основе текущего
+                        </p>
+                        <a href="{% url 'lawyers:legal-case-create' %}" class="btn btn-outline-info btn-sm">
+                            Создать копию
+                        </a>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-edit fa-2x text-warning mb-2"></i>
+                        <h6>Редактировать</h6>
+                        <p class="small text-muted">
+                            Внесите изменения в существующее дело
+                        </p>
+                        <a href="{% url 'lawyers:legal-case-update' legal_case.pk %}" class="btn btn-outline-warning btn-sm">
+                            Редактировать
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

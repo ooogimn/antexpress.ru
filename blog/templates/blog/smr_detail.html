@@ -1,0 +1,387 @@
+{% extends 'blog/base.html' %}
+{% load static %}
+
+{% block blog_content %}
+<div class="container-fluid">
+    <!-- Навигация -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'blog:smr_projects' %}">Проекты СМР</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ project.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Заголовок проекта -->
+    <div class="blog-header mb-4">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1><i class="fas fa-hard-hat"></i> {{ project.name }}</h1>
+                <p class="text-muted">{{ project.description }}</p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-{% if project.status == 'completed' %}success{% elif project.status == 'in_progress' %}warning{% elif project.status == 'planning' %}info{% else %}secondary{% endif %} fs-6">
+                    {{ project.get_status_display }}
+                </span>
+                <br>
+                <span class="badge bg-{% if project.priority == 'critical' %}danger{% elif project.priority == 'high' %}warning{% elif project.priority == 'medium' %}info{% else %}secondary{% endif %} fs-6 mt-1">
+                    {{ project.get_priority_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <!-- Прогресс проекта -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line"></i> Прогресс проекта
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <h3 class="text-primary">{{ project.completion_percentage|default:0 }}%</h3>
+                            <small class="text-muted">Готовность</small>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="text-success">{{ project.tasks_completed|default:0 }}</h3>
+                            <small class="text-muted">Задач выполнено</small>
+                        </div>
+                        <div class="col-4">
+                            <h3 class="text-warning">{{ project.tasks_total|default:0 }}</h3>
+                            <small class="text-muted">Всего задач</small>
+                        </div>
+                    </div>
+                    
+                    <div class="progress mb-3" style="height: 25px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {{ project.completion_percentage|default:0 }}%" 
+                             aria-valuenow="{{ project.completion_percentage|default:0 }}" 
+                             aria-valuemin="0" aria-valuemax="100">
+                            {{ project.completion_percentage|default:0 }}%
+                        </div>
+                    </div>
+                    
+                    {% if user.is_staff %}
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#updateProgressModal">
+                            <i class="fas fa-edit"></i> Обновить прогресс
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Детали проекта -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Детали проекта
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-map-marker-alt text-primary"></i> Локация:</h6>
+                            <p class="text-muted">{{ project.location|default:"Не указана" }}</p>
+                            
+                            <h6><i class="fas fa-user text-primary"></i> Менеджер проекта:</h6>
+                            <p class="text-muted">{{ project.manager.get_full_name|default:project.manager.username }}</p>
+                            
+                            <h6><i class="text-primary">💰 Бюджет:</h6>
+                            <p class="text-muted">{{ project.budget|default:"Не указан" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-calendar text-primary"></i> Дата начала:</h6>
+                            <p class="text-muted">{{ project.start_date|date:"d.m.Y"|default:"Не указана" }}</p>
+                            
+                            <h6><i class="fas fa-flag-checkered text-primary"></i> Планируемая дата завершения:</h6>
+                            <p class="text-muted">{{ project.end_date|date:"d.m.Y"|default:"Не указана" }}</p>
+                            
+                            <h6><i class="fas fa-clock text-primary"></i> Создан:</h6>
+                            <p class="text-muted">{{ project.created_at|date:"d.m.Y H:i" }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if project.notes %}
+                        <div class="mt-3">
+                            <h6><i class="fas fa-sticky-note text-primary"></i> Заметки:</h6>
+                            <p class="text-muted">{{ project.notes|linebreaks }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Отзывы о проекте -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-star"></i> Отзывы о проекте
+                    </h5>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addReviewModal">
+                        <i class="fas fa-plus"></i> Добавить отзыв
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% if project.reviews.all %}
+                        {% for review in project.reviews.all %}
+                            <div class="review-item mb-3 p-3 border rounded">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <strong>
+                                            {% if review.author %}
+                                                {{ review.author.get_full_name|default:review.author.username }}
+                                            {% else %}
+                                                {{ review.guest_name }}
+                                            {% endif %}
+                                        </strong>
+                                        <small class="text-muted ms-2">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                                    </div>
+                                    <div class="rating">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="fas fa-star text-warning"></i>
+                                            {% else %}
+                                                <i class="far fa-star text-muted"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="review-content">
+                                    {{ review.content|linebreaks }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center py-3">
+                            <i class="fas fa-star fa-2x mb-2"></i><br>
+                            Отзывов пока нет. Будьте первым!
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Сайдбар -->
+        <div class="col-lg-4">
+            <!-- Статистика -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar"></i> Статистика
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="stat-item">
+                                <h4 class="text-primary">{{ project.views_count|default:0 }}</h4>
+                                <small class="text-muted">Просмотров</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-item">
+                                <h4 class="text-success">{{ project.reviews.count }}</h4>
+                                <small class="text-muted">Отзывов</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            {% if user.is_staff %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-tools"></i> Управление
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#updateProgressModal">
+                                <i class="fas fa-chart-line"></i> Обновить прогресс
+                            </button>
+                            <a href="{% url 'admin:blog_projectprogress_change' project.id %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-edit"></i> Редактировать
+                            </a>
+                            <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteProjectModal">
+                                <i class="fas fa-trash"></i> Удалить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Похожие проекты -->
+            {% if similar_projects %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-link"></i> Похожие проекты
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% for similar in similar_projects %}
+                            <div class="similar-project mb-3">
+                                <h6>
+                                    <a href="{% url 'blog:smr_detail' similar.id %}" class="text-decoration-none">
+                                        {{ similar.name|truncatechars:40 }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    <span class="badge bg-{% if similar.status == 'completed' %}success{% elif similar.status == 'in_progress' %}warning{% elif similar.status == 'planning' %}info{% else %}secondary{% endif %}">
+                                        {{ similar.get_status_display }}
+                                    </span>
+                                    <span class="ms-2">{{ similar.completion_percentage|default:0 }}%</span>
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно обновления прогресса -->
+{% if user.is_staff %}
+<div class="modal fade" id="updateProgressModal" tabindex="-1" aria-labelledby="updateProgressModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="updateProgressModalLabel">Обновить прогресс проекта</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'blog:update_progress' project.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="completion_percentage" class="form-label">Процент готовности:</label>
+                        <input type="number" class="form-control" id="completion_percentage" name="completion_percentage" 
+                               min="0" max="100" value="{{ project.completion_percentage|default:0 }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Заметки:</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3">{{ project.notes|default:'' }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Обновить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Модальное окно добавления отзыва -->
+<div class="modal fade" id="addReviewModal" tabindex="-1" aria-labelledby="addReviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addReviewModalLabel">Добавить отзыв о проекте</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'blog:add_review' project.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    {% if not user.is_authenticated %}
+                        <div class="mb-3">
+                            <label for="guest_name" class="form-label">Ваше имя:</label>
+                            <input type="text" class="form-control" id="guest_name" name="guest_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="guest_email" class="form-label">Email:</label>
+                            <input type="email" class="form-control" id="guest_email" name="guest_email" required>
+                        </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="rating" class="form-label">Оценка:</label>
+                        <select class="form-select" id="rating" name="rating" required>
+                            <option value="">Выберите оценку</option>
+                            <option value="5">5 - Отлично</option>
+                            <option value="4">4 - Хорошо</option>
+                            <option value="3">3 - Удовлетворительно</option>
+                            <option value="2">2 - Плохо</option>
+                            <option value="1">1 - Очень плохо</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Ваш отзыв:</label>
+                        <textarea class="form-control" id="content" name="content" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления проекта -->
+{% if user.is_staff %}
+<div class="modal fade" id="deleteProjectModal" tabindex="-1" aria-labelledby="deleteProjectModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteProjectModalLabel">Удалить проект</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы уверены, что хотите удалить проект "{{ project.name }}"?</p>
+                <p class="text-danger"><small>Это действие нельзя отменить!</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <a href="{% url 'admin:blog_projectprogress_delete' project.id %}" class="btn btn-danger">Удалить</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .progress {
+        height: 25px;
+        border-radius: 12px;
+    }
+    
+    .progress-bar {
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 25px;
+        font-weight: 600;
+    }
+    
+    .review-item {
+        background-color: #f8f9fa;
+    }
+    
+    .rating .fa-star {
+        font-size: 14px;
+    }
+    
+    .stat-item h4 {
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+    
+    .stat-item small {
+        font-size: 0.875rem;
+    }
+    
+    .similar-project:not(:last-child) {
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 0.75rem;
+    }
+</style>
+{% endblock %}
+
+

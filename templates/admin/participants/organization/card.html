@@ -1,0 +1,607 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block extrahead %}{{ block.super }}
+<style>
+    .org-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .org-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .org-title {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0;
+    }
+    
+    .org-subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin: 0.5rem 0 0 0;
+    }
+    
+    .org-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .org-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .info-section {
+        background: rgba(255,255,255,0.1);
+        padding: 1.5rem;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+    }
+    
+    .info-section h3 {
+        margin: 0 0 1rem 0;
+        font-size: 1.3rem;
+        font-weight: 600;
+        border-bottom: 2px solid rgba(255,255,255,0.3);
+        padding-bottom: 0.5rem;
+    }
+    
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.8rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .info-label {
+        font-weight: 500;
+        opacity: 0.9;
+    }
+    
+    .info-value {
+        font-weight: 600;
+        text-align: right;
+    }
+    
+    .contacts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+    
+    .contact-card {
+        background: rgba(255,255,255,0.1);
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #4CAF50;
+    }
+    
+    .contact-name {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+    
+    .contact-details {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .documents-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .document-item {
+        background: rgba(255,255,255,0.1);
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        border-radius: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .document-info {
+        flex: 1;
+    }
+    
+    .document-title {
+        font-weight: 600;
+        margin-bottom: 0.3rem;
+    }
+    
+    .document-meta {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .btn-custom {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary-custom {
+        background: #4CAF50;
+        color: white;
+    }
+    
+    .btn-primary-custom:hover {
+        background: #45a049;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-secondary-custom {
+        background: rgba(255,255,255,0.2);
+        color: white;
+    }
+    
+    .btn-secondary-custom:hover {
+        background: rgba(255,255,255,0.3);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-danger-custom {
+        background: #f44336;
+        color: white;
+    }
+    
+    .btn-danger-custom:hover {
+        background: #da190b;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .status-active {
+        background: #4CAF50;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .status-inactive {
+        background: #f44336;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .status-suspended {
+        background: #ff9800;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .status-blacklisted {
+        background: #9c27b0;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    /* Стили для описания и примечаний */
+    .description-content,
+    .notes-content {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 0.5rem;
+        border-left: 4px solid #007bff;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    
+    .notes-content {
+        border-left-color: #ffc107;
+        background: rgba(255, 193, 7, 0.1);
+    }
+    
+    .description-content h1,
+    .description-content h2,
+    .description-content h3,
+    .description-content h4,
+    .description-content h5,
+    .description-content h6,
+    .notes-content h1,
+    .notes-content h2,
+    .notes-content h3,
+    .notes-content h4,
+    .notes-content h5,
+    .notes-content h6 {
+        margin-top: 0;
+        margin-bottom: 0.5rem;
+        color: white;
+    }
+    
+    .description-content p,
+    .notes-content p {
+        margin-bottom: 0.5rem;
+    }
+    
+    .description-content p:last-child,
+    .notes-content p:last-child {
+        margin-bottom: 0;
+    }
+
+    .documents-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .document-card {
+        background: rgba(255,255,255,0.15);
+        padding: 1.5rem;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid rgba(255,255,255,0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .document-card:hover {
+        background: rgba(255,255,255,0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .document-icon {
+        font-size: 2.5rem;
+        min-width: 60px;
+        text-align: center;
+    }
+    
+    .document-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .document-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        word-wrap: break-word;
+    }
+    
+    .document-meta {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        margin-bottom: 0.5rem;
+        line-height: 1.4;
+    }
+    
+    .document-type {
+        color: #FFD700;
+        font-weight: 500;
+    }
+    
+    .expired-badge {
+        background: #ff4444;
+        color: white;
+        padding: 0.2rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        margin-left: 0.5rem;
+    }
+    
+    .document-file-info {
+        font-size: 0.8rem;
+        opacity: 0.8;
+    }
+    
+    .file-type {
+        color: #87CEEB;
+        font-weight: 500;
+    }
+    
+    .file-size {
+        margin-left: 0.5rem;
+        opacity: 0.7;
+    }
+    
+    .document-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 140px;
+    }
+    
+    .document-actions .btn-custom {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+        min-width: 120px;
+    }
+    
+    .document-actions .btn-custom:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url 'admin:participants_organization_changelist' %}">Организации</a>
+    &rsaquo; Карточка организации
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="org-card">
+    <div class="org-header">
+        <div>
+            <h1 class="org-title">{{ organization.name }}</h1>
+            {% if organization.short_name %}
+                <p class="org-subtitle">{{ organization.short_name }}</p>
+            {% endif %}
+        </div>
+        <div class="org-badge">
+            {{ organization.get_organization_type_display }}
+        </div>
+    </div>
+    
+    <div class="org-info-grid">
+        <!-- Основная информация -->
+        <div class="info-section">
+            <h3>📋 Основная информация</h3>
+            <div class="info-item">
+                <span class="info-label">Статус:</span>
+                <span class="info-value">
+                    {% if organization.status == 'active' %}
+                        <span class="status-active">Активная</span>
+                    {% elif organization.status == 'inactive' %}
+                        <span class="status-inactive">Неактивная</span>
+                    {% elif organization.status == 'suspended' %}
+                        <span class="status-suspended">Приостановлена</span>
+                    {% elif organization.status == 'blacklisted' %}
+                        <span class="status-blacklisted">В черном списке</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Тип организации:</span>
+                <span class="info-value">{{ organization.get_organization_type_display }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Дата создания:</span>
+                <span class="info-value">{{ organization.created_at|date:"d.m.Y" }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Создал:</span>
+                <span class="info-value">{% if organization.created_by %}{{ organization.created_by.get_full_name|default:organization.created_by.username }}{% else %}Не указан{% endif %}</span>
+            </div>
+        </div>
+        
+        <!-- Контактная информация -->
+        <div class="info-section">
+            <h3>📞 Контактная информация</h3>
+            {% if organization.phone %}
+                <div class="info-item">
+                    <span class="info-label">Телефон:</span>
+                    <span class="info-value">{{ organization.phone }}</span>
+                </div>
+            {% endif %}
+            {% if organization.email %}
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ organization.email }}</span>
+                </div>
+            {% endif %}
+            {% if organization.website %}
+                <div class="info-item">
+                    <span class="info-label">Веб-сайт:</span>
+                    <span class="info-value">{{ organization.website }}</span>
+                </div>
+            {% endif %}
+            {% if organization.legal_address %}
+                <div class="info-item">
+                    <span class="info-label">Юридический адрес:</span>
+                    <span class="info-value">{{ organization.legal_address|truncatechars:30 }}</span>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Юридическая информация -->
+        <div class="info-section">
+            <h3>⚖️ Юридическая информация</h3>
+            {% if organization.inn %}
+                <div class="info-item">
+                    <span class="info-label">ИНН:</span>
+                    <span class="info-value">{{ organization.inn }}</span>
+                </div>
+            {% endif %}
+            {% if organization.kpp %}
+                <div class="info-item">
+                    <span class="info-label">КПП:</span>
+                    <span class="info-value">{{ organization.kpp }}</span>
+                </div>
+            {% endif %}
+            {% if organization.ogrn %}
+                <div class="info-item">
+                    <span class="info-label">ОГРН:</span>
+                    <span class="info-value">{{ organization.ogrn }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Описание и примечания -->
+    {% if organization.description or organization.notes %}
+        <div class="info-section">
+            {% if organization.description %}
+                <h3>📝 Описание</h3>
+                <div class="description-content">
+                    {{ organization.description|linebreaks }}
+                </div>
+            {% endif %}
+            
+            {% if organization.notes %}
+                <h3>📌 Примечания</h3>
+                <div class="notes-content">
+                    {{ organization.notes|linebreaks }}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+    
+    <!-- Контактные лица -->
+    {% if contacts %}
+        <div class="info-section">
+            <h3>👥 Контактные лица</h3>
+            <div class="contacts-grid">
+                {% for contact in contacts %}
+                    <div class="contact-card">
+                        <div class="contact-name">{{ contact.employee.full_name }}</div>
+                        <div class="contact-details">
+                            {% if contact.position %}{{ contact.position }}<br>{% endif %}
+                            {% if contact.employee.phone %}{{ contact.employee.phone }}<br>{% endif %}
+                            {% if contact.employee.email %}{{ contact.employee.email }}{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Документы -->
+    {% if documents %}
+        <div class="info-section">
+            <h3>📄 Документы</h3>
+            <div class="documents-grid">
+                {% for doc in documents %}
+                    <div class="document-card">
+                        <div class="document-icon">
+                            {{ doc.file_icon }}
+                        </div>
+                        <div class="document-info">
+                            <div class="document-title">{{ doc.title }}</div>
+                            <div class="document-meta">
+                                <span class="document-type">{{ doc.get_document_type_display }}</span>
+                                {% if doc.number %} | {{ doc.number }}{% endif %}
+                                {% if doc.issue_date %} | Выдан: {{ doc.issue_date|date:"d.m.Y" }}{% endif %}
+                                {% if doc.expiry_date %} | Действует до: {{ doc.expiry_date|date:"d.m.Y" }}{% endif %}
+                                {% if doc.is_expired %}
+                                    <span class="expired-badge">Истек</span>
+                                {% endif %}
+                            </div>
+                            <div class="document-file-info">
+                                <span class="file-type">{{ doc.file_type_display }}</span>
+                                {% if doc.file %}
+                                    <span class="file-size">{{ doc.file.size|filesizeformat }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="document-actions">
+                            {% if doc.file %}
+                                <a href="{{ doc.file.url }}" class="btn-custom btn-secondary-custom" target="_blank" title="Открыть документ">
+                                    👁️ Просмотр
+                                </a>
+                                <a href="{{ doc.file.url }}" class="btn-custom btn-primary-custom" download title="Скачать документ">
+                                    ⬇️ Скачать
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'participants:organization_document_edit' doc.pk %}" class="btn-custom btn-secondary-custom" title="Редактировать документ">
+                                ✏️ Изменить
+                            </a>
+                            <a href="{% url 'participants:organization_document_delete' doc.pk %}" class="btn-custom btn-danger-custom" title="Удалить документ">
+                                🗑️ Удалить
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Сотрудники -->
+    {% if employees %}
+        <div class="info-section">
+            <h3>👷 Сотрудники ({{ employees.count }})</h3>
+            <div class="contacts-grid">
+                {% for employee in employees|slice:":6" %}
+                    <div class="contact-card">
+                        <div class="contact-name">{{ employee.full_name }}</div>
+                        <div class="contact-details">
+                            {{ employee.get_employee_type_display }}
+                            {% if employee.position %}<br>{{ employee.position }}{% endif %}
+                            {% if employee.phone %}<br>{{ employee.phone }}{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if employees.count > 6 %}
+                <p style="text-align: center; margin-top: 1rem; opacity: 0.8;">
+                    И еще {{ employees.count|add:"-6" }} сотрудников...
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+    
+    <!-- Кнопки действий -->
+    <div class="action-buttons">
+        {% if has_change_permission %}
+            <a href="{% url 'admin:participants_organization_change' organization.pk %}" class="btn-custom btn-primary-custom">
+                ✏️ Редактировать
+            </a>
+        {% endif %}
+        <a href="{% url 'participants:organization_employees' organization.pk %}" class="btn-custom btn-secondary-custom">
+            👥 Управление сотрудниками
+        </a>
+        <a href="{% url 'admin:participants_organization_changelist' %}" class="btn-custom btn-secondary-custom">
+            📋 К списку
+        </a>
+        {% if has_delete_permission %}
+            <a href="{% url 'admin:participants_organization_delete' organization.pk %}" class="btn-custom btn-danger-custom">
+                🗑️ Удалить
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

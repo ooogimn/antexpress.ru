@@ -1,0 +1,410 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ project.name }} - Галерея{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок проекта -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'production:landing_projects' %}">Проекты</a></li>
+                    <li class="breadcrumb-item active">{{ project.name }}</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h2 mb-2">{{ project.name }}</h1>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-map-marker-alt me-2"></i>{{ project.address }}
+                    </p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-{% if project.status == 'completed' %}success{% elif project.status == 'in_progress' %}warning{% else %}secondary{% endif %} fs-6">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Описание проекта -->
+    {% if project.description %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-info-circle me-2"></i>Описание проекта
+                    </h5>
+                    <p class="card-text">{{ project.description }}</p>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>Начало: {{ project.start_date|date:"d.m.Y" }}
+                            </small>
+                        </div>
+                        {% if project.end_date %}
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-check me-1"></i>Завершение: {{ project.end_date|date:"d.m.Y" }}
+                            </small>
+                        </div>
+                        {% endif %}
+                        {% if project.planned_cost %}
+                        <div class="col-md-3">
+                            <small class="text-muted">
+                                <i class="fas fa-ruble-sign me-1"></i>Стоимость: {{ project.planned_cost|floatformat:0 }} ₽
+                            </small>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Фотографии -->
+    {% if photos %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="mb-4">
+                <i class="fas fa-images text-primary me-2"></i>Фотографии проекта
+            </h3>
+            
+            <div class="row g-4">
+                {% for photo in photos %}
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="gallery-item photo-item" data-bs-toggle="modal" data-bs-target="#photoModal{{ photo.id }}">
+                        <div class="gallery-image-container">
+                            <img src="{{ photo.file.url }}" class="gallery-image" alt="{{ photo.title|default:project.name }}">
+                            {% if photo.is_featured %}
+                            <div class="featured-badge">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            {% endif %}
+                            <div class="gallery-overlay">
+                                <div class="overlay-content">
+                                    <i class="fas fa-search-plus fa-2x"></i>
+                                    {% if photo.title %}
+                                    <p class="mt-2 mb-0">{{ photo.title }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if photo.title or photo.description %}
+                        <div class="gallery-caption p-3">
+                            {% if photo.title %}
+                            <h6 class="mb-1">{{ photo.title }}</h6>
+                            {% endif %}
+                            {% if photo.description %}
+                            <p class="text-muted small mb-0">{{ photo.description|truncatewords:10 }}</p>
+                            {% endif %}
+                            
+                            <!-- Кнопки управления -->
+                            <div class="media-controls mt-2">
+                                <a href="{% url 'production:project_media_edit' photo.id %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'production:project_media_delete' photo.id %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- Кнопки управления для файлов без описания -->
+                        <div class="gallery-caption p-3">
+                            <div class="media-controls">
+                                <a href="{% url 'production:project_media_edit' photo.id %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'production:project_media_delete' photo.id %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Модальное окно для фото -->
+                <div class="modal fade" id="photoModal{{ photo.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    {% if photo.title %}{{ photo.title }}{% else %}Фото проекта{% endif %}
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <img src="{{ photo.file.url }}" class="img-fluid" alt="{{ photo.title|default:project.name }}">
+                                {% if photo.description %}
+                                <div class="mt-3">
+                                    <p class="text-muted">{{ photo.description }}</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="modal-footer">
+                                <small class="text-muted">
+                                    Загружено: {{ photo.created_at|date:"d.m.Y H:i" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Видео -->
+    {% if videos %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <h3 class="mb-4">
+                <i class="fas fa-video text-primary me-2"></i>Видео проекта
+            </h3>
+            
+            <div class="row g-4">
+                {% for video in videos %}
+                <div class="col-lg-6 col-md-6">
+                    <div class="gallery-item video-item">
+                        <div class="gallery-video-container">
+                            <video controls class="gallery-video">
+                                <source src="{{ video.file.url }}" type="video/{{ video.file.name|slice:'-3:' }}">
+                                Ваш браузер не поддерживает видео.
+                            </video>
+                            <div class="video-overlay">
+                                <div class="overlay-content">
+                                    <i class="fas fa-play-circle fa-3x"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if video.title or video.description %}
+                        <div class="gallery-caption p-3">
+                            {% if video.title %}
+                            <h6 class="mb-1">{{ video.title }}</h6>
+                            {% endif %}
+                            {% if video.description %}
+                            <p class="text-muted small mb-0">{{ video.description|truncatewords:15 }}</p>
+                            {% endif %}
+                            
+                            <!-- Кнопки управления -->
+                            <div class="media-controls mt-2">
+                                <a href="{% url 'production:project_media_edit' video.id %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'production:project_media_delete' video.id %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- Кнопки управления для файлов без описания -->
+                        <div class="gallery-caption p-3">
+                            <div class="media-controls">
+                                <a href="{% url 'production:project_media_edit' video.id %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'production:project_media_delete' video.id %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Сообщение если нет медиафайлов -->
+    {% if not photos and not videos %}
+    <div class="row">
+        <div class="col-12 text-center">
+            <div class="empty-gallery py-5">
+                <i class="fas fa-images fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">Галерея пуста</h4>
+                <p class="text-muted">К данному проекту пока не добавлены фотографии или видео.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Навигация -->
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <a href="{% url 'production:landing_projects' %}" class="btn btn-outline-primary me-3">
+                <i class="fas fa-arrow-left me-2"></i>Назад к проектам
+            </a>
+            <a href="{% url 'production:project_media_upload' project.id %}" class="btn btn-success me-3">
+                <i class="fas fa-upload me-2"></i>Добавить файл
+            </a>
+            <a href="{% url 'production:smr_detail' project.id %}" class="btn btn-primary">
+                <i class="fas fa-info-circle me-2"></i>Подробнее о проекте
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.gallery-item {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.gallery-item:hover {
+    transform: translateY(-5px);
+}
+
+.gallery-image-container {
+    position: relative;
+    height: 250px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.gallery-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.gallery-item:hover .gallery-image {
+    transform: scale(1.05);
+}
+
+.gallery-video-container {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.gallery-video {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+.gallery-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.gallery-item:hover .gallery-overlay {
+    opacity: 1;
+}
+
+.overlay-content {
+    color: white;
+    text-align: center;
+}
+
+.featured-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: linear-gradient(135deg, #ffc107, #fd7e14);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.gallery-caption {
+    background: white;
+    border-radius: 0 0 10px 10px;
+    border: 1px solid #e9ecef;
+    border-top: none;
+}
+
+.video-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.gallery-item:hover .video-overlay {
+    opacity: 1;
+}
+
+.empty-gallery {
+    background: #f8f9fa;
+    border-radius: 15px;
+}
+
+.media-controls {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.media-controls .btn {
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+}
+
+.media-controls .btn:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .gallery-image-container {
+        height: 200px;
+    }
+    
+    .gallery-caption {
+        padding: 1rem !important;
+    }
+}
+</style>
+
+<script>
+// Автоматическое воспроизведение видео при клике
+document.addEventListener('DOMContentLoaded', function() {
+    const videos = document.querySelectorAll('.gallery-video');
+    
+    videos.forEach(video => {
+        video.addEventListener('click', function() {
+            if (video.paused) {
+                video.play();
+            } else {
+                video.pause();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

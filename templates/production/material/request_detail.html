@@ -1,0 +1,117 @@
+{% extends 'production/base.html' %}
+
+{% block production_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-box-seam"></i> {{ material_request.title }}</h2>
+            <div>
+                <a href="{% url 'production:material_request_edit' material_request.pk %}" class="btn btn-production btn-primary">
+                    <i class="fas fa-edit"></i> Редактировать
+                </a>
+                <a href="{% url 'production:material_request_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Назад к списку
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Основная информация</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Материал:</strong> {{ material_request.material.name }}</p>
+                        <p><strong>Количество:</strong> {{ material_request.quantity }} {{ material_request.material.unit }}</p>
+                        <p><strong>Склад:</strong> {{ material_request.warehouse.name }}</p>
+                        <p><strong>Статус:</strong> 
+                            <span class="badge bg-{% if material_request.status == 'approved' %}success{% elif material_request.status == 'pending' %}warning{% elif material_request.status == 'new' %}secondary{% else %}info{% endif %}">
+                                {{ material_request.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Запросил:</strong> {{ material_request.requested_by.get_full_name|default:material_request.requested_by.username }}</p>
+                        <p><strong>Дата запроса:</strong> {{ material_request.requested_at|date:"d.m.Y H:i" }}</p>
+                        {% if material_request.approved_by %}
+                            <p><strong>Одобрил:</strong> {{ material_request.approved_by.get_full_name|default:material_request.approved_by.username }}</p>
+                            <p><strong>Дата одобрения:</strong> {{ material_request.approved_at|date:"d.m.Y H:i" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if material_request.description %}
+                    <hr>
+                    <p><strong>Описание:</strong></p>
+                    <p>{{ material_request.description }}</p>
+                {% endif %}
+                
+                {% if material_request.notes %}
+                    <hr>
+                    <p><strong>Примечания:</strong></p>
+                    <p>{{ material_request.notes }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-clipboard-check"></i> Связанный наряд</h5>
+            </div>
+            <div class="card-body">
+                {% if material_request.work_order %}
+                    <p><strong>Наряд:</strong> {{ material_request.work_order.title }}</p>
+                    <p><strong>Статус:</strong> 
+                        <span class="badge bg-{% if material_request.work_order.status == 'completed' %}success{% elif material_request.work_order.status == 'in_progress' %}warning{% elif material_request.work_order.status == 'new' %}secondary{% else %}info{% endif %}">
+                            {{ material_request.work_order.get_status_display }}
+                        </span>
+                    </p>
+                    <p><strong>Прогресс:</strong> {{ material_request.work_order.progress|default:0 }}%</p>
+                    <a href="{% url 'production:work_order_detail' material_request.work_order.pk %}" class="btn btn-production btn-sm w-100">
+                        <i class="fas fa-eye"></i> Просмотреть наряд
+                    </a>
+                {% else %}
+                    <p class="text-muted">Наряд не привязан</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-cogs"></i> Действия</h5>
+            </div>
+            <div class="card-body">
+                {% if material_request.status == 'new' %}
+                    <button class="btn btn-success w-100 mb-2">
+                        <i class="fas fa-check"></i> Одобрить
+                    </button>
+                    <button class="btn btn-warning w-100 mb-2">
+                        <i class="fas fa-clock"></i> В обработку
+                    </button>
+                {% elif material_request.status == 'approved' %}
+                    <button class="btn btn-info w-100 mb-2">
+                        <i class="fas fa-play"></i> В обработку
+                    </button>
+                {% elif material_request.status == 'in_progress' %}
+                    <button class="btn btn-success w-100 mb-2">
+                        <i class="fas fa-check-double"></i> Завершить
+                    </button>
+                {% endif %}
+                
+                {% if material_request.status != 'cancelled' and material_request.status != 'completed' %}
+                    <button class="btn btn-danger w-100">
+                        <i class="fas fa-times"></i> Отменить
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

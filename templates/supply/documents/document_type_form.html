@@ -1,0 +1,150 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-section h5 {
+        color: #495057;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .help-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+</style>
+{% endblock extra_css %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-tags text-primary"></i>
+            {% if action == 'create' %}
+                Создание типа документа
+            {% else %}
+                Редактирование типа документа
+            {% endif %}
+        </h1>
+        <a href="{% url 'supply:documents:document_type_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-pencil-square"></i>
+                        {% if action == 'create' %}
+                            Создание нового типа документа
+                        {% else %}
+                            Редактирование типа документа: {{ document_type.name }}
+                        {% endif %}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="documentTypeForm">
+                        {% csrf_token %}
+                        
+                        <!-- Основная информация -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-info-circle"></i> Основная информация</h5>
+                            <div class="mb-3">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">
+                                    Название <span class="text-danger">*</span>
+                                </label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.name.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">Название типа документа</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    Описание
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.description.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">Подробное описание типа документа</div>
+                            </div>
+                        </div>
+
+                        <!-- Статус -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-toggle-on"></i> Статус</h5>
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                        Тип документа активен
+                                    </label>
+                                </div>
+                                <div class="help-text">Активные типы документов могут использоваться при создании документов</div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'supply:documents:document_type_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 
+                                {% if action == 'create' %}
+                                    Создать тип документа
+                                {% else %}
+                                    Сохранить изменения
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    document.getElementById('documentTypeForm').addEventListener('submit', function(e) {
+        const name = document.getElementById('{{ form.name.id_for_label }}').value.trim();
+        
+        if (!name) {
+            e.preventDefault();
+            alert('Заполните название типа документа');
+            return false;
+        }
+        
+        // Проверка длины названия
+        if (name.length > 100) {
+            e.preventDefault();
+            alert('Название не должно превышать 100 символов');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock extra_js %}

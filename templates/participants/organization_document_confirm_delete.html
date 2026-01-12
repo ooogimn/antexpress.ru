@@ -1,0 +1,122 @@
+{% extends 'participants/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+
+{% block participants_content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4>🗑️ Удаление документа</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h5>⚠️ Внимание!</h5>
+                    <p>Вы собираетесь удалить документ организации. Это действие нельзя отменить.</p>
+                </div>
+                
+                <div class="document-info">
+                    <h5>Информация о документе:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Название:</strong> {{ document.title }}</p>
+                            <p><strong>Тип:</strong> {{ document.get_document_type_display }}</p>
+                            {% if document.number %}
+                                <p><strong>Номер:</strong> {{ document.number }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {% if document.issue_date %}
+                                <p><strong>Дата выдачи:</strong> {{ document.issue_date|date:"d.m.Y" }}</p>
+                            {% endif %}
+                            {% if document.expiry_date %}
+                                <p><strong>Действует до:</strong> {{ document.expiry_date|date:"d.m.Y" }}</p>
+                            {% endif %}
+                            {% if document.file %}
+                                <p><strong>Файл:</strong> {{ document.file.name|slice:"-30:" }}</p>
+                                <p><strong>Тип файла:</strong> {{ document.file_type_display }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if document.notes %}
+                        <p><strong>Примечания:</strong> {{ document.notes }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="organization-info mt-3">
+                    <h5>Организация:</h5>
+                    <p><strong>{{ organization.name }}</strong></p>
+                </div>
+                
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            🗑️ Удалить документ
+                        </button>
+                        <a href="{% url 'participants:organization_card_detail' organization.pk %}" class="btn btn-secondary">
+                            🔙 Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    border-radius: 15px;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+    border: none;
+}
+
+.card-header h4 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+
+.document-info {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 10px;
+    border-left: 4px solid #ffc107;
+}
+
+.organization-info {
+    background: #e3f2fd;
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid #2196f3;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0.5rem 1.5rem;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+    border: none;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+</style>
+{% endblock participants_content %} 

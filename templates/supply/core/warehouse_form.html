@@ -1,0 +1,246 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-section h5 {
+        color: #495057;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .help-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .status-toggle {
+        background-color: #e9ecef;
+        border-radius: 0.375rem;
+        padding: 0.75rem;
+        margin-top: 0.5rem;
+    }
+    
+    .card {
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        border: none;
+    }
+    
+    .card-header {
+        background-color: #f8f9fc;
+        border-bottom: 1px solid #e3e6f0;
+    }
+</style>
+{% endblock extra_css %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-building text-success"></i>
+            {% if action == 'create' %}
+                Создание склада
+            {% else %}
+                Редактирование склада
+            {% endif %}
+        </h1>
+        <a href="{% url 'supply:core:warehouse_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к складам
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-pencil-square"></i>
+                        {% if action == 'create' %}
+                            Создание нового склада
+                        {% else %}
+                            Редактирование склада: {{ warehouse.name }}
+                        {% endif %}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="warehouseForm">
+                        {% csrf_token %}
+                        
+                        <!-- Основная информация -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-info-circle"></i> Основная информация</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.name.id_for_label }}" class="form-label">
+                                            Название склада <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.name }}
+                                        {% if form.name.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.name.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Полное название склада</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.code.id_for_label }}" class="form-label">
+                                            Код склада <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.code }}
+                                        {% if form.code.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.code.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Уникальный код для идентификации склада</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.warehouse_type.id_for_label }}" class="form-label">
+                                            Тип склада <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.warehouse_type }}
+                                        {% if form.warehouse_type.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.warehouse_type.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Категория склада</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.manager.id_for_label }}" class="form-label">
+                                            Менеджер склада
+                                        </label>
+                                        {{ form.manager }}
+                                        {% if form.manager.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.manager.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Ответственное лицо за склад</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.address.id_for_label }}" class="form-label">
+                                    Адрес <span class="text-danger">*</span>
+                                </label>
+                                {{ form.address }}
+                                {% if form.address.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.address.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">Полный адрес склада</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    Описание
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.description.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">Дополнительная информация о складе</div>
+                            </div>
+                        </div>
+
+                        <!-- Статус -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-toggle-on"></i> Статус склада</h5>
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                        Склад активен
+                                    </label>
+                                </div>
+                                <div class="status-toggle">
+                                    <small class="text-muted">
+                                        <strong>Активный склад:</strong> Может использоваться для операций с ТМЦ<br>
+                                        <strong>Неактивный склад:</strong> Не участвует в операциях, но данные сохраняются
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'supply:core:warehouse_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> 
+                                {% if action == 'create' %}
+                                    Создать склад
+                                {% else %}
+                                    Сохранить изменения
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    document.getElementById('warehouseForm').addEventListener('submit', function(e) {
+        const name = document.getElementById('{{ form.name.id_for_label }}').value.trim();
+        const code = document.getElementById('{{ form.code.id_for_label }}').value.trim();
+        const address = document.getElementById('{{ form.address.id_for_label }}').value.trim();
+        const warehouseType = document.getElementById('{{ form.warehouse_type.id_for_label }}').value;
+        
+        if (!name || !code || !address || !warehouseType) {
+            e.preventDefault();
+            alert('Заполните все обязательные поля');
+            return false;
+        }
+        
+        // Проверка длины кода
+        if (code.length > 10) {
+            e.preventDefault();
+            alert('Код склада не должен превышать 10 символов');
+            return false;
+        }
+    });
+    
+    // Автоматическое преобразование кода в верхний регистр
+    const codeInput = document.getElementById('{{ form.code.id_for_label }}');
+    if (codeInput) {
+        codeInput.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+    }
+});
+</script>
+{% endblock extra_js %}
+

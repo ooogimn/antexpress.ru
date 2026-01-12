@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок страницы -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-receipt text-primary me-2"></i>
+                Расход
+            </h1>
+            <p class="text-muted">Детальная информация о расходе</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'finance:expense_update' expense.pk %}" class="btn btn-warning">
+                <i class="fas fa-edit me-1"></i>Редактировать
+            </a>
+            <a href="{% url 'finance:expense_delete' expense.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash me-1"></i>Удалить
+            </a>
+            <a href="{% url 'finance:expense_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Назад к списку
+            </a>
+            <a href="{% url 'finance:dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-chart-line me-1"></i>Дашборд
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация о расходе -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Информация о расходе
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="card-title">{{ expense.get_category_display }}</h5>
+                            <p class="card-text">{{ expense.description }}</p>
+                            
+                            <div class="mb-3">
+                                <strong>Категория:</strong>
+                                {% if expense.category == 'materials' %}
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-boxes me-1"></i>{{ expense.get_category_display }}
+                                    </span>
+                                {% elif expense.category == 'equipment' %}
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-tools me-1"></i>{{ expense.get_category_display }}
+                                    </span>
+                                {% elif expense.category == 'services' %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-cogs me-1"></i>{{ expense.get_category_display }}
+                                    </span>
+                                {% elif expense.category == 'salary' %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-users me-1"></i>{{ expense.get_category_display }}
+                                    </span>
+                                {% elif expense.category == 'rent' %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-building me-1"></i>{{ expense.get_category_display }}
+                                    </span>
+                                {% elif expense.category == 'utilities' %}
+                                    <span class="badge bg-dark">
+                                        <i class="fas fa-bolt me-1"></i>{{ expense.get_category_display }}
+                                    </span>
+                                {% elif expense.category == 'transport' %}
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-truck me-1"></i>{{ expense.get_category_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">
+                                        <i class="fas fa-ellipsis-h me-1"></i>{{ expense.get_category_display }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>СМР:</strong>
+                                <span class="badge bg-primary">{{ expense.project.name }}</span>
+                            </div>
+                            
+                            {% if expense.work_order %}
+                            <div class="mb-3">
+                                <strong>Наряд на работу:</strong>
+                                <div>{{ expense.work_order.title }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Финансовые показатели</h6>
+                                    
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Сумма:</span>
+                                        <strong class="text-danger">{{ expense.amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <strong>Дата расхода:</strong>
+                                        <div>{{ expense.expense_date|date:"d.m.Y" }}</div>
+                                    </div>
+                                    
+                                    {% if expense.receipt_number %}
+                                    <div class="mb-3">
+                                        <strong>Номер чека:</strong>
+                                        <div>{{ expense.receipt_number }}</div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="mb-3">
+                                        <strong>Создал:</strong>
+                                        <div>{% if expense.created_by %}{{ expense.created_by.get_full_name|default:expense.created_by.username }}{% else %}Не указан{% endif %}</div>
+                                    </div>
+                                    
+                                    {% if expense.approved_by %}
+                                    <div class="mb-3">
+                                        <strong>Утвердил:</strong>
+                                        <div>{% if expense.approved_by %}{{ expense.approved_by.get_full_name|default:expense.approved_by.username }}{% else %}Не указан{% endif %}</div>
+                                    </div>
+                                    {% else %}
+                                    <div class="mb-3">
+                                        <span class="badge bg-warning">Не утвержден</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if expense.notes %}
+                    <hr>
+                    <div class="mb-3">
+                        <strong>Примечания:</strong>
+                        <p class="text-muted">{{ expense.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

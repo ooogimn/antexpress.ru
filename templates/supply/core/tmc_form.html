@@ -1,0 +1,336 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background-color: #f8f9fa;
+        border-radius: 0.5rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-section h5 {
+        color: #495057;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .help-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    
+    .price-input {
+        position: relative;
+    }
+    
+    .price-input::after {
+        content: '₽';
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        pointer-events: none;
+    }
+</style>
+{% endblock extra_css %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-box-seam text-primary"></i>
+            {% if action == 'create' %}
+                Создание ТМЦ
+            {% else %}
+                Редактирование ТМЦ
+            {% endif %}
+        </h1>
+        <a href="{% url 'supply:core:tmc_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-pencil-square"></i>
+                        {% if action == 'create' %}
+                            Создание нового ТМЦ
+                        {% else %}
+                            Редактирование ТМЦ: {{ tmc.name }}
+                        {% endif %}
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="tmcForm">
+                        {% csrf_token %}
+                        
+                        <!-- Основная информация -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-info-circle"></i> Основная информация</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.name.id_for_label }}" class="form-label">
+                                            Наименование <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.name }}
+                                        {% if form.name.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.name.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Полное наименование товарно-материальной ценности</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.code.id_for_label }}" class="form-label">
+                                            Код ТМЦ <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.code }}
+                                        {% if form.code.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.code.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Уникальный код для идентификации</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.category.id_for_label }}" class="form-label">
+                                            Категория <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.category }}
+                                        {% if form.category.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.category.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Основная категория ТМЦ</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.subcategory.id_for_label }}" class="form-label">
+                                            Подкатегория
+                                        </label>
+                                        {{ form.subcategory }}
+                                        {% if form.subcategory.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.subcategory.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Подкатегория для детализации</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.unit.id_for_label }}" class="form-label">
+                                            Единица измерения <span class="text-danger">*</span>
+                                        </label>
+                                        {{ form.unit }}
+                                        {% if form.unit.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.unit.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Единица измерения (шт, кг, м и т.д.)</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="{{ form.is_multi_component.id_for_label }}" class="form-label">
+                                            Тип ТМЦ
+                                        </label>
+                                        <div class="form-check form-switch">
+                                            {{ form.is_multi_component }}
+                                            <label class="form-check-label" for="{{ form.is_multi_component.id_for_label }}">
+                                                Многокомпонентное ТМЦ
+                                            </label>
+                                        </div>
+                                        <div class="help-text">Отметьте, если ТМЦ состоит из нескольких компонентов</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    Описание
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.description.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">Дополнительная информация о ТМЦ</div>
+                            </div>
+                        </div>
+
+                        <!-- Ценовая информация -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-currency-dollar"></i> Ценовая информация</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="{{ form.purchase_price.id_for_label }}" class="form-label">
+                                            Цена закупки <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            {{ form.purchase_price }}
+                                            <span class="input-group-text">₽</span>
+                                        </div>
+                                        {% if form.purchase_price.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.purchase_price.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Цена закупки у поставщика</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="{{ form.sale_price.id_for_label }}" class="form-label">
+                                            Цена продажи
+                                        </label>
+                                        <div class="input-group">
+                                            {{ form.sale_price }}
+                                            <span class="input-group-text">₽</span>
+                                        </div>
+                                        {% if form.sale_price.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.sale_price.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Цена продажи клиентам</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="{{ form.own_price.id_for_label }}" class="form-label">
+                                            Своя цена
+                                        </label>
+                                        <div class="input-group">
+                                            {{ form.own_price }}
+                                            <span class="input-group-text">₽</span>
+                                        </div>
+                                        {% if form.own_price.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.own_price.errors.0 }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="help-text">Внутренняя цена компании</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Статус -->
+                        <div class="form-section">
+                            <h5><i class="bi bi-toggle-on"></i> Статус ТМЦ</h5>
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    {{ form.is_active }}
+                                    <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                        ТМЦ активно
+                                    </label>
+                                </div>
+                                <div class="help-text">Активные ТМЦ могут использоваться в заявках и документах</div>
+                            </div>
+                        </div>
+
+                        <!-- Кнопки действий -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'supply:core:tmc_list' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 
+                                {% if action == 'create' %}
+                                    Создать ТМЦ
+                                {% else %}
+                                    Сохранить изменения
+                                {% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Валидация формы
+    document.getElementById('tmcForm').addEventListener('submit', function(e) {
+        const name = document.getElementById('{{ form.name.id_for_label }}').value.trim();
+        const code = document.getElementById('{{ form.code.id_for_label }}').value.trim();
+        const category = document.getElementById('{{ form.category.id_for_label }}').value;
+        const unit = document.getElementById('{{ form.unit.id_for_label }}').value.trim();
+        const purchasePrice = document.getElementById('{{ form.purchase_price.id_for_label }}').value;
+        
+        if (!name || !code || !category || !unit || !purchasePrice) {
+            e.preventDefault();
+            alert('Заполните все обязательные поля');
+            return false;
+        }
+        
+        // Проверка длины кода
+        if (code.length > 20) {
+            e.preventDefault();
+            alert('Код ТМЦ не должен превышать 20 символов');
+            return false;
+        }
+        
+        // Проверка цены
+        if (parseFloat(purchasePrice) < 0) {
+            e.preventDefault();
+            alert('Цена не может быть отрицательной');
+            return false;
+        }
+    });
+    
+    // Автоматическое преобразование кода в верхний регистр
+    const codeInput = document.getElementById('{{ form.code.id_for_label }}');
+    if (codeInput) {
+        codeInput.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+        });
+    }
+    
+    // Динамическая загрузка подкатегорий при изменении категории
+    const categorySelect = document.getElementById('{{ form.category.id_for_label }}');
+    const subcategorySelect = document.getElementById('{{ form.subcategory.id_for_label }}');
+    
+    if (categorySelect && subcategorySelect) {
+        categorySelect.addEventListener('change', function() {
+            const categoryId = this.value;
+            if (categoryId) {
+                // Здесь можно добавить AJAX запрос для загрузки подкатегорий
+                // Пока просто очищаем подкатегорию
+                subcategorySelect.innerHTML = '<option value="">Выберите подкатегорию</option>';
+            }
+        });
+    }
+});
+</script>
+{% endblock extra_js %}

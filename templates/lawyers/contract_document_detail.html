@@ -1,0 +1,208 @@
+{% extends 'lawyers/base.html' %}
+{% load static %}
+
+{% block title %}{{ document.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Заголовок -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'lawyers:dashboard' %}">Юридический отдел</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'lawyers:contract-document-list' %}">Документы договоров</a>
+                            </li>
+                            <li class="breadcrumb-item active">{{ document.title }}</li>
+                        </ol>
+                    </nav>
+                    <h2 class="mb-0">
+                        <i class="fas fa-file-contract me-2"></i>
+                        {{ document.title }}
+                    </h2>
+                </div>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'lawyers:contract-document-edit' document.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-1"></i>
+                        Редактировать
+                    </a>
+                    <a href="{% url 'lawyers:contract-document-delete' document.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i>
+                        Удалить
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Основная информация -->
+                <div class="col-lg-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Основная информация
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-5">Название:</dt>
+                                        <dd class="col-sm-7">{{ document.title }}</dd>
+                                        
+                                        <dt class="col-sm-5">Тип документа:</dt>
+                                        <dd class="col-sm-7">
+                                            <span class="badge bg-info">{{ document.get_document_type_display }}</span>
+                                        </dd>
+                                        
+                                        <dt class="col-sm-5">СМР проект:</dt>
+                                        <dd class="col-sm-7">
+                                            {% if document.smr %}
+                                                <a href="#" class="text-decoration-none">
+                                                    <span class="badge bg-secondary">{{ document.smr.name }}</span>
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">Не указан</span>
+                                            {% endif %}
+                                        </dd>
+                                        
+                                        <dt class="col-sm-5">Договор:</dt>
+                                        <dd class="col-sm-7">
+                                            {% if document.contract %}
+                                                <a href="{% url 'lawyers:contract-detail' document.contract.pk %}" class="text-decoration-none">
+                                                    {{ document.contract.contract_number }}
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">Не указан</span>
+                                            {% endif %}
+                                        </dd>
+                                    </dl>
+                                </div>
+                                <div class="col-md-6">
+                                    <dl class="row">
+                                        <dt class="col-sm-5">Версия:</dt>
+                                        <dd class="col-sm-7">
+                                            {% if document.version %}
+                                                {{ document.version }}
+                                            {% else %}
+                                                <span class="text-muted">Не указана</span>
+                                            {% endif %}
+                                        </dd>
+                                        
+                                        <dt class="col-sm-5">Дата загрузки:</dt>
+                                        <dd class="col-sm-7">{{ document.upload_date|date:"d.m.Y H:i" }}</dd>
+                                        
+                                        <dt class="col-sm-5">Загрузил:</dt>
+                                        <dd class="col-sm-7">{{ document.uploaded_by.username }}</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                            
+                        </div>
+                    </div>
+
+                    <!-- Файл документа -->
+                    {% if document.file %}
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-paperclip me-2"></i>
+                                    Файл документа
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-file fa-2x text-primary me-3"></i>
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">{{ document.file.name|slice:"document.file.name|length|add:'-1':" }}</h6>
+                                        <small class="text-muted">
+                                            Размер: {{ document.file.size|filesizeformat }}
+                                        </small>
+                                    </div>
+                                    <a href="{{ document.file.url }}" class="btn btn-primary" target="_blank">
+                                        <i class="fas fa-download me-1"></i>
+                                        Скачать
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Боковая панель -->
+                <div class="col-lg-4">
+                    <!-- Статус -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-tag me-2"></i>
+                                Статус
+                            </h6>
+                        </div>
+                        <div class="card-body text-center">
+                            <span class="badge bg-success fs-6 px-3 py-2">Активный</span>
+                        </div>
+                    </div>
+
+                    <!-- Действия -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-cogs me-2"></i>
+                                Быстрые действия
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'lawyers:contract-document-edit' document.pk %}" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit me-1"></i>
+                                    Редактировать
+                                </a>
+                                <a href="{% url 'lawyers:contract-document-delete' document.pk %}" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-trash me-1"></i>
+                                    Удалить
+                                </a>
+                                {% if document.file %}
+                                    <a href="{{ document.file.url }}" class="btn btn-primary btn-sm" target="_blank">
+                                        <i class="fas fa-eye me-1"></i>
+                                        Просмотреть
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Связанные документы -->
+                    {% if document.contract %}
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-link me-2"></i>
+                                    Связанные документы
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="list-group list-group-flush">
+                                    <a href="{% url 'lawyers:contract-detail' document.contract.pk %}" 
+                                       class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-file-contract me-2"></i>
+                                            Договор {{ document.contract.contract_number }}
+                                        </div>
+                                        <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

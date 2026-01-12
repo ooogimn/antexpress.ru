@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="fas fa-building text-primary"></i>
+            {{ title }}
+        </h1>
+        <a href="{% url 'production:smr_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Назад к списку
+        </a>
+    </div>
+    <!-- Форма -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        {% if smr %}Редактирование СМР{% else %}Создание нового СМР{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>Сохранить
+                            </button>
+                            {% if smr %}
+                            <a href="{% url 'production:smr_delete' smr.pk %}" class="btn btn-danger">
+                                <i class="fas fa-trash me-2"></i>Удалить СМР
+                            </a>
+                            {% endif %}
+                        </div>
+                        
+                        {% if smr %}
+                        <!-- Предупреждение об удалении -->
+                        <div class="alert alert-warning mt-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Внимание!</strong> Удаление СМР возможно только если нет связанных данных (наряды, разделы, проекты-П, данные поставок).
+                            {% if has_work_orders or smr.sections.exists or smr.pto_projects.exists or has_supply_data %}
+                            <br><small class="text-danger">У данного СМР есть связанные данные, удаление заблокировано.</small>
+                            {% else %}
+                            <br><small class="text-success">Данный СМР можно безопасно удалить.</small>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript для подтверждения удаления -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const deleteButton = document.querySelector('a[href*="/delete/"]');
+    if (deleteButton) {
+        deleteButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            const smrName = '{{ smr.name|escapejs }}';
+            if (confirm(`Вы уверены, что хотите удалить СМР "${smrName}"?\n\nЭто действие нельзя отменить.`)) {
+                window.location.href = this.href;
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %} 

@@ -1,0 +1,60 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> Подтверждение удаления
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="bi bi-exclamation-triangle"></i> Внимание!
+                        </h6>
+                        <p class="mb-0">
+                            Вы собираетесь удалить счет <strong>{{ invoice.number }}</strong> от {{ invoice.invoice_date|date:"d.m.Y" }}.
+                        </p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6>Информация о счете:</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Поставщик:</strong> {{ invoice.contractor.name }}</li>
+                            <li><strong>Сумма:</strong> {{ invoice.total_amount|floatformat:2 }} ₽</li>
+                            <li><strong>Статус:</strong> {{ invoice.get_status_display }}</li>
+                            {% if invoice.smr %}
+                                <li><strong>Проект СМР:</strong> {{ invoice.smr.name }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    
+                    <div class="alert alert-danger">
+                        <p class="mb-0">
+                            <strong>Это действие нельзя отменить!</strong> Все данные о счете, включая позиции и связанные платежи, будут безвозвратно удалены.
+                        </p>
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <a href="{% url 'supply:invoices:invoice_detail' invoice.pk %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Отмена
+                    </a>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Удалить счет
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock supply_content %}
+

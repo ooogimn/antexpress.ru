@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок страницы -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-file-contract text-primary me-2"></i>
+                {{ document.get_document_type_display }}
+            </h1>
+            <p class="text-muted">Детальная информация о документе КС</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'finance:ks_document_export_excel' document.pk %}" class="btn btn-success">
+                <i class="fas fa-file-excel me-1"></i>Скачать в Excel
+            </a>
+            <a href="{% url 'finance:ks_document_update' document.pk %}" class="btn btn-warning">
+                <i class="fas fa-edit me-1"></i>Редактировать
+            </a>
+            <a href="{% url 'finance:ks_document_delete' document.pk %}" class="btn btn-danger">
+                <i class="fas fa-trash me-1"></i>Удалить
+            </a>
+            <a href="{% url 'finance:ks_document_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Назад к списку
+            </a>
+            <a href="{% url 'finance:dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-chart-line me-1"></i>Дашборд
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация о документе КС -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Информация о документе КС
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="card-title">{{ document.get_document_type_display }} №{{ document.number }}</h5>
+                            <p class="card-text">{{ document.description }}</p>
+                            
+                            <div class="mb-3">
+                                <strong>Тип документа:</strong>
+                                {% if document.document_type == 'ks2' %}
+                                    <span class="badge bg-primary">
+                                        <i class="fas fa-file-contract me-1"></i>КС-2 (Акт выполненных работ)
+                                    </span>
+                                {% elif document.document_type == 'ks3' %}
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-file-alt me-1"></i>КС-3 (Справка о стоимости)
+                                    </span>
+                                {% elif document.document_type == 'ks6' %}
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-book me-1"></i>КС-6 (Журнал учета)
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>СМР:</strong>
+                                <span class="badge bg-secondary">{{ document.project.name }}</span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Подрядчик:</strong>
+                                <div>{{ document.organization.name }}</div>
+                            </div>
+                            
+                            {% if document.work_order %}
+                            <div class="mb-3">
+                                <strong>Наряд на работу:</strong>
+                                <div>{{ document.work_order.name }}</div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if document.contract %}
+                            <div class="mb-3">
+                                <strong>Договор:</strong>
+                                <div>
+                                    <a href="#" class="text-primary">
+                                        {{ document.contract.contract_number }} - {{ document.contract.title }}
+                                    </a>
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ document.contract.counterparty }} | 
+                                        {{ document.contract.start_date|date:"d.m.Y" }} - 
+                                        {% if document.contract.end_date %}{{ document.contract.end_date|date:"d.m.Y" }}{% else %}бессрочно{% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Финансовые показатели</h6>
+                                    
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Сумма по договору:</span>
+                                        <strong class="text-primary">{{ document.contract_amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Выполнено работ:</span>
+                                        <strong class="text-success">{{ document.completed_amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>НДС:</span>
+                                        <strong class="text-info">{{ document.tax_amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Итого с НДС:</span>
+                                        <strong class="text-danger">{{ document.total_amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <hr>
+                                    
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Остаток по договору:</span>
+                                        <strong class="text-warning">{{ document.remaining_amount|floatformat:0 }} ₽</strong>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between">
+                                        <span>Процент выполнения:</span>
+                                        <strong class="text-success">{{ document.completion_percentage|floatformat:1 }}%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if document.scope_of_work %}
+                    <hr>
+                    <div class="mb-3">
+                        <strong>Объем выполненных работ:</strong>
+                        <p class="text-muted">{{ document.scope_of_work }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if document.notes %}
+                    <hr>
+                    <div class="mb-3">
+                        <strong>Примечания:</strong>
+                        <p class="text-muted">{{ document.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Боковая панель с дополнительной информацией -->
+        <div class="col-lg-4">
+            <!-- Даты -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-calendar me-2"></i>Даты
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Дата составления:</strong>
+                        <div>{{ document.preparation_date|date:"d.m.Y" }}</div>
+                    </div>
+                    
+                    {% if document.submission_date %}
+                    <div class="mb-3">
+                        <strong>Дата представления:</strong>
+                        <div>{{ document.submission_date|date:"d.m.Y" }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if document.approval_date %}
+                    <div class="mb-3">
+                        <strong>Дата утверждения:</strong>
+                        <div>{{ document.approval_date|date:"d.m.Y" }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Статус и утверждение -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-check-circle me-2"></i>Статус и утверждение
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Статус:</strong>
+                        {% if document.status == 'draft' %}
+                            <span class="badge bg-secondary">Черновик</span>
+                        {% elif document.status == 'submitted' %}
+                            <span class="badge bg-warning">Представлен</span>
+                        {% elif document.status == 'approved' %}
+                            <span class="badge bg-success">Утвержден</span>
+                        {% elif document.status == 'rejected' %}
+                            <span class="badge bg-danger">Отклонен</span>
+                        {% elif document.status == 'archived' %}
+                            <span class="badge bg-dark">Архивирован</span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if document.approved_by %}
+                    <div class="mb-3">
+                        <strong>Утвердил:</strong>
+                        <div>{{ document.approved_by.get_full_name|default:document.approved_by.username }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if document.rejection_reason %}
+                    <div class="mb-3">
+                        <strong>Причина отклонения:</strong>
+                        <div class="text-danger">{{ document.rejection_reason }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Системная информация -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-cog me-2"></i>Системная информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Создал:</strong>
+                        <div>{{ document.created_by.get_full_name|default:document.created_by.username }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Дата создания:</strong>
+                        <div>{{ document.created_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Последнее обновление:</strong>
+                        <div>{{ document.updated_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'blog/base.html' %}
+{% load static %}
+
+{% block blog_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="blog-header mb-4">
+        <h1><i class="fas fa-trash-alt text-danger"></i> Удаление поста</h1>
+        <p class="text-muted">Подтвердите удаление поста "{{ object.title }}"</p>
+    </div>
+
+    <!-- Предупреждение -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Внимание!
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            Вы собираетесь удалить пост "{{ object.title }}"
+                        </h6>
+                        <p class="mb-0">
+                            Это действие <strong>нельзя отменить</strong>. Пост будет удален навсегда вместе со всеми комментариями и лайками.
+                        </p>
+                    </div>
+
+                    <!-- Информация о посте -->
+                    <div class="post-info mb-4">
+                        <h6><i class="fas fa-info-circle"></i> Информация о посте:</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Заголовок:</strong> {{ object.title }}</p>
+                                <p><strong>Категория:</strong> {{ object.category.name }}</p>
+                                <p><strong>Тип:</strong> {{ object.get_post_type_display }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Автор:</strong> {{ object.author.get_full_name|default:object.author.username }}</p>
+                                <p><strong>Дата создания:</strong> {{ object.created_at|date:"d.m.Y H:i" }}</p>
+                                <p><strong>Статус:</strong> 
+                                    <span class="badge bg-{% if object.status == 'published' %}success{% else %}warning{% endif %}">
+                                        {{ object.get_status_display }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Статистика -->
+                    <div class="post-stats mb-4">
+                        <h6><i class="fas fa-chart-bar"></i> Статистика поста:</h6>
+                        <div class="row text-center">
+                            <div class="col-3">
+                                <div class="stat-item">
+                                    <h4 class="text-primary">{{ object.views_count|default:0 }}</h4>
+                                    <small class="text-muted">Просмотров</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="stat-item">
+                                    <h4 class="text-success">{{ object.comments_count|default:0 }}</h4>
+                                    <small class="text-muted">Комментариев</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="stat-item">
+                                    <h4 class="text-danger">{{ object.likes_count|default:0 }}</h4>
+                                    <small class="text-muted">Лайков</small>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="stat-item">
+                                    <h4 class="text-info">{{ object.tags.count|default:0 }}</h4>
+                                    <small class="text-muted">Тегов</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Кнопки действий -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'blog:post_detail' object.slug %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Отмена
+                        </a>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash-alt"></i> Удалить навсегда
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .post-info p {
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-item h4 {
+        margin-bottom: 0.25rem;
+        font-weight: 600;
+    }
+    
+    .stat-item small {
+        font-size: 0.875rem;
+    }
+    
+    .alert-warning {
+        border-left: 4px solid #ffc107;
+    }
+</style>
+{% endblock %}
+
+

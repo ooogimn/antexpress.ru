@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок страницы -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-credit-card text-primary me-2"></i>
+                Платеж
+            </h1>
+            <p class="text-muted">Детальная информация о платеже</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'finance:payment_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>Назад к списку
+            </a>
+            <a href="{% url 'finance:dashboard' %}" class="btn btn-outline-primary">
+                <i class="fas fa-chart-line me-1"></i>Дашборд
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация о платеже -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Информация о платеже
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="card-title">{{ payment.get_payment_type_display }}</h5>
+                            <p class="card-text">{{ payment.description }}</p>
+                            
+                            <div class="mb-3">
+                                <strong>Тип платежа:</strong>
+                                {% if payment.payment_type == 'incoming' %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-arrow-down me-1"></i>{{ payment.get_payment_type_display }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-arrow-up me-1"></i>{{ payment.get_payment_type_display }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <strong>Способ оплаты:</strong>
+                                <span class="badge bg-info">{{ payment.get_payment_method_display }}</span>
+                            </div>
+                            
+                            {% if payment.invoice %}
+                            <div class="mb-3">
+                                <strong>Связанный счет:</strong>
+                                <a href="{% url 'finance:invoice_detail' payment.invoice.pk %}" class="text-decoration-none">
+                                    {{ payment.invoice.number }}
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Финансовые показатели</h6>
+                                    
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Сумма:</span>
+                                        <strong class="{% if payment.payment_type == 'incoming' %}text-success{% else %}text-danger{% endif %}">
+                                            {{ payment.amount|floatformat:0 }} ₽
+                                        </strong>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <strong>Дата платежа:</strong>
+                                        <div>{{ payment.payment_date|date:"d.m.Y" }}</div>
+                                    </div>
+                                    
+                                    {% if payment.reference_number %}
+                                    <div class="mb-3">
+                                        <strong>Номер документа:</strong>
+                                        <div>{{ payment.reference_number }}</div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="mb-3">
+                                        <strong>Создал:</strong>
+                                        <div>{% if payment.created_by %}{{ payment.created_by.get_full_name|default:payment.created_by.username }}{% else %}Не указан{% endif %}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if payment.notes %}
+                    <hr>
+                    <div class="mb-3">
+                        <strong>Примечания:</strong>
+                        <p class="text-muted">{{ payment.notes }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

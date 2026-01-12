@@ -1,0 +1,370 @@
+{% extends 'lawyers/base.html' %}
+{% load static %}
+
+{% block title %}{{ document.title }} - Юридический отдел{% endblock %}
+
+{% block content %}
+<div class="lawyers-content">
+    <div class="lawyers-header">
+        <h1>{{ document.title }}</h1>
+        <p>Детальная информация о юридическом документе</p>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt me-2"></i>Основная информация
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        {% if document.is_template %}
+                            <span class="badge bg-warning text-dark me-2">
+                                <i class="fas fa-copy me-1"></i>Шаблон
+                            </span>
+                        {% endif %}
+                        {% if document.is_active %}
+                            <span class="badge bg-success me-2">
+                                <i class="fas fa-check me-1"></i>Активный
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary me-2">
+                                <i class="fas fa-pause me-1"></i>Неактивный
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">Категория</label>
+                            <p class="mb-0">{{ document.get_category_display }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">Версия</label>
+                            <p class="mb-0">{{ document.version }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">Дата создания</label>
+                            <p class="mb-0">{{ document.created_at|date:"d.m.Y H:i" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">Последнее обновление</label>
+                            <p class="mb-0">{{ document.updated_at|date:"d.m.Y H:i" }}</p>
+                        </div>
+                        {% if document.smr %}
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold text-muted">Проект СМР</label>
+                                <p class="mb-0">
+                                    <a href="#" class="text-decoration-none">
+                                        <i class="fas fa-project-diagram me-1"></i>{{ document.smr.name }}
+                                    </a>
+                                </p>
+                            </div>
+                        {% endif %}
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">Создал</label>
+                            <p class="mb-0">
+                                <i class="fas fa-user me-1"></i>
+                                {{ document.created_by.get_full_name|default:document.created_by.username }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if document.description %}
+                        <div class="mt-3">
+                            <label class="form-label fw-bold text-muted">Описание</label>
+                            <p class="mb-0">{{ document.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if document.tags %}
+                        <div class="mt-3">
+                            <label class="form-label fw-bold text-muted">Теги</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for tag in document.tags.split|slice:":10" %}
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fas fa-tag me-1"></i>{{ tag|strip }}
+                                    </span>
+                                {% endfor %}
+                                {% if document.tags.split|length > 10 %}
+                                    <span class="badge bg-secondary">+{{ document.tags.split|length|add:"-10" }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Файл документа -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-download me-2"></i>Файл документа
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="file-icon me-3">
+                                {% if document.file.name|lower|slice:"-4:" == '.pdf' %}
+                                    <i class="fas fa-file-pdf fa-2x text-danger"></i>
+                                {% elif document.file.name|lower|slice:"-4:" == '.doc' or document.file.name|lower|slice:"-5:" == '.docx' %}
+                                    <i class="fas fa-file-word fa-2x text-primary"></i>
+                                {% elif document.file.name|lower|slice:"-4:" == '.xls' or document.file.name|lower|slice:"-5:" == '.xlsx' %}
+                                    <i class="fas fa-file-excel fa-2x text-success"></i>
+                                {% else %}
+                                    <i class="fas fa-file fa-2x text-secondary"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ document.file.name|split:'/'|last }}</h6>
+                                <small class="text-muted">
+                                    Размер: {{ document.file.size|filesizeformat }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <a href="{{ document.file.url }}" target="_blank" class="btn btn-outline-primary">
+                                <i class="fas fa-eye me-2"></i>Просмотр
+                            </a>
+                            <a href="{{ document.file.url }}" download class="btn btn-primary">
+                                <i class="fas fa-download me-2"></i>Скачать
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель -->
+        <div class="col-lg-4">
+            <!-- Действия -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'lawyers:legal-document-update' document.pk %}" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>Редактировать
+                        </a>
+                        <a href="{% url 'lawyers:legal-document-list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>К списку
+                        </a>
+                        <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#shareModal">
+                            <i class="fas fa-share me-2"></i>Поделиться
+                        </button>
+                        <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#duplicateModal">
+                            <i class="fas fa-copy me-2"></i>Создать копию
+                        </button>
+                        <hr>
+                        <a href="{% url 'lawyers:legal-document-delete' document.pk %}" class="btn btn-outline-danger">
+                            <i class="fas fa-trash me-2"></i>Удалить
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статистика -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Статистика
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="stats-mini">
+                                <div class="stats-number-mini">0</div>
+                                <div class="stats-label-mini">Просмотров</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stats-mini">
+                                <div class="stats-number-mini">0</div>
+                                <div class="stats-label-mini">Скачиваний</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Быстрые ссылки -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-link me-2"></i>Быстрые ссылки
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'lawyers:legal-document-list' %}?category={{ document.category }}" class="list-group-item list-group-item-action">
+                            <i class="fas fa-tag me-2"></i>Другие документы этой категории
+                        </a>
+                        {% if document.smr %}
+                            <a href="#" class="list-group-item list-group-item-action">
+                                <i class="fas fa-project-diagram me-2"></i>Документы проекта {{ document.smr.name }}
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'lawyers:legal-document-list' %}?is_template=true" class="list-group-item list-group-item-action">
+                            <i class="fas fa-copy me-2"></i>Все шаблоны
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для дублирования -->
+<div class="modal fade" id="duplicateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Создать копию документа</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Вы хотите создать копию документа "{{ document.title }}"?</p>
+                <p class="text-muted small">Копия будет создана с новым названием и версией.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <a href="{% url 'lawyers:legal-document-create' %}?duplicate={{ document.pk }}" class="btn btn-primary">
+                    <i class="fas fa-copy me-2"></i>Создать копию
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для шаринга -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Поделиться документом</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Прямая ссылка</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="{{ request.build_absolute_uri }}" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard(this)">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ссылка на скачивание</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="{{ request.build_absolute_uri:document.file.url }}" readonly>
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard(this)">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #e9ecef;
+    border-radius: 12px 12px 0 0;
+}
+
+.stats-mini {
+    padding: 15px 10px;
+}
+
+.stats-number-mini {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.stats-label-mini {
+    color: #6c757d;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.file-icon {
+    width: 60px;
+    text-align: center;
+}
+
+.list-group-item {
+    border: none;
+    padding: 0.75rem 0;
+    color: #495057;
+    transition: all 0.3s ease;
+}
+
+.list-group-item:hover {
+    color: #3498db;
+    background-color: transparent;
+}
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.35em 0.65em;
+}
+
+.form-label {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+</style>
+
+<script>
+function copyToClipboard(button) {
+    const input = button.parentElement.querySelector('input');
+    input.select();
+    document.execCommand('copy');
+    
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-check"></i>';
+    button.classList.remove('btn-outline-secondary');
+    button.classList.add('btn-success');
+    
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.classList.remove('btn-success');
+        button.classList.add('btn-outline-secondary');
+    }, 2000);
+}
+</script>
+{% endblock %}

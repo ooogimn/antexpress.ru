@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-folder text-primary me-2"></i>
+                {{ title }}
+            </h1>
+            <p class="text-muted">Создание нового раздела для организации структуры проекта</p>
+        </div>
+        <div class="btn-group" role="group">
+            {% if section %}
+            <a href="{% url 'production:smr_detail' section.project.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к проекту
+            </a>
+            {% else %}
+            <a href="{% url 'production:smr_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к списку
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Форма -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Информация о разделе
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Проект -->
+                        <div class="mb-3">
+                            <label for="{{ form.project.id_for_label }}" class="form-label">
+                                <i class="fas fa-building me-1"></i>
+                                {{ form.project.label }}
+                            </label>
+                            {{ form.project }}
+                            {% if form.project.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.project.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Название -->
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag me-1"></i>
+                                {{ form.name.label }}
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.name.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Порядок -->
+                        <div class="mb-3">
+                            <label for="{{ form.order.id_for_label }}" class="form-label">
+                                <i class="fas fa-sort-numeric-up me-1"></i>
+                                {{ form.order.label }}
+                            </label>
+                            {{ form.order }}
+                            {% if form.order.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.order.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Описание -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>
+                                {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.description.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="d-flex justify-content-between">
+                            {% if section %}
+                            <a href="{% url 'production:smr_detail' section.project.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>
+                                Отмена
+                            </a>
+                            {% else %}
+                            <a href="{% url 'production:smr_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>
+                                Отмена
+                            </a>
+                            {% endif %}
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>
+                                {% if section %}Обновить{% else %}Создать{% endif %} раздел
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель с подсказками -->
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Подсказки
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-folder me-1"></i>Название раздела</h6>
+                        <p class="mb-0">Укажите краткое и понятное название раздела (например: "Фундамент", "Стены", "Кровля")</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-sort-numeric-up me-1"></i>Порядок раздела</h6>
+                        <p class="mb-0">Укажите порядковый номер для правильной сортировки разделов</p>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-align-left me-1"></i>Описание раздела</h6>
+                        <p class="mb-0">Добавьте подробное описание работ, входящих в раздел</p>
+                    </div>
+                    
+                    <div class="alert alert-primary">
+                        <h6><i class="fas fa-link me-1"></i>Автоматическое создание в ПТО</h6>
+                        <p class="mb-0">При создании раздела СМР автоматически создается аналогичный раздел в проекте-П для управления документацией. Раздел будет создан как технический документ типа "Прочее" с префиксом "Раздел:".</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Примеры разделов -->
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Примеры разделов
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Подготовительные работы</h6>
+                            <small class="text-muted">Расчистка территории, разметка, геодезические работы</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Земляные работы</h6>
+                            <small class="text-muted">Разработка котлована, обратная засыпка, планировка</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Фундамент</h6>
+                            <small class="text-muted">Устройство фундамента, гидроизоляция, утепление</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Стены и перегородки</h6>
+                            <small class="text-muted">Кладка стен, устройство перегородок, отделка</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Кровля</h6>
+                            <small class="text-muted">Устройство стропильной системы, кровельные работы</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

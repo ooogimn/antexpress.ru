@@ -1,0 +1,330 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-hard-hat text-primary me-2"></i>
+                {{ title }}
+            </h1>
+            <p class="text-muted">Создание нового наряда на выполнение работ</p>
+        </div>
+        <div class="btn-group" role="group">
+            {% if work_order %}
+            <a href="{% url 'production:work_order_detail' work_order.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к наряду
+            </a>
+            {% else %}
+            <a href="{% url 'production:work_order_list' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i>
+                Назад к списку
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Форма -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Информация о наряде
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Вид работ -->
+                        <div class="mb-3">
+                            <label for="{{ form.work_type.id_for_label }}" class="form-label">
+                                <i class="fas fa-tools me-1"></i>
+                                {{ form.work_type.label }}
+                            </label>
+                            {{ form.work_type }}
+                            {% if form.work_type.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.work_type.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Подрядчик -->
+                        <div class="mb-3">
+                            <label for="{{ form.contractor.id_for_label }}" class="form-label">
+                                <i class="fas fa-building me-1"></i>
+                                {{ form.contractor.label }}
+                            </label>
+                            {{ form.contractor }}
+                            {% if form.contractor.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.contractor.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Название -->
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag me-1"></i>
+                                {{ form.title.label }}
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.title.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Описание -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-1"></i>
+                                {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.description.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Даты -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.planned_start.id_for_label }}" class="form-label">
+                                        <i class="fas fa-calendar-plus me-1"></i>
+                                        {{ form.planned_start.label }}
+                                    </label>
+                                    {{ form.planned_start }}
+                                    {% if form.planned_start.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.planned_start.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.planned_end.id_for_label }}" class="form-label">
+                                        <i class="fas fa-calendar-check me-1"></i>
+                                        {{ form.planned_end.label }}
+                                    </label>
+                                    {{ form.planned_end }}
+                                    {% if form.planned_end.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.planned_end.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Статус -->
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                <i class="fas fa-info-circle me-1"></i>
+                                {{ form.status.label }}
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.status.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="d-flex justify-content-between">
+                            {% if work_order %}
+                            <a href="{% url 'production:work_order_detail' work_order.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>
+                                Отмена
+                            </a>
+                            {% else %}
+                            <a href="{% url 'production:work_order_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>
+                                Отмена
+                            </a>
+                            {% endif %}
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-1"></i>
+                                {% if work_order %}Обновить{% else %}Создать{% endif %} наряд
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Боковая панель с подсказками -->
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Подсказки
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-tools me-1"></i>Вид работ</h6>
+                        <p class="mb-0">Выберите конкретный вид работ из структуры проекта</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-building me-1"></i>Подрядчик</h6>
+                        <p class="mb-0">Укажите организацию, которая будет выполнять работы</p>
+                    </div>
+                    
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-calendar me-1"></i>Планируемые даты</h6>
+                        <p class="mb-0">Укажите планируемые даты начала и окончания работ</p>
+                    </div>
+                    
+                    <div class="alert alert-primary">
+                        <h6><i class="fas fa-info-circle me-1"></i>Статус наряда</h6>
+                        <p class="mb-0">Выберите текущий статус выполнения работ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Статусы нарядов -->
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Статусы нарядов
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-secondary me-2">План</span>
+                                <small class="text-muted">Наряд запланирован, работы не начаты</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-primary me-2">В работе</span>
+                                <small class="text-muted">Работы выполняются в данный момент</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-warning me-2">Приостановлен</span>
+                                <small class="text-muted">Работы временно приостановлены</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-success me-2">Завершен</span>
+                                <small class="text-muted">Работы полностью выполнены</small>
+                            </div>
+                        </div>
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <span class="badge bg-danger me-2">Отменен</span>
+                                <small class="text-muted">Наряд отменен, работы не будут выполняться</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Примеры нарядов -->
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-list me-2"></i>
+                        Примеры нарядов
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Кладка стен 1-го этажа</h6>
+                            <small class="text-muted">Подрядчик: ООО "СтройМонтаж"<br>Период: 15.01.2024 - 30.01.2024</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Устройство фундамента</h6>
+                            <small class="text-muted">Подрядчик: ИП Иванов<br>Период: 01.01.2024 - 15.01.2024</small>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">Монтаж кровли</h6>
+                            <small class="text-muted">Подрядчик: ООО "КровляСтрой"<br>Период: 01.02.2024 - 15.02.2024</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript для динамического обновления подвидов работ -->
+<script>
+function updateWorkSubtypes(workTypeId) {
+    const workSubtypeSelect = document.getElementById('id_work_subtype');
+    const workSubtypeField = document.getElementById('id_work_subtype').closest('.mb-3');
+    
+    if (workTypeId) {
+        // Показываем поле подвида работ
+        workSubtypeField.style.display = 'block';
+        
+        // Очищаем текущий выбор
+        workSubtypeSelect.innerHTML = '<option value="">---------</option>';
+        
+        // Загружаем подвиды работ для выбранного вида работ
+        fetch(`/production/api/work-types/${workTypeId}/subtypes/`)
+            .then(response => response.json())
+            .then(data => {
+                data.subtypes.forEach(subtype => {
+                    const option = document.createElement('option');
+                    option.value = subtype.id;
+                    option.textContent = subtype.name;
+                    workSubtypeSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Ошибка загрузки подвидов работ:', error);
+            });
+    } else {
+        // Скрываем поле подвида работ
+        workSubtypeSelect.innerHTML = '<option value="">---------</option>';
+    }
+}
+
+// Инициализация при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    const workTypeSelect = document.getElementById('id_work_type');
+    if (workTypeSelect.value) {
+        updateWorkSubtypes(workTypeSelect.value);
+    }
+});
+</script>
+{% endblock %} 

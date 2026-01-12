@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="bi bi-folder2-open text-info me-2"></i>
+                {{ title }}
+            </h1>
+            <p class="text-muted">Управление подразделом и его содержимым</p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'production:smr_detail' subsection.section.project.pk %}">{{ subsection.section.project.name }}</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'production:section_edit' subsection.section.pk %}">{{ subsection.section.name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ subsection.name }}</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'production:section_edit' subsection.section.pk %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                К разделу
+            </a>
+            <a href="{% url 'production:smr_detail' subsection.section.project.pk %}" class="btn btn-outline-primary">
+                <i class="bi bi-diagram-3 me-1"></i>
+                К проекту
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация о подразделе -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="bi bi-info-circle"></i> Основная информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Название -->
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="bi bi-tag text-success"></i> {{ form.name.label }}
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.name.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Порядок -->
+                        <div class="mb-3">
+                            <label for="{{ form.order.id_for_label }}" class="form-label">
+                                <i class="bi bi-arrow-up-down text-info"></i> {{ form.order.label }}
+                            </label>
+                            {{ form.order }}
+                            {% if form.order.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.order.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Описание -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="bi bi-journal-text text-secondary"></i> {{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small">
+                                    {% for error in form.description.errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Скрытое поле раздела -->
+                        {{ form.section.as_hidden }}
+
+                        <!-- Кнопки -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'production:section_edit' subsection.section.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Сохранить
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Статистика подраздела -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-bar-chart"></i> Статистика подраздела
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-success">{{ subsection.work_types.count }}</h4>
+                                <small class="text-muted">Видов работ</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-info">{{ total_subwork_types }}</h4>
+                            <small class="text-muted">Подвидов работ</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация о родительском разделе -->
+            <div class="card shadow mt-3">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="bi bi-folder"></i> Родительский раздел
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="text-primary">{{ subsection.section.name }}</h6>
+                    {% if subsection.section.description %}
+                        <p class="text-muted small">{{ subsection.section.description|truncatechars:100 }}</p>
+                    {% endif %}
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>Подразделов: {{ subsection.section.subsections.count }}</span>
+                        <span>Видов работ: {{ subsection.section.work_types.count }}</span>
+                    </div>
+                    <a href="{% url 'production:section_edit' subsection.section.pk %}" class="btn btn-sm btn-outline-primary mt-2">
+                        <i class="bi bi-arrow-up"></i> Перейти к разделу
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Виды работ подраздела -->
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-gear"></i> Виды работ ({{ subsection.work_types.count }})
+                    </h6>
+                    <a href="{% url 'production:work_type_create' %}?subsection={{ subsection.pk }}" class="btn btn-sm btn-success">
+                        <i class="bi bi-plus-circle"></i> Добавить вид работ
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if subsection.work_types.all %}
+                        <div class="row">
+                            {% for work_type in subsection.work_types.all %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-success">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div class="flex-grow-1">
+                                                    <h6 class="card-title">
+                                                        <i class="bi bi-gear text-success me-2"></i>
+                                                        {{ work_type.name }}
+                                                    </h6>
+                                                    {% if work_type.description %}
+                                                        <p class="card-text text-muted small">{{ work_type.description|truncatechars:60 }}</p>
+                                                    {% endif %}
+                                                    <div class="small text-muted">
+                                                        <div><strong>Единица:</strong> {{ work_type.unit }}</div>
+                                                        <div><strong>Подвидов:</strong> {{ work_type.subwork_types.count }}</div>
+                                                        {% if work_type.axis_info != "Не указано" %}
+                                                            <div><strong>В осях:</strong> {{ work_type.axis_info }}</div>
+                                                        {% endif %}
+                                                        {% if work_type.elevation_display != "Не указано" %}
+                                                            <div><strong>На отметке:</strong> {{ work_type.elevation_display }}</div>
+                                                        {% endif %}
+                                                    </div>
+                                                    
+                                                    <!-- Подвиды работ -->
+                                                    {% if work_type.subwork_types.all %}
+                                                        <div class="mt-2">
+                                                            <small class="text-success fw-bold">Подвиды:</small>
+                                                            <div class="mt-1">
+                                                                {% for subwork_type in work_type.subwork_types.all %}
+                                                                    <span class="badge bg-light text-dark border me-1 mb-1">
+                                                                        {{ subwork_type.name }}
+                                                                        <a href="{% url 'production:work_subtype_edit' subwork_type.pk %}" class="text-warning ms-1" title="Редактировать">
+                                                                            <i class="bi bi-pencil"></i>
+                                                                        </a>
+                                                                    </span>
+                                                                {% endfor %}
+                                                            </div>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="ms-2">
+                                                    <div class="btn-group-vertical btn-group-sm" role="group">
+                                                        <a href="{% url 'production:work_type_edit' work_type.pk %}" class="btn btn-outline-warning btn-sm" title="Редактировать">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+                                                        <a href="{% url 'production:work_subtype_create' %}?work_type={{ work_type.pk }}" class="btn btn-outline-success btn-sm" title="Добавить подвид">
+                                                            <i class="bi bi-plus"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-gear fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">Виды работ не созданы</h6>
+                            <p class="text-muted">Создайте виды работ для этого подраздела</p>
+                            <a href="{% url 'production:work_type_create' %}?subsection={{ subsection.pk }}" class="btn btn-success">
+                                <i class="bi bi-plus-circle"></i> Создать первый вид работ
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

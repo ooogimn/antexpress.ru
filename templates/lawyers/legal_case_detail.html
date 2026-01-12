@@ -1,0 +1,250 @@
+{% extends 'lawyers/base.html' %}
+
+{% block lawyers_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-gavel"></i> Юридическое дело</h2>
+    <div class="btn-group" role="group">
+        <a href="{% url 'lawyers:legal-case-update' legal_case.pk %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Редактировать
+        </a>
+        <a href="{% url 'lawyers:legal-case-delete' legal_case.pk %}" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Удалить
+        </a>
+        <a href="{% url 'lawyers:legal-case-list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> К списку
+        </a>
+    </div>
+</div>
+
+<!-- Основная информация -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Основная информация</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Название дела:</strong>
+                        <p class="mb-0">{{ legal_case.title }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Номер дела:</strong>
+                        <p class="mb-0">
+                            {% if legal_case.case_number %}
+                                {{ legal_case.case_number }}
+                            {% else %}
+                                <span class="text-muted">Не указан</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Тип дела:</strong>
+                        <p class="mb-0">
+                            <span class="badge bg-info">{{ legal_case.get_case_type_display }}</span>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Статус:</strong>
+                        <p class="mb-0">
+                            {% if legal_case.status == 'open' %}
+                                <span class="badge bg-success">Открыто</span>
+                            {% elif legal_case.status == 'in_progress' %}
+                                <span class="badge bg-warning">В процессе</span>
+                            {% elif legal_case.status == 'pending' %}
+                                <span class="badge bg-secondary">Приостановлено</span>
+                            {% elif legal_case.status == 'resolved' %}
+                                <span class="badge bg-info">Разрешено</span>
+                            {% elif legal_case.status == 'closed' %}
+                                <span class="badge bg-dark">Закрыто</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Дата начала:</strong>
+                        <p class="mb-0">{{ legal_case.start_date|date:"d.m.Y" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Дата окончания:</strong>
+                        <p class="mb-0">
+                            {% if legal_case.end_date %}
+                                {{ legal_case.end_date|date:"d.m.Y" }}
+                            {% else %}
+                                <span class="text-muted">Не указана</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Описание:</strong>
+                    <p class="mb-0">{{ legal_case.description|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Контрагент и связи -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-handshake"></i> Контрагент и связи</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Контрагент:</strong>
+                    <p class="mb-0">{{ legal_case.counterparty }}</p>
+                </div>
+                
+                {% if legal_case.contract %}
+                    <div class="mb-3">
+                        <strong>Связанный договор:</strong>
+                        <p class="mb-0">
+                            <a href="{% url 'lawyers:contract-detail' legal_case.contract.pk %}" 
+                               class="text-decoration-none">
+                                {{ legal_case.contract.contract_number }} - {{ legal_case.contract.title|truncatechars:30 }}
+                            </a>
+                        </p>
+                    </div>
+                {% endif %}
+                
+                {% if legal_case.claim %}
+                    <div class="mb-3">
+                        <strong>Связанная претензия:</strong>
+                        <p class="mb-0">
+                            <a href="{% url 'lawyers:claim-detail' legal_case.claim.pk %}" 
+                               class="text-decoration-none">
+                                {{ legal_case.claim.title|truncatechars:30 }}
+                            </a>
+                        </p>
+                    </div>
+                {% endif %}
+                
+                {% if legal_case.smr %}
+                    <div class="mb-3">
+                        <strong>Проект СМР:</strong>
+                        <p class="mb-0">
+                            <span class="badge bg-secondary">{{ legal_case.smr.name }}</span>
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Суд и судья -->
+        {% if legal_case.court or legal_case.judge %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-balance-scale"></i> Суд и инстанция</h6>
+                </div>
+                <div class="card-body">
+                    {% if legal_case.court %}
+                        <div class="mb-3">
+                            <strong>Суд/Инстанция:</strong>
+                            <p class="mb-0">{{ legal_case.court }}</p>
+                        </div>
+                    {% endif %}
+                    
+                    {% if legal_case.judge %}
+                        <div class="mb-3">
+                            <strong>Судья:</strong>
+                            <p class="mb-0">{{ legal_case.judge }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Метаданные -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h6 class="mb-0"><i class="fas fa-cog"></i> Метаданные</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">Создал:</small><br>
+                    {{ legal_case.created_by.get_full_name|default:legal_case.created_by.username }}
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Дата создания:</small><br>
+                    {{ legal_case.created_at|date:"d.m.Y H:i" }}
+                </div>
+                <div class="mb-0">
+                    <small class="text-muted">Последнее обновление:</small><br>
+                    {{ legal_case.updated_at|date:"d.m.Y H:i" }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Результат и примечания -->
+{% if legal_case.result or legal_case.notes %}
+    <div class="row">
+        <div class="col-12">
+            {% if legal_case.result %}
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="fas fa-check-circle"></i> Результат</h6>
+                    </div>
+                    <div class="card-body">
+                        {{ legal_case.result|linebreaks }}
+                    </div>
+                </div>
+            {% endif %}
+            
+            {% if legal_case.notes %}
+                <div class="card mb-4">
+                    <div class="card-header bg-light text-dark">
+                        <h6 class="mb-0"><i class="fas fa-sticky-note"></i> Примечания</h6>
+                    </div>
+                    <div class="card-body">
+                        {{ legal_case.notes|linebreaks }}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}
+
+<!-- Действия -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="fas fa-tools"></i> Действия</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'lawyers:legal-case-update' legal_case.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </a>
+                    <a href="{% url 'lawyers:legal-case-delete' legal_case.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Удалить
+                    </a>
+                    <a href="{% url 'lawyers:legal-case-list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> К списку
+                    </a>
+                    {% if legal_case.contract %}
+                        <a href="{% url 'lawyers:contract-detail' legal_case.contract.pk %}" class="btn btn-info">
+                            <i class="fas fa-file-contract"></i> Просмотр договора
+                        </a>
+                    {% endif %}
+                    {% if legal_case.claim %}
+                        <a href="{% url 'lawyers:claim-detail' legal_case.claim.pk %}" class="btn btn-info">
+                            <i class="fas fa-exclamation-triangle"></i> Просмотр претензии
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,344 @@
+{% extends 'lawyers/base.html' %}
+
+{% block lawyers_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="fas fa-gavel"></i> Претензия №{{ claim.claim_number }}</h2>
+        <p class="text-muted mb-0">{{ claim.description|truncatechars:100 }}</p>
+    </div>
+    <div class="btn-group" role="group">
+        <a href="{% url 'lawyers:claim-edit' claim.pk %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Редактировать
+        </a>
+        <a href="{% url 'lawyers:claim-delete' claim.pk %}" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Удалить
+        </a>
+        <a href="{% url 'lawyers:claim-list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> К списку
+        </a>
+    </div>
+</div>
+
+<!-- Основная информация -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-info-circle"></i> Основная информация</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Номер претензии:</dt>
+                            <dd class="col-sm-8"><strong>{{ claim.claim_number }}</strong></dd>
+                            
+                            <dt class="col-sm-4">Описание:</dt>
+                            <dd class="col-sm-8">{{ claim.description }}</dd>
+                            
+                            <dt class="col-sm-4">Статус:</dt>
+                            <dd class="col-sm-8">
+                                {% if claim.status == 'pending' %}
+                                    <span class="badge bg-warning">Ожидает ответа</span>
+                                {% elif claim.status == 'in_progress' %}
+                                    <span class="badge bg-info">В работе</span>
+                                {% elif claim.status == 'resolved' %}
+                                    <span class="badge bg-success">Разрешена</span>
+                                {% elif claim.status == 'rejected' %}
+                                    <span class="badge bg-danger">Отклонена</span>
+                                {% elif claim.status == 'closed' %}
+                                    <span class="badge bg-secondary">Закрыта</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark">{{ claim.get_status_display }}</span>
+                                {% endif %}
+                            </dd>
+                            
+                            <dt class="col-sm-4">Приоритет:</dt>
+                            <dd class="col-sm-8">
+                                {% if claim.priority == 'high' %}
+                                    <span class="badge bg-danger">Высокий</span>
+                                {% elif claim.priority == 'medium' %}
+                                    <span class="badge bg-warning">Средний</span>
+                                {% elif claim.priority == 'low' %}
+                                    <span class="badge bg-success">Низкий</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ claim.get_priority_display }}</span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <dl class="row">
+                            <dt class="col-sm-4">Дата подачи:</dt>
+                            <dd class="col-sm-8">{{ claim.filing_date|date:"d.m.Y" }}</dd>
+                            
+                            <dt class="col-sm-4">Срок ответа:</dt>
+                            <dd class="col-sm-8">
+                                {% if claim.response_deadline %}
+                                    {{ claim.response_deadline|date:"d.m.Y" }}
+                                    {% if claim.response_deadline|date:"Y-m-d" < today %}
+                                        <div class="text-danger"><small>Просрочен</small></div>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">Не указан</span>
+                                {% endif %}
+                            </dd>
+                            
+                            <dt class="col-sm-4">Сумма:</dt>
+                            <dd class="col-sm-8">
+                                {% if claim.amount %}
+                                    <strong>{{ claim.amount|floatformat:2 }}</strong>
+                                    <div class="text-muted">{{ claim.currency }}</div>
+                                {% else %}
+                                    <span class="text-muted">Не указана</span>
+                                {% endif %}
+                            </dd>
+                            
+                            <dt class="col-sm-4">Валюта:</dt>
+                            <dd class="col-sm-8">{{ claim.currency|default:"Не указана" }}</dd>
+                            
+                            <dt class="col-sm-4">Налоговая ставка:</dt>
+                            <dd class="col-sm-8">
+                                {% if claim.tax_rate %}
+                                    <strong>{{ claim.tax_rate|floatformat:2 }}%</strong>
+                                {% else %}
+                                    <span class="text-muted">Не указана</span>
+                                {% endif %}
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-building"></i> Контрагент</h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ claim.counterparty }}</h6>
+                {% if claim.counterparty_inn %}
+                    <p class="mb-1"><strong>ИНН:</strong> {{ claim.counterparty_inn }}</p>
+                {% endif %}
+                {% if claim.counterparty_address %}
+                    <p class="mb-1"><strong>Адрес:</strong> {{ claim.counterparty_address }}</p>
+                {% endif %}
+                {% if claim.counterparty_phone %}
+                    <p class="mb-1"><strong>Телефон:</strong> {{ claim.counterparty_phone }}</p>
+                {% endif %}
+                {% if claim.counterparty_email %}
+                    <p class="mb-0"><strong>Email:</strong> {{ claim.counterparty_email }}</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if claim.contract %}
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-file-contract"></i> Связанный договор</h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ claim.contract.title|truncatechars:50 }}</h6>
+                <p class="mb-1"><strong>Номер:</strong> {{ claim.contract.contract_number }}</p>
+                <p class="mb-1"><strong>Статус:</strong> 
+                    {% if claim.contract.status == 'active' %}
+                        <span class="badge bg-success">Действующий</span>
+                    {% elif claim.contract.status == 'completed' %}
+                        <span class="badge bg-primary">Завершен</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ claim.contract.get_status_display }}</span>
+                    {% endif %}
+                </p>
+                <a href="{% url 'lawyers:contract-detail' claim.contract.pk %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-eye"></i> Просмотреть договор
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Дополнительная информация -->
+{% if claim.legal_basis or claim.evidence or claim.notes %}
+<div class="card mb-4">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0"><i class="fas fa-file-alt"></i> Дополнительная информация</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% if claim.legal_basis %}
+            <div class="col-md-4">
+                <h6>Правовое обоснование</h6>
+                <p>{{ claim.legal_basis }}</p>
+            </div>
+            {% endif %}
+            
+            {% if claim.evidence %}
+            <div class="col-md-4">
+                <h6>Доказательства</h6>
+                <p>{{ claim.evidence }}</p>
+            </div>
+            {% endif %}
+            
+            {% if claim.notes %}
+            <div class="col-md-4">
+                <h6>Примечания</h6>
+                <p>{{ claim.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Документы претензии -->
+{% if claim.documents.all %}
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="fas fa-paperclip"></i> Документы претензии</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Тип</th>
+                        <th>Дата загрузки</th>
+                        <th>Размер</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for document in claim.documents.all %}
+                    <tr>
+                        <td>{{ document.title }}</td>
+                        <td>
+                            <span class="badge bg-secondary">{{ document.get_document_type_display }}</span>
+                        </td>
+                        <td>{{ document.uploaded_at|date:"d.m.Y H:i" }}</td>
+                        <td>{{ document.file.size|filesizeformat }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{{ document.file.url }}" class="btn btn-outline-primary" target="_blank">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                <a href="{% url 'lawyers:claim-document-edit' document.pk %}" class="btn btn-outline-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'lawyers:claim-document-delete' document.pk %}" class="btn btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- История изменений -->
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="fas fa-history"></i> История изменений</h5>
+    </div>
+    <div class="card-body">
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-marker bg-primary"></div>
+                <div class="timeline-content">
+                    <h6>Создана претензия</h6>
+                    <p class="text-muted mb-0">{{ claim.created_at|date:"d.m.Y H:i" }}</p>
+                </div>
+            </div>
+            
+            {% if claim.updated_at != claim.created_at %}
+            <div class="timeline-item">
+                <div class="timeline-marker bg-warning"></div>
+                <div class="timeline-content">
+                    <h6>Последнее обновление</h6>
+                    <p class="text-muted mb-0">{{ claim.updated_at|date:"d.m.Y H:i" }}</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if claim.status == 'resolved' %}
+            <div class="timeline-item">
+                <div class="timeline-marker bg-success"></div>
+                <div class="timeline-content">
+                    <h6>Претензия разрешена</h6>
+                    <p class="text-muted mb-0">{{ claim.updated_at|date:"d.m.Y" }}</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if claim.status == 'rejected' %}
+            <div class="timeline-item">
+                <div class="timeline-marker bg-danger"></div>
+                <div class="timeline-content">
+                    <h6>Претензия отклонена</h6>
+                    <p class="text-muted mb-0">{{ claim.updated_at|date:"d.m.Y" }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Кнопки действий -->
+<div class="mt-4 text-center">
+    <div class="btn-group" role="group">
+        <a href="{% url 'lawyers:claim-edit' claim.pk %}" class="btn btn-warning btn-lg">
+            <i class="fas fa-edit"></i> Редактировать претензию
+        </a>
+        <a href="{% url 'lawyers:claim-document-create' claim.pk %}" class="btn btn-success btn-lg">
+            <i class="fas fa-plus"></i> Добавить документ
+        </a>
+        <a href="{% url 'lawyers:claim-list' %}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-arrow-left"></i> Вернуться к списку
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -35px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 3px #dee2e6;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 3px solid #007bff;
+}
+
+.timeline-content h6 {
+    margin-bottom: 5px;
+    color: #495057;
+}
+</style>
+{% endblock %}

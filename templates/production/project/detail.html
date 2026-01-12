@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ smr.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">
+                <i class="bi bi-building text-primary"></i>
+                {{ smr.name }}
+            </h1>
+            <p class="text-muted mb-0">{{ smr.address }}</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{% url 'production:smr_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Назад к списку
+            </a>
+            <a href="{% url 'production:smr_edit' smr.pk %}" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> Редактировать
+            </a>
+        </div>
+    </div>
+
+    <!-- Статистика СМР -->
+    <div class="row mb-4">
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Разделы
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_sections }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-folder fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Виды работ
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_work_types }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-tools fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Наряды
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_work_orders_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-clipboard-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                В работе
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ in_progress_work_orders }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-gear fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Завершено
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ completed_work_orders }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Прогресс
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ avg_progress }}%</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-graph-up fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Структура проекта -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Разделы проекта -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-diagram-3"></i> Структура проекта
+                    </h6>
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'production:section_create' %}?project={{ smr.pk }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-plus-circle"></i> Добавить раздел
+                        </a>
+                        <a href="{% url 'production:work_type_create' %}?project={{ smr.pk }}" class="btn btn-sm btn-outline-success">
+                            <i class="bi bi-plus-circle"></i> Добавить вид работ
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if sections %}
+                        <div class="accordion" id="projectStructure">
+                            {% for section in sections %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="section{{ section.pk }}">
+                                    <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ section.pk }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="collapse{{ section.pk }}">
+                                        <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                                            <div>
+                                                <i class="bi bi-folder text-warning me-2"></i>
+                                                <strong>{{ section.name }}</strong>
+                                                {% if section.description %}
+                                                    <small class="text-muted ms-2">{{ section.description|truncatechars:50 }}</small>
+                                                {% endif %}
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-primary me-2">{{ section.work_types.count }} видов работ</span>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <a href="{% url 'production:section_edit' section.pk %}" class="btn btn-outline-warning btn-sm" title="Редактировать раздел">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <a href="{% url 'production:work_type_create' %}?section={{ section.pk }}" class="btn btn-outline-success btn-sm" title="Добавить вид работ">
+                                                        <i class="bi bi-plus"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="collapse{{ section.pk }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" aria-labelledby="section{{ section.pk }}" data-bs-parent="#projectStructure">
+                                    <div class="accordion-body">
+                                        {% if section.work_types.all %}
+                                            <div class="table-responsive">
+                                                <table class="table table-sm table-hover">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Вид работ</th>
+                                                            <th>Единица</th>
+                                                            <th>В осях</th>
+                                                            <th>На отметке</th>
+                                                            <th>Наряды</th>
+                                                            <th>Прогресс</th>
+                                                            <th>Действия</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for work_type in section.work_types.all %}
+                                                        <tr>
+                                                            <td>
+                                                                <strong>{{ work_type.name }}</strong>
+                                                                {% if work_type.description %}
+                                                                    <br><small class="text-muted">{{ work_type.description|truncatechars:60 }}</small>
+                                                                {% endif %}
+                                                            </td>
+                                                            <td>{{ work_type.unit }}</td>
+                                                            <td>
+                                                                {% if work_type.axis_info != "Не указано" %}
+                                                                    <span class="badge bg-info">{{ work_type.axis_info }}</span>
+                                                                {% else %}
+                                                                    <span class="text-muted">-</span>
+                                                                {% endif %}
+                                                            </td>
+                                                            <td>
+                                                                {% if work_type.elevation_display != "Не указано" %}
+                                                                    <span class="badge bg-warning">{{ work_type.elevation_display }}</span>
+                                                                {% else %}
+                                                                    <span class="text-muted">-</span>
+                                                                {% endif %}
+                                                            </td>
+                                                            <td>
+                                                                {% with work_orders_count=work_type.workorder_set.count %}
+                                                                    {% if work_orders_count > 0 %}
+                                                                        <span class="badge bg-info">{{ work_orders_count }}</span>
+                                                                    {% else %}
+                                                                        <span class="badge bg-secondary">0</span>
+                                                                    {% endif %}
+                                                                {% endwith %}
+                                                            </td>
+                                                            <td>
+                                                                {% with work_orders=work_type.workorder_set.all %}
+                                                                    {% if work_orders %}
+                                                                        {% with avg_progress=work_orders|length|default:0 %}
+                                                                            <div class="progress" style="height: 15px;">
+                                                                                <div class="progress-bar" role="progressbar" 
+                                                                                     style="width: {{ avg_progress }}%;" 
+                                                                                     aria-valuenow="{{ avg_progress }}" 
+                                                                                     aria-valuemin="0" aria-valuemax="100">
+                                                                                    {{ avg_progress }}%
+                                                                                </div>
+                                                                            </div>
+                                                                        {% endwith %}
+                                                                    {% else %}
+                                                                        <span class="text-muted">Нет нарядов</span>
+                                                                    {% endif %}
+                                                                {% endwith %}
+                                                            </td>
+                                                            <td>
+                                                                <div class="btn-group btn-group-sm" role="group">
+                                                                    <a href="{% url 'production:work_type_edit' work_type.pk %}" class="btn btn-outline-warning btn-sm" title="Редактировать">
+                                                                        <i class="bi bi-pencil"></i>
+                                                                    </a>
+                                                                    <a href="{% url 'production:work_order_create' %}?work_type={{ work_type.pk }}" class="btn btn-outline-primary btn-sm" title="Создать наряд">
+                                                                        <i class="bi bi-clipboard-check"></i>
+                                                                    </a>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        {% else %}
+                                            <div class="text-center py-3">
+                                                <i class="bi bi-tools fa-2x text-muted mb-2"></i>
+                                                <p class="text-muted mb-2">В этом разделе пока нет видов работ</p>
+                                                <a href="{% url 'production:work_type_create' %}?section={{ section.pk }}" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-plus-circle"></i> Добавить вид работ
+                                                </a>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-diagram-3 fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">Структура проекта не создана</h6>
+                            <p class="text-muted">Начните с создания разделов проекта</p>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'production:section_create' %}?project={{ smr.pk }}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Создать раздел
+                                </a>
+                                <a href="{% url 'production:work_type_create' %}?project={{ smr.pk }}" class="btn btn-success">
+                                    <i class="bi bi-plus-circle"></i> Создать вид работ
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Детали проекта -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-info-circle"></i> Детали проекта
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Название:</dt>
+                        <dd class="col-sm-8">{{ smr.name }}</dd>
+                        
+                        <dt class="col-sm-4">Статус:</dt>
+                        <dd class="col-sm-8">
+                            {% if smr.status == 'planning' %}
+                                <span class="badge bg-secondary">Планирование</span>
+                            {% elif smr.status == 'in_progress' %}
+                                <span class="badge bg-success">В работе</span>
+                            {% elif smr.status == 'completed' %}
+                                <span class="badge bg-primary">Завершен</span>
+                            {% elif smr.status == 'suspended' %}
+                                <span class="badge bg-warning">Приостановлен</span>
+                            {% else %}
+                                <span class="badge bg-info">{{ smr.get_status_display }}</span>
+                            {% endif %}
+                        </dd>
+                        
+                        <dt class="col-sm-4">Адрес:</dt>
+                        <dd class="col-sm-8">{{ smr.address }}</dd>
+                        
+                        <dt class="col-sm-4">Дата начала:</dt>
+                        <dd class="col-sm-8">{{ smr.start_date|date:"d.m.Y" }}</dd>
+                        
+                        <dt class="col-sm-4">Дата окончания:</dt>
+                        <dd class="col-sm-8">{{ smr.end_date|date:"d.m.Y"|default:"Не указана" }}</dd>
+                        
+                        <dt class="col-sm-4">Менеджер:</dt>
+                        <dd class="col-sm-8">{% if smr.manager %}{{ smr.manager.get_full_name|default:smr.manager.username }}{% else %}Не назначен{% endif %}</dd>
+                        
+                        <dt class="col-sm-4">Создан:</dt>
+                        <dd class="col-sm-8">{{ smr.created_at|date:"d.m.Y H:i" }}</dd>
+                    </dl>
+                    
+                    {% if smr.description %}
+                    <hr>
+                    <h6>Описание:</h6>
+                    <p class="text-muted">{{ smr.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-lightning"></i> Быстрые действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'production:section_create' %}?project={{ smr.pk }}" class="btn btn-outline-primary">
+                            <i class="bi bi-folder-plus"></i> Создать раздел
+                        </a>
+                        <a href="{% url 'production:work_type_create' %}?project={{ smr.pk }}" class="btn btn-outline-success">
+                            <i class="bi bi-tools"></i> Создать вид работ
+                        </a>
+                        <a href="{% url 'production:work_order_create' %}?project={{ smr.pk }}" class="btn btn-outline-info">
+                            <i class="bi bi-clipboard-check"></i> Создать наряд
+                        </a>
+                        <a href="{% url 'production:smr_edit' smr.pk %}" class="btn btn-outline-warning">
+                            <i class="bi bi-pencil"></i> Редактировать проект
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

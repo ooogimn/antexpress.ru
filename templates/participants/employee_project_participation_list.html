@@ -1,0 +1,151 @@
+{% extends 'participants/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-project-diagram me-2"></i>
+                        Участие в проектах СМР: {{ employee.full_name }}
+                    </h5>
+                    <a href="{% url 'participants:employee_project_participation_create' employee.id %}" 
+                       class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>
+                        Добавить к проекту
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if participations %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Проект СМР</th>
+                                        <th>Роль</th>
+                                        <th>Дата начала</th>
+                                        <th>Дата окончания</th>
+                                        <th>Статус</th>
+                                        <th>Длительность</th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for participation in participations %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ participation.smr_project.name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ participation.smr_project.address }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ participation.get_role_display }}</span>
+                                        </td>
+                                        <td>
+                                            {% if participation.start_date %}
+                                                {{ participation.start_date|date:"d.m.Y" }}
+                                            {% else %}
+                                                <span class="text-muted">Не указано</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if participation.end_date %}
+                                                {{ participation.end_date|date:"d.m.Y" }}
+                                            {% else %}
+                                                <span class="text-muted">Не указано</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if participation.is_active %}
+                                                <span class="badge bg-success">Активно</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Неактивно</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if participation.duration_days > 0 %}
+                                                {{ participation.duration_days }} дн.
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'participants:employee_project_participation_edit' participation.id %}" 
+                                                   class="btn btn-outline-primary btn-sm" 
+                                                   title="Редактировать">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'participants:employee_project_participation_delete' participation.id %}" 
+                                                   class="btn btn-outline-danger btn-sm" 
+                                                   title="Удалить">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-project-diagram fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Сотрудник не участвует ни в одном проекте</h5>
+                            <p class="text-muted">Добавьте сотрудника к проекту СМР для начала работы</p>
+                            <a href="{% url 'participants:employee_project_participation_create' employee.id %}" 
+                               class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>
+                                Добавить к проекту
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Информация о сотруднике
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>ФИО:</strong> {{ employee.full_name }}</p>
+                            <p><strong>Должность:</strong> {{ employee.position|default:"Не указано" }}</p>
+                            <p><strong>Организация:</strong> 
+                                {% if employee.organization %}
+                                    <a href="{% url 'participants:organization_card_detail' employee.organization.id %}">
+                                        {{ employee.organization.name }}
+                                    </a>
+                                {% else %}
+                                    Не указано
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Тип сотрудника:</strong> {{ employee.get_employee_type_display }}</p>
+                            <p><strong>Статус:</strong> 
+                                <span class="badge bg-{% if employee.status == 'active' %}success{% elif employee.status == 'inactive' %}secondary{% elif employee.status == 'on_leave' %}warning{% else %}danger{% endif %}">
+                                    {{ employee.get_status_display }}
+                                </span>
+                            </p>
+                            <p><strong>Телефон:</strong> {{ employee.phone|default:"Не указано" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

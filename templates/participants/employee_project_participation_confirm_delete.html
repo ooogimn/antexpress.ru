@@ -1,0 +1,102 @@
+{% extends 'participants/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0 text-danger">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Подтверждение удаления
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Внимание!
+                        </h6>
+                        <p class="mb-0">
+                            Вы собираетесь удалить участие сотрудника 
+                            <strong>{{ participation.employee.full_name }}</strong> 
+                            в проекте <strong>{{ participation.smr_project.name }}</strong>.
+                        </p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Информация об участии:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Сотрудник:</strong> {{ participation.employee.full_name }}</li>
+                                <li><strong>Проект:</strong> {{ participation.smr_project.name }}</li>
+                                <li><strong>Роль:</strong> {{ participation.get_role_display }}</li>
+                                <li><strong>Дата начала:</strong> 
+                                    {% if participation.start_date %}
+                                        {{ participation.start_date|date:"d.m.Y" }}
+                                    {% else %}
+                                        Не указано
+                                    {% endif %}
+                                </li>
+                                <li><strong>Дата окончания:</strong> 
+                                    {% if participation.end_date %}
+                                        {{ participation.end_date|date:"d.m.Y" }}
+                                    {% else %}
+                                        Не указано
+                                    {% endif %}
+                                </li>
+                                <li><strong>Статус:</strong> 
+                                    {% if participation.is_active %}
+                                        <span class="badge bg-success">Активно</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Неактивно</span>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Информация о сотруднике:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>ФИО:</strong> {{ participation.employee.full_name }}</li>
+                                <li><strong>Должность:</strong> {{ participation.employee.position|default:"Не указано" }}</li>
+                                <li><strong>Организация:</strong> 
+                                    {% if participation.employee.organization %}
+                                        {{ participation.employee.organization.name }}
+                                    {% else %}
+                                        Не указано
+                                    {% endif %}
+                                </li>
+                                <li><strong>Тип сотрудника:</strong> {{ participation.employee.get_employee_type_display }}</li>
+                                <li><strong>Статус:</strong> {{ participation.employee.get_status_display }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Важно:</strong> Это действие нельзя отменить. Все данные об участии сотрудника в проекте будут безвозвратно удалены.
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'participants:employee_project_participation_list' participation.employee.id %}" 
+                               class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                Отмена
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>
+                                Удалить участие
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

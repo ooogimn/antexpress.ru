@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if title %}{{ title }} - {% endif %}Участники{% endblock %}
+
+{% block extra_css %}
+<style>
+    .participants-nav {
+        background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .participants-nav .nav-link {
+        color: #ecf0f1;
+        padding: 12px 20px;
+        border-radius: 6px;
+        margin: 2px;
+        transition: all 0.3s ease;
+    }
+    
+    .participants-nav .nav-link:hover {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+    
+    .participants-nav .nav-link.active {
+        background-color: #9b59b6;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(155, 89, 182, 0.3);
+    }
+    
+    .participants-content {
+        background: #fff;
+        border-radius: 8px;
+        padding: 25px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .participants-header {
+        background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .participants-header h1 {
+        margin: 0;
+        font-size: 2.2rem;
+        font-weight: 300;
+    }
+    
+    .participants-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        transition: transform 0.2s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .stats-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-participants {
+        background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(155, 89, 182, 0.3);
+    }
+    
+    .btn-participants:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(155, 89, 182, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-participants.btn-success {
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+    }
+    
+    .btn-participants.btn-danger {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+    }
+    
+    .btn-participants.btn-warning {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="participants-header">
+        <h1><i class="fas fa-users"></i> Участники</h1>
+        <p>Управление организациями и сотрудниками</p>
+    </div>
+    
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg participants-nav">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#participantsNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="participantsNavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+                           href="{% url 'participants:dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> Дашборд
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'organization' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'participants:organization_cards' %}">
+                            <i class="fas fa-building"></i> Организации
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'employee' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'participants:employee_list' %}">
+                            <i class="fas fa-user"></i> Сотрудники
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Основной контент -->
+    <div class="participants-content">
+        {% block participants_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Подсветка активного пункта навигации
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.participants-nav .nav-link');
+        
+        navLinks.forEach(link => {
+            if (link.getAttribute('href') && currentPath.includes(link.getAttribute('href').split('/')[1])) {
+                link.classList.add('active');
+            }
+        });
+    });
+</script>
+{% endblock %}

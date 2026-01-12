@@ -1,0 +1,343 @@
+{% extends 'lawyers/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block lawyers_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>
+            {% if form.instance.pk %}
+                <i class="fas fa-edit"></i> Редактирование договора
+            {% else %}
+                <i class="fas fa-plus"></i> Создание нового договора
+            {% endif %}
+        </h2>
+        {% if form.instance.pk %}
+            <p class="text-muted mb-0">Договор №{{ form.instance.contract_number }}</p>
+        {% endif %}
+    </div>
+    <a href="{% url 'lawyers:contract-list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> К списку
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-file-contract"></i> 
+                    {% if form.instance.pk %}Редактирование{% else %}Создание{% endif %} договора
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="contract-form">
+                    {% csrf_token %}
+                    
+                    <!-- Основная информация -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom pb-2 mb-3">
+                                <i class="fas fa-info-circle"></i> Основная информация
+                            </h6>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.contract_number|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.contract_type|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-12">
+                            {{ form.title|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.start_date|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.end_date|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            {{ form.amount|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            {{ form.currency|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            {{ form.tax_rate|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.status|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.smr|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <!-- Информация о контрагенте -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom pb-2 mb-3">
+                                <i class="fas fa-building"></i> Информация о контрагенте
+                            </h6>
+                        </div>
+                        
+                        <div class="col-12">
+                            {{ form.counterparty|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.counterparty_inn|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {{ form.counterparty_kpp|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <!-- Файл договора -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom pb-2 mb-3">
+                                <i class="fas fa-file-upload"></i> Файл договора
+                            </h6>
+                        </div>
+                        
+                        <div class="col-12">
+                            {{ form.contract_file|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <!-- Дополнительная информация -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary border-bottom pb-2 mb-3">
+                                <i class="fas fa-file-alt"></i> Дополнительная информация
+                            </h6>
+                        </div>
+                        
+                        <div class="col-12">
+                            {{ form.description|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-12">
+                            {{ form.terms|as_crispy_field }}
+                        </div>
+                        
+                        <div class="col-12">
+                            {{ form.notes|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <!-- Кнопки действий -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save"></i> 
+                                    {% if form.instance.pk %}Сохранить изменения{% else %}Создать договор{% endif %}
+                                </button>
+                                
+                                <div class="btn-group" role="group">
+                                    {% if form.instance.pk %}
+                                        <a href="{% url 'lawyers:contract-detail' form.instance.pk %}" class="btn btn-secondary">
+                                            <i class="fas fa-times"></i> Отмена
+                                        </a>
+                                    {% else %}
+                                        <button type="reset" class="btn btn-outline-secondary">
+                                            <i class="fas fa-undo"></i> Сбросить
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Боковая панель с подсказками -->
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0"><i class="fas fa-lightbulb"></i> Подсказки</h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-info-circle"></i> Номер договора</h6>
+                    <p class="mb-2">Укажите уникальный номер договора согласно внутренней нумерации</p>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle"></i> Даты</h6>
+                    <p class="mb-2">Дата начала не может быть позже даты окончания</p>
+                </div>
+                
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-check-circle"></i> СМР проект</h6>
+                    <p class="mb-0">Привязка к проекту СМР поможет в дальнейшей работе</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Валидация формы -->
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Валидация</h6>
+            </div>
+            <div class="card-body">
+                <div id="validation-errors" class="d-none">
+                    <div class="alert alert-danger">
+                        <h6>Ошибки в форме:</h6>
+                        <ul id="error-list" class="mb-0"></ul>
+                    </div>
+                </div>
+                
+                <div id="validation-success" class="d-none">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> Форма заполнена корректно
+                    </div>
+                </div>
+                
+                <div id="validation-pending">
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-clock"></i> Заполните форму для проверки
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('contract-form');
+    const validationErrors = document.getElementById('validation-errors');
+    const validationSuccess = document.getElementById('validation-success');
+    const validationPending = document.getElementById('validation-pending');
+    const errorList = document.getElementById('error-list');
+    
+    // Функция валидации формы
+    function validateForm() {
+        const errors = [];
+        
+        // Проверка номера договора
+        const contractNumber = document.getElementById('id_contract_number').value.trim();
+        if (!contractNumber) {
+            errors.push('Номер договора обязателен для заполнения');
+        }
+        
+        // Проверка названия
+        const title = document.getElementById('id_title').value.trim();
+        if (!title) {
+            errors.push('Название договора обязательно для заполнения');
+        }
+        
+        // Проверка контрагента
+        const counterparty = document.getElementById('id_counterparty').value.trim();
+        if (!counterparty) {
+            errors.push('Контрагент обязателен для заполнения');
+        }
+        
+        // Проверка дат
+        const startDate = document.getElementById('id_start_date').value;
+        const endDate = document.getElementById('id_end_date').value;
+        
+        if (startDate && endDate && startDate > endDate) {
+            errors.push('Дата начала не может быть позже даты окончания');
+        }
+        
+        // Проверка суммы
+        const amount = document.getElementById('id_amount').value;
+        if (amount && parseFloat(amount) <= 0) {
+            errors.push('Сумма договора должна быть больше нуля');
+        }
+        
+        return errors;
+    }
+    
+    // Функция отображения результатов валидации
+    function showValidationResult(errors) {
+        if (errors.length > 0) {
+            // Показать ошибки
+            errorList.innerHTML = '';
+            errors.forEach(error => {
+                const li = document.createElement('li');
+                li.textContent = error;
+                errorList.appendChild(li);
+            });
+            
+            validationErrors.classList.remove('d-none');
+            validationSuccess.classList.add('d-none');
+            validationPending.classList.add('d-none');
+        } else {
+            // Показать успех
+            validationErrors.classList.add('d-none');
+            validationSuccess.classList.remove('d-none');
+            validationPending.classList.add('d-none');
+        }
+    }
+    
+    // Валидация при изменении полей
+    const formFields = form.querySelectorAll('input, select, textarea');
+    formFields.forEach(field => {
+        field.addEventListener('blur', function() {
+            const errors = validateForm();
+            showValidationResult(errors);
+        });
+        
+        field.addEventListener('input', function() {
+            const errors = validateForm();
+            if (errors.length === 0) {
+                showValidationResult([]);
+            }
+        });
+    });
+    
+    // Валидация при отправке формы
+    form.addEventListener('submit', function(e) {
+        const errors = validateForm();
+        if (errors.length > 0) {
+            e.preventDefault();
+            showValidationResult(errors);
+            
+            // Прокрутка к ошибкам
+            validationErrors.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+    
+    // Автогенерация номера договора
+    const contractNumberField = document.getElementById('id_contract_number');
+    const generateNumberBtn = document.createElement('button');
+    generateNumberBtn.type = 'button';
+    generateNumberBtn.className = 'btn btn-outline-secondary btn-sm mt-1';
+    generateNumberBtn.innerHTML = '<i class="fas fa-magic"></i> Сгенерировать номер';
+    
+    generateNumberBtn.addEventListener('click', function() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+        
+        contractNumberField.value = `ДОГ-${year}${month}${day}-${random}`;
+    });
+    
+    // Добавляем кнопку генерации после поля номера
+    if (contractNumberField && !contractNumberField.parentNode.querySelector('.btn-outline-secondary')) {
+        contractNumberField.parentNode.appendChild(generateNumberBtn);
+    }
+});
+</script>
+{% endblock %}

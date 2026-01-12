@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная страница - Система управления строительством{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">
+            <i class="fas fa-arrow-trend-up me-2"></i>
+            Главная панель мониторинга
+        </h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-download me-1"></i>
+                    Экспорт
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-print me-1"></i>
+                    Печать
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <!-- Проекты СМР -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Проекты СМР
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_projects|default:"0" }}</div>
+                            <div class="text-xs text-muted mt-1">
+                                Активных: {{ active_projects|default:"0" }}
+                            </div>
+                            <div class="mt-2">
+                                <a href="{% url 'production:smr_create' %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus me-1"></i>
+                                    Добавить проект
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-building fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Активные работы -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Активные работы
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_work_orders|default:"0" }}</div>
+                            <div class="text-xs text-muted mt-1">
+                                Всего: {{ total_work_orders|default:"0" }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-hard-hat fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Заявки на материалы -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Заявки на материалы
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ material_requests|default:"0" }}</div>
+                            <div class="text-xs text-muted mt-1">
+                                Ожидают: {{ pending_material_requests|default:"0" }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-boxes fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Участники -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Участники
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_participants|default:"0" }}</div>
+                            <div class="text-xs text-muted mt-1">
+                                Активных: {{ active_participants|default:"0" }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Дополнительная статистика -->
+    <div class="row mb-4">
+        <!-- Проекты-П -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Проекты-П
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_pto_projects|default:"0" }}</div>
+                            <div class="text-xs text-muted mt-1">
+                                Технические проекты
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-project-diagram fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ТМЦ -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-secondary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">
+                                ТМЦ
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_tmc|default:"0" }}</div>
+                            <div class="text-xs text-muted mt-1">
+                                Активные позиции
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-box fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Документы -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-dark shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-dark text-uppercase mb-1">
+                                Документы
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_documents|default:"0" }}</div>
+                            <div class="text-xs text-muted mt-1">
+                                Всего документов
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-file-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Финансы -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Финансы
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_budgets|default:"0" }}</div>
+                            <div class="text-xs text-muted mt-1">
+                                Бюджетов: {{ total_budgets|default:"0" }} | Счетов: {{ total_invoices|default:"0" }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Быстрые действия -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Быстрые действия
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'supply:supply_dashboard' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-boxes me-2"></i>
+                                Управление ТМЦ
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'production:smr_dashboard' %}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-hard-hat me-2"></i>
+                                Производство
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'participants:dashboard' %}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-users me-2"></i>
+                                Участники
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'finance:dashboard' %}" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-chart-line me-2"></i>
+                                Финансы
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Последние активности -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        Последние активности
+                    </h5>
+                    <a href="{% url 'supply:notifications:activity_log_list' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-external-link-alt me-1"></i>
+                        Все события
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div id="recent-activities">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Загрузка...</span>
+                            </div>
+                            <p class="mt-2 text-muted">Загрузка активностей...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Статистика по проектам
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Проект "GreenFlowBaikal-Гостинница"</span>
+                            <span>45%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Проект "GreenFlowBaikal-ВОБ"</span>
+                            <span>65%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" style="width: 65%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Проект "GreenFlow-Скандинавия"</span>
+                            <span>10%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" style="width: 10%"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript для загрузки последних активностей -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadRecentActivities();
+    
+    // Обновляем активности каждые 5 минут
+    setInterval(loadRecentActivities, 5 * 60 * 1000);
+});
+
+function loadRecentActivities() {
+    fetch('{% url "supply:notifications:recent_activities_api" %}')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('recent-activities');
+            
+            if (data.success && data.activities && data.activities.length > 0) {
+                let html = '<div class="list-group list-group-flush">';
+                
+                data.activities.forEach(activity => {
+                    // Определяем цвет бейджа в зависимости от приоритета
+                    let badgeClass = 'bg-secondary';
+                    if (activity.priority === 'urgent') badgeClass = 'bg-danger';
+                    else if (activity.priority === 'high') badgeClass = 'bg-warning';
+                    else if (activity.priority === 'normal') badgeClass = 'bg-primary';
+                    
+                    html += `
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div class="flex-grow-1 me-3">
+                                <h6 class="mb-1">${activity.title}</h6>
+                                <small class="text-muted">${activity.description || ''}</small>
+                                <br><small class="text-info">${activity.event_type}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge ${badgeClass} rounded-pill mb-1 d-block">${activity.time_ago}</span>
+                                <small class="text-muted d-block">${activity.user}</small>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = `
+                    <div class="text-center py-3">
+                        <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">Нет активностей</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка загрузки активностей:', error);
+            document.getElementById('recent-activities').innerHTML = `
+                <div class="text-center py-3">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                    <p class="text-warning mb-0">Ошибка загрузки</p>
+                    <button class="btn btn-sm btn-outline-primary mt-2" onclick="loadRecentActivities()">
+                        <i class="fas fa-redo me-1"></i>Повторить
+                    </button>
+                </div>
+            `;
+        });
+}
+</script>
+{% endblock %} 

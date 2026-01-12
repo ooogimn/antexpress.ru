@@ -1,0 +1,472 @@
+{% extends 'supply/base.html' %}
+{% load static %}
+{% csrf_token %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block supply_content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0">
+            <i class="bi bi-clipboard-check text-primary"></i>
+            Заявка № {{ object.number }}
+        </h1>
+        <div class="btn-group" role="group">
+            <a href="{% url 'supply:requests:request_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> К списку
+            </a>
+            {% if object.status == 'draft' %}
+                <a href="{% url 'supply:requests:request_edit' object.pk %}" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+            {% endif %}
+            {% if object.status == 'draft' %}
+                <a href="{% url 'supply:requests:request_submit' object.pk %}" class="btn btn-primary">
+                    <i class="bi bi-send"></i> Подать заявку
+                </a>
+            {% endif %}
+            {% if object.status == 'draft' or object.status == 'submitted' or object.status == 'cancelled' %}
+                {% if object.created_by == request.user or request.user.is_staff %}
+                    <a href="{% url 'supply:requests:request_delete' object.pk %}" class="btn btn-outline-danger"
+                       onclick="return confirm('Вы уверены, что хотите удалить заявку {{ object.number }}?')">
+                        <i class="bi bi-trash"></i> Удалить
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+        
+        <!-- Кнопки скачивания -->
+        <div class="btn-group" role="group">
+            <a href="{% url 'supply:requests:request_export_excel' object.pk %}" class="btn btn-success">
+                <i class="bi bi-file-earmark-excel"></i> Скачать Excel
+            </a>
+            <a href="{% url 'supply:requests:request_export_pdf' object.pk %}" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf"></i> Скачать PDF
+            </a>
+            <a href="{% url 'supply:requests:archive' %}" class="btn btn-outline-info">
+                <i class="bi bi-archive"></i> Архив
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Основная информация -->
+        <div class="col-lg-12">
+            
+            <!-- Информация о заявке -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-info-circle"></i> Информация о заявке
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Колонка 1: Основная информация -->
+                        <div class="col-md-3">
+                            <h6 class="text-primary mb-3">Основная информация</h6>
+                            <div class="mb-3">
+                                <strong>Номер заявки:</strong><br>
+                                <span class="text-primary">{{ object.number }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Название:</strong><br>
+                                {{ object.title }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Приоритет:</strong><br>
+                                {% if object.priority == 'urgent' %}
+                                    <span class="badge bg-danger">Срочный</span>
+                                {% elif object.priority == 'high' %}
+                                    <span class="badge bg-warning">Высокий</span>
+                                {% elif object.priority == 'medium' %}
+                                    <span class="badge bg-info">Средний</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Низкий</span>
+                                {% endif %}
+                            </div>
+                            {% if object.description %}
+                            <div class="mb-3">
+                                <strong>Описание:</strong><br>
+                                {{ object.description|linebreaks }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Колонка 2: Участники и даты -->
+                        <div class="col-md-3">
+                            <h6 class="text-primary mb-3">Участники и даты</h6>
+                            <div class="mb-3">
+                                <strong>Заявитель:</strong><br>
+                                {% if object.requester %}
+                                    {{ object.requester.full_name|default:object.requester.last_name }}
+                                {% else %}
+                                    <span class="text-muted">Не указан</span>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Поставщик:</strong><br>
+                                {{ object.contractor.name|default:"Не указан" }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Дата заявки:</strong><br>
+                                {{ object.requested_date|date:"d.m.Y" }}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Требуемая дата:</strong><br>
+                                {{ object.required_date|date:"d.m.Y" }}
+                            </div>
+                        </div>
+
+                        <!-- Колонка 3: Статистика -->
+                        <div class="col-md-3">
+                            <h6 class="text-primary mb-3">Статистика</h6>
+                            <div class="mb-3">
+                                <strong>Сумма заявки:</strong><br>
+                                <span class="h5 text-success">{{ object.total_amount|floatformat:0|default:"0" }} ₽</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Позиций ТМЦ:</strong><br>
+                                <span class="h5 text-primary">{{ items_stats.items_count|default:"0" }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Общее количество:</strong><br>
+                                <span class="h5 text-info">{{ items_stats.total_quantity|default:"0" }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>Средняя цена:</strong><br>
+                                <span class="h5 text-warning">{{ items_stats.avg_price|floatformat:0|default:"0" }} ₽</span>
+                            </div>
+                        </div>
+
+                        <!-- Колонка 4: Статус и метаданные -->
+                        <div class="col-md-3">
+                            <h6 class="text-primary mb-3">Статус и даты</h6>
+                            <div class="mb-3">
+                                <strong>Текущий статус:</strong><br>
+                                {% if object.status == 'draft' %}
+                                    <span class="badge bg-secondary">Черновик</span>
+                                {% elif object.status == 'submitted' %}
+                                    <span class="badge bg-primary">Подана</span>
+                                {% elif object.status == 'approved' %}
+                                    <span class="badge bg-success">Утверждена</span>
+                                {% elif object.status == 'in_progress' %}
+                                    <span class="badge bg-warning">В работе</span>
+                                {% elif object.status == 'completed' %}
+                                    <span class="badge bg-success">Выполнена</span>
+                                {% elif object.status == 'cancelled' %}
+                                    <span class="badge bg-danger">Отменена</span>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <strong>Создана:</strong><br>
+                                {{ object.created_at|date:"d.m.Y H:i" }}<br>
+                                <small class="text-muted">{{ object.created_by.get_full_name|default:object.created_by.username }}</small>
+                            </div>
+                            {% if object.updated_at != object.created_at %}
+                            <div class="mb-3">
+                                <strong>Обновлена:</strong><br>
+                                {{ object.updated_at|date:"d.m.Y H:i" }}
+                            </div>
+                            {% endif %}
+                            {% if object.approved_by %}
+                            <div class="mb-3">
+                                <strong>Утверждена:</strong><br>
+                                {{ object.approved_at|date:"d.m.Y H:i" }}<br>
+                                <small class="text-muted">{{ object.approved_by.get_full_name|default:object.approved_by.username }}</small>
+                            </div>
+                            {% endif %}
+                            {% if object.started_by %}
+                            <div class="mb-3">
+                                <strong>В работу взял:</strong><br>
+                                {{ object.started_at|date:"d.m.Y H:i" }}<br>
+                                <small class="text-muted">{{ object.started_by.get_full_name|default:object.started_by.username }}</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if object.notes %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-12">
+                            <strong>Примечания:</strong><br>
+                            {{ object.notes|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+
+            <!-- Позиции заявки -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list-ul"></i> Позиции заявки
+                    </h5>
+                    {% if object.status == 'draft' %}
+                        <a href="{% url 'supply:requests:request_item_create' object.pk %}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-plus"></i> Добавить позицию
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if object.items.exists %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ТМЦ</th>
+                                        <th>Количество</th>
+                                        <th>Ориентировочная цена</th>
+                                        <th>Сумма</th>
+                                        {% if object.status == 'in_progress' or object.status == 'delivery' %}
+                                            <th>Документы</th>
+                                        {% else %}
+                                            <th>Примечания</th>
+                                        {% endif %}
+                                        {% if object.status == 'draft' or object.status == 'in_progress' and can_edit %}
+                                            <th class="text-center">Действия</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in object.items.all %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ item.tmc.code }}</strong><br>
+                                                <small class="text-muted">{{ item.tmc.name }}</small>
+                                            </td>
+                                            <td>{{ item.quantity }} {{ item.tmc.unit }}</td>
+                                            <td>{{ item.estimated_price }} ₽</td>
+                                            <td><strong>{{ item.total_amount }} ₽</strong></td>
+                                            
+                                            {% if object.status == 'in_progress' or object.status == 'delivery' %}
+                                                <!-- Документы позиции -->
+                                                <td>
+                                                    <div class="d-flex flex-wrap gap-1">
+                                                        {% for doc in item.documents.all %}
+                                                            <a href="{{ doc.file.url }}" target="_blank" 
+                                                               class="btn btn-outline-primary btn-sm" 
+                                                               title="{{ doc.get_document_type_display }}: {{ doc.title }}">
+                                                                <i class="{{ doc.get_file_icon }}"></i>
+                                                            </a>
+                                                        {% empty %}
+                                                            <small class="text-muted">Нет документов</small>
+                                                        {% endfor %}
+                                                    </div>
+                                                    
+                                                    <!-- Статус документов -->
+                                                    <div class="mt-1">
+                                                        {% with docs_status=item.get_documents_status %}
+                                                            <small class="badge bg-{{ docs_status.commercial_offer|yesno:'success,secondary' }} me-1" 
+                                                                   title="Коммерческие предложения">КП: {{ docs_status.commercial_offer }}</small>
+                                                            <small class="badge bg-{{ docs_status.invoice|yesno:'success,secondary' }} me-1" 
+                                                                   title="Счет на оплату">С: {{ docs_status.invoice|yesno:'✓,✗' }}</small>
+                                                            <small class="badge bg-{{ docs_status.payment_order|yesno:'success,secondary' }}" 
+                                                                   title="Платежное поручение">ПП: {{ docs_status.payment_order|yesno:'✓,✗' }}</small>
+                                                        {% endwith %}
+                                                    </div>
+                                                    
+                                                    {% if item.is_fully_documented %}
+                                                        <div class="mt-1">
+                                                            <small class="badge bg-success">
+                                                                <i class="bi bi-check-circle"></i> Готово
+                                                            </small>
+                                                        </div>
+                                                    {% endif %}
+                                                </td>
+                                            {% else %}
+                                                <td>{{ item.notes|default:"-" }}</td>
+                                            {% endif %}
+                                            
+                                            {% if object.status == 'draft' %}
+                                                <td class="text-center">
+                                                    <div class="btn-group btn-group-sm">
+                                                        <a href="{% url 'supply:requests:request_item_edit' item.pk %}" 
+                                                           class="btn btn-outline-warning" title="Редактировать">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+                                                        <a href="{% url 'supply:requests:request_item_delete' item.pk %}" 
+                                                           class="btn btn-outline-danger" title="Удалить"
+                                                           onclick="return confirm('Удалить эту позицию?')">
+                                                            <i class="bi bi-trash"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            {% elif object.status == 'in_progress' and can_edit %}
+                                                <td class="text-center">
+                                                    <div class="btn-group-vertical btn-group-sm">
+                                                        <a href="{% url 'supply:requests:upload_document' item.pk %}" 
+                                                           class="btn btn-primary btn-sm mb-1" title="Загрузить документ">
+                                                            <i class="bi bi-cloud-upload"></i>
+                                                        </a>
+                                                        {% if item.documents.exists %}
+                                                            <div class="dropdown">
+                                                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" 
+                                                                        type="button" data-bs-toggle="dropdown">
+                                                                    <i class="bi bi-three-dots"></i>
+                                                                </button>
+                                                                <ul class="dropdown-menu">
+                                                                    {% for doc in item.documents.all %}
+                                                                        <li>
+                                                                            <a class="dropdown-item d-flex justify-content-between" 
+                                                                               href="{{ doc.file.url }}" target="_blank">
+                                                                                <span>{{ doc.title|truncatechars:20 }}</span>
+                                                                                <span class="text-danger" onclick="event.preventDefault(); deleteDocument({{ doc.id }});" 
+                                                                                      title="Удалить">
+                                                                                    <i class="bi bi-trash"></i>
+                                                                                </span>
+                                                                            </a>
+                                                                        </li>
+                                                                    {% endfor %}
+                                                                </ul>
+                                                            </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="{% if object.status == 'draft' %}6{% else %}5{% endif %}" class="text-muted">
+                                            <div class="row">
+                                                <div class="col-md-3">
+                                                    <strong>Всего позиций:</strong> {{ object.items.count }}
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <strong>Общее кол-во:</strong> 
+                                                    {{ items_stats.total_quantity|default:"0" }}
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <strong>Средняя цена:</strong> 
+                                                    {{ items_stats.avg_price|floatformat:2|default:"0.00" }} ₽
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <strong>Общая сумма:</strong> 
+                                                    <span class="text-success">{{ object.total_amount|default:"0.00" }} ₽</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-list-ul display-4 text-muted"></i>
+                            <h5 class="text-muted mt-2">Позиции не добавлены</h5>
+                            {% if object.status == 'draft' %}
+                                <a href="{% url 'supply:requests:request_item_create' object.pk %}" class="btn btn-primary mt-3">
+                                    <i class="bi bi-plus"></i> Добавить первую позицию
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <!-- Позиции заявки -->
+
+        </div>
+
+       
+
+            <!-- Действия -->
+            {% if object.status != 'draft' %}
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-gear"></i> Действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if object.status == 'submitted' and perms.supply.can_approve_requests %}
+                        <a href="{% url 'supply:requests:request_approve' object.pk %}" class="btn btn-success btn-sm w-100 mb-2">
+                            <i class="bi bi-check-circle"></i> Утвердить заявку
+                        </a>
+                        <a href="{% url 'supply:requests:request_reject' object.pk %}" class="btn btn-danger btn-sm w-100 mb-2">
+                            <i class="bi bi-x-circle"></i> Отклонить заявку
+                        </a>
+                    {% endif %}
+                    
+                    {% if object.status == 'approved' %}
+                        <a href="{% url 'supply:requests:request_start_work' object.pk %}" class="btn btn-primary btn-sm w-100 mb-2">
+                            <i class="bi bi-play-circle"></i> Взять в работу
+                        </a>
+                        <div class="alert alert-success alert-sm">
+                            <i class="bi bi-check-circle"></i>
+                            Заявка утверждена и готова к выполнению
+                        </div>
+                    {% endif %}
+
+                    {% if object.status == 'in_progress' %}
+                        <div class="alert alert-warning alert-sm">
+                            <i class="bi bi-clock"></i>
+                            Заявка в работе
+                            {% if object.started_by %}
+                                <br><small>Ответственный: {{ object.started_by.get_full_name|default:object.started_by.username }}</small>
+                                {% if object.started_at %}
+                                    <br><small>Взято в работу: {{ object.started_at|date:"d.m.Y H:i" }}</small>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        
+                        {% if can_edit and object.is_fully_documented %}
+                        <a href="{% url 'supply:requests:complete_request' object.pk %}" class="btn btn-success btn-sm w-100 mb-2">
+                            <i class="bi bi-truck"></i> Завершить заявку
+                        </a>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if object.status == 'delivery' %}
+                        <div class="alert alert-info alert-sm">
+                            <i class="bi bi-truck"></i>
+                            Заявка отправлена в доставку
+                            {% if object.started_by %}
+                                <br><small>Исполнитель: {{ object.started_by.get_full_name|default:object.started_by.username }}</small>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            <!-- Действия -->
+
+      
+    </div>
+</div>
+
+<script>
+function deleteDocument(documentId) {
+    if (confirm('Удалить этот документ?')) {
+        fetch(`/supply/requests/documents/${documentId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Ошибка при удалении: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Произошла ошибка при удалении документа');
+        });
+    }
+}
+</script>
+{% endblock supply_content %}
+
+
+
+

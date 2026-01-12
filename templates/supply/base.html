@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if title %}{{ title }} - {% endif %}Снабжение{% endblock %}
+
+{% block extra_css %}
+<style>
+    .supply-nav {
+        background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .supply-nav .nav-link {
+        color: #ecf0f1;
+        padding: 12px 20px;
+        border-radius: 6px;
+        margin: 2px;
+        transition: all 0.3s ease;
+    }
+    
+    .supply-nav .nav-link:hover {
+        background-color: rgba(255,255,255,0.1);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+    
+    .supply-nav .nav-link.active {
+        background-color: #e67e22;
+        color: #fff;
+        box-shadow: 0 2px 8px rgba(230, 126, 34, 0.3);
+    }
+    
+    .supply-content {
+        background: #fff;
+        border-radius: 8px;
+        padding: 25px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    
+    .supply-header {
+        background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .supply-header h1 {
+        margin: 0;
+        font-size: 2.2rem;
+        font-weight: 300;
+    }
+    
+    .supply-header p {
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+    
+    .stats-card {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        transition: transform 0.2s ease;
+    }
+    
+    .stats-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .stats-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    
+    .stats-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .btn-supply {
+        background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(230, 126, 34, 0.3);
+    }
+    
+    .btn-supply:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(230, 126, 34, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .btn-supply.btn-success {
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+    }
+    
+    .btn-supply.btn-danger {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+    }
+    
+    .btn-supply.btn-warning {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Заголовок -->
+    <div class="supply-header">
+        <h1><i class="fas fa-box-seam"></i> Снабжение</h1>
+        <p>Управление ТМЦ, складами и поставками</p>
+    </div>
+    
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg supply-nav">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#supplyNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="supplyNavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'supply_dashboard' %}active{% endif %}" 
+                           href="{% url 'supply:supply_dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> Дашборд
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'tmc' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'supply:core:tmc_list' %}">
+                            <i class="fas fa-box"></i> ТМЦ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'warehouse' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'supply:core:warehouse_list' %}">
+                            <i class="fas fa-building"></i> Склады
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'document' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'supply:documents:document_list' %}">
+                            <i class="fas fa-file-alt"></i> Документы
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'request' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'supply:requests:request_list' %}">
+                            <i class="fas fa-clipboard-list"></i> Заявки
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'invoice' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'supply:invoices:invoice_list' %}">
+                            <i class="fas fa-receipt"></i> Счета
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'delivery' in request.resolver_match.url_name %}active{% endif %}" 
+                           href="{% url 'supply:deliveries:delivery_list' %}">
+                            <i class="fas fa-truck"></i> Поставки
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Основной контент -->
+    <div class="supply-content">
+        {% block supply_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Подсветка активного пункта навигации
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        const navLinks = document.querySelectorAll('.supply-nav .nav-link');
+        
+        navLinks.forEach(link => {
+            if (link.getAttribute('href') && currentPath.includes(link.getAttribute('href').split('/')[1])) {
+                link.classList.add('active');
+            }
+        });
+    });
+</script>
+{% endblock %}
